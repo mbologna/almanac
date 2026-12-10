@@ -1,0 +1,70 @@
+name: CI
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Never cancel a run on the default branch: it may be deploying or releasing,
+  # and a cut release leaves a tag without its Release.
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+permissions:
+  contents: read
+
+jobs:
+  # npm run check: the type check, ESLint and Prettier, then the tests with
+  # the coverage gate (node-ci reports a failing lint step without failing,
+  # so lint runs inside check). npm audit covers the runtime dependencies:
+  # the dev ones never ship.
+  node:
+    uses: mbologna/.github/.github/workflows/node-ci.yml@354f53dd47b376dc669eec5130fc9ac55bbd2e8a # main
+    with:
+      node_version: "26"
+      test_command: check
+      coverage_fail_under: "95"
+      enable_audit: true
+      audit_omit_dev: true
+
+  docker:
+    needs: node
+    # Push, sign and scan the image (and deploy it, once the infra is in).
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+      security-events: write
+    uses: mbologna/.github/.github/workflows/docker-ci.yml@354f53dd47b376dc669eec5130fc9ac55bbd2e8a # main
+    with:
+      image_name: almanac
+      # Every push to main publishes the image, tagged latest and
+      # sha-<commit>; pull requests build it without pushing. The release
+      # tags build nothing.
+      publish: push
+      # Serves a one-feed almanac inside the image (no network) and wants
+      # /health and the feed back.
+      smoke_cmd: node src/smoke.ts
+    secrets: inherit
+
+  # Release tags as a changelog: Monday's schedule tags vX.Y.Z with a GitHub
+  # Release of the commit subjects when a feat, fix, perf, revert or
+  # breaking commit landed (or a maintenance release for dependency
+  # updates), and a push to main tags only a CVE fix. A tag records what
+  # main already deployed; it builds nothing.
+  auto-release:
+    needs: [node, docker]
+    # contents: push the tag and create the Release.
+    permissions:
+      contents: write
+    uses: mbologna/.github/.github/workflows/auto-release.yml@354f53dd47b376dc669eec5130fc9ac55bbd2e8a # main
+    with:
+      strategy: conventional
+      dockerfiles: Dockerfile
+      dispatch_tag_build: false
+    secrets: inherit

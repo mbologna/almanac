@@ -1,0 +1,19 @@
+name: Commits
+
+# Pull requests merge with a merge commit, so every commit lands on the
+# default branch as it is, and auto-release reads the subjects: each must
+# follow the commit rules (mbologna/commitlint-config), and no fixup! commit
+# may remain.
+
+"on":
+  pull_request:
+
+# contents: the commit check clones the history, which a private repository
+# allows only with the token.
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  commits:
+    uses: mbologna/.github/.github/workflows/commits.yml@354f53dd47b376dc669eec5130fc9ac55bbd2e8a # main

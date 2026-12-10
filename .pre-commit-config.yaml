@@ -1,0 +1,32 @@
+# Local checks before each commit (CI runs them again).
+# Install once: pre-commit install
+
+repos:
+  - repo: local
+    hooks:
+      - id: check
+        name: npm run check (tsc, ESLint, Prettier, tests)
+        entry: npm run check
+        language: system
+        pass_filenames: false
+        types_or: [ts, javascript, json, markdown, yaml]
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=1000"]
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-json
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-case-conflict
+      - id: detect-private-key
+
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.39.0
+    hooks:
+      - id: check-github-workflows
+      - id: check-renovate
+        additional_dependencies: ["json5"]
