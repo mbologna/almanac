@@ -38,12 +38,41 @@ function span(day: SolarDay, from: number, to: number): [number, number] {
   return [from, Math.max(0, (to - from) / DAY)];
 }
 
+/** The sun's centre without refraction, degrees, minus a target altitude. */
+function above(place: Place, altitude: number): (t: number) => number {
+  const o = observerOf(place);
+  return (t) => position(Body.Sun, o, t, null).altitude - altitude;
+}
+
+/**
+ * Where f changes sign in [a, b], to the second, or null when it doesn't. Astronomy Engine's own
+ * search warns it can miss a crossing near the sun's lowest or highest point: when the sun only
+ * just dips below -18° at midnight it finds nothing. From solar midnight to noon the sun only
+ * climbs (and only sinks after), so a sign change there brackets exactly one crossing.
+ */
+export function bisect(f: (t: number) => number, a: number, b: number): number | null {
+  let fa = f(a);
+  const fb = f(b);
+  if (fa === 0) return a;
+  if (fa * fb > 0) return null;
+  while (b - a > 1) {
+    const m = (a + b) / 2;
+    const fm = f(m);
+    if (fa * fm <= 0) b = m;
+    else [a, fa] = [m, fm];
+  }
+  return (a + b) / 2;
+}
+
 function crossings(place: Place, day: SolarDay, altitude: number): Crossing {
   const o = observerOf(place);
   const [a, toNoon] = span(day, day.start, day.noon);
   const [b, toEnd] = span(day, day.noon, day.end);
-  const begin = toNoon > 0 ? crossing(Body.Sun, o, 1, a, toNoon, altitude) : null;
-  const end = toEnd > 0 ? crossing(Body.Sun, o, -1, b, toEnd, altitude) : null;
+  const f = above(place, altitude);
+  const begin =
+    toNoon > 0 ? (crossing(Body.Sun, o, 1, a, toNoon, altitude) ?? bisect(f, day.start, day.noon)) : null;
+  const end =
+    toEnd > 0 ? (crossing(Body.Sun, o, -1, b, toEnd, altitude) ?? bisect(f, day.noon, day.end)) : null;
   return { begin, end };
 }
 
