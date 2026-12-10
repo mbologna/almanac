@@ -399,6 +399,8 @@ export function createApi(deps: ApiDeps) {
 
   api.doc31("/openapi.json", {
     openapi: "3.1.0",
+    // The routes are mounted at /v1: "try it" requests must go there
+    servers: [{ url: "/v1" }],
     info: {
       title: "almanac",
       version: "1",

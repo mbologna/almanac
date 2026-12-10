@@ -2,7 +2,6 @@
 // owner's dashboard. Everything but /health needs the owner: a feed's own key, the token as a
 // Bearer, or a session cookie from logging in with it.
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { Scalar } from "@scalar/hono-api-reference";
 import { Hono, type Context as HonoContext, type Next } from "hono";
 import { compress } from "hono/compress";
@@ -24,16 +23,12 @@ export interface AppOptions {
   log?: (line: string) => void;
 }
 
-const require = createRequire(import.meta.url);
-
-/** A static asset from a package, or from the image's /app/assets when the package isn't installed. */
-function asset(packagePath: string, fallback: string): string | null {
-  for (const path of [
-    () => require.resolve(packagePath),
-    () => new URL(`../../assets/${fallback}`, import.meta.url).pathname,
-  ])
+/** A browser file: from the image's /app/assets, or from node_modules in development (read by path:
+ * packages' exports don't open their dist folders to require). */
+function asset(packagePath: string, name: string): string | null {
+  for (const url of [`../../assets/${name}`, `../../node_modules/${packagePath}`])
     try {
-      return readFileSync(path(), "utf8");
+      return readFileSync(new URL(url, import.meta.url), "utf8");
     } catch {
       // try the next place
     }
@@ -59,19 +54,19 @@ export function createApp(config: Config, token: string, options: AppOptions = {
   const scalar = asset("@scalar/api-reference/dist/browser/standalone.js", "scalar.js");
 
   app.use(logger((line) => log(line.replace(/\/feeds\/[^/\s]+\//, "/feeds/…/"))));
-  app.use(
-    secureHeaders({
-      contentSecurityPolicy: {
-        defaultSrc: ["'self'"],
-        imgSrc: ["'self'", "data:"],
-        styleSrc: ["'self'"],
-        scriptSrc: ["'self'"],
-        connectSrc: ["'self'"],
-        frameAncestors: ["'none'"],
-      },
-      referrerPolicy: "no-referrer",
-    }),
-  );
+  const strict = secureHeaders({
+    contentSecurityPolicy: {
+      defaultSrc: ["'self'"],
+      imgSrc: ["'self'", "data:"],
+      styleSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      connectSrc: ["'self'"],
+      frameAncestors: ["'none'"],
+    },
+    referrerPolicy: "no-referrer",
+  });
+  // Every page but /docs, which sets its own (a later middleware would override it)
+  app.use((c, next) => (c.req.path === "/docs" ? next() : strict(c, next)));
   app.use(compress());
 
   // --- Open
@@ -174,11 +169,18 @@ export function createApp(config: Config, token: string, options: AppOptions = {
       },
       referrerPolicy: "no-referrer",
     }),
+    // No telemetry, AI agent, MCP or developer tools: they reach outside services, and the CSP
+    // blocks them anyway
     Scalar({
       url: "/v1/openapi.json",
       cdn: "/assets/scalar.js",
       withDefaultFonts: false,
       pageTitle: "almanac API",
+      telemetry: false,
+      showDeveloperTools: "never",
+      agent: { disabled: true },
+      mcp: { disabled: true },
+      hideClientButton: true,
     }),
   );
 

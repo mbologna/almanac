@@ -28,7 +28,7 @@ export interface Moment {
 export type Half = "morning" | "evening" | "night";
 
 /** Below this the moon is too thin and too near the sun to see: no moonrise or moonset lines. */
-const MOON_VISIBLE = 5;
+export const MOON_VISIBLE = 5;
 
 function planetMoments(place: Place, windows: PlanetWindow[], from: number, to: number): Moment[] {
   const out: Moment[] = [];
@@ -120,7 +120,12 @@ export function moments(place: Place, date: Temporal.PlainDate, half: Half): Mom
       const whole = free.length === 1 && free[0]!.from === dark.from && free[0]!.to === dark.to;
       if (whole) push({ at: dark.from, end: dark.to, kind: "dark", text: `${S.dark} Dark sky, no moon` });
       else {
-        push({ at: dark.from, end: dark.to, kind: "dark", text: `${S.dark} Dark sky` });
+        push({
+          at: dark.from,
+          end: dark.to,
+          kind: "dark",
+          text: `${S.dark} Dark sky${free.length ? "" : ", moonlit"}`,
+        });
         for (const w of free) push({ at: w.from, end: w.to, kind: "moonless", text: `${S.dark} No moon` });
       }
     }

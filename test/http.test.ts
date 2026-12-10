@@ -131,9 +131,11 @@ describe("the API", () => {
   it("publishes its OpenAPI 3.1 document", async () => {
     const doc = (await (await app.request("/v1/openapi.json", { headers: bearer })).json()) as {
       openapi: string;
+      servers: { url: string }[];
       paths: Record<string, unknown>;
     };
     assert.equal(doc.openapi, "3.1.0");
+    assert.deepEqual(doc.servers, [{ url: "/v1" }]);
     assert.deepEqual(Object.keys(doc.paths).sort(), ["/day", "/events", "/feeds", "/month", "/now"]);
   });
 });
@@ -174,6 +176,11 @@ describe("the dashboard", () => {
     assert.match(body, /\/assets\/scalar\.js/);
     assert.doesNotMatch(body, /cdn\.jsdelivr\.net/);
     assert.equal((await app.request("/assets/scalar.js")).status, 401);
+    const script = await app.request("/assets/scalar.js", { headers: { cookie } });
+    assert.equal(script.status, 200);
+    assert.equal(script.headers.get("content-type"), "text/javascript; charset=utf-8");
+    assert.match(docs.headers.get("content-security-policy")!, /script-src 'self' 'unsafe-inline'/);
+    assert.equal((await app.request("/assets/pico.min.css")).status, 200);
   });
 
   it("sends a strict CSP and no referrer", async () => {

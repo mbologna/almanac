@@ -6,7 +6,7 @@ import type { HtmlEscapedString } from "hono/utils/html";
 import { renderSVG } from "uqr";
 import type { Config } from "../config/config.ts";
 import { feedEventList } from "../model/feed.ts";
-import { moments } from "../model/timeline.ts";
+import { MOON_VISIBLE, moments } from "../model/timeline.ts";
 import { bar } from "../render/bar.ts";
 import { clock, day as dayName, duration, localDate } from "../render/format.ts";
 import { Body, position } from "../sky/astro.ts";
@@ -203,30 +203,42 @@ function daySvg(place: Place, date: Temporal.PlainDate, now: number): string {
       );
   }
   y += 14;
-  // The moon, while up
+  // A labelled bar, the label only where it fits
+  // A labelled bar: the label inside when it fits, else beside the bar where there's room
+  const labelled = (cls: string, from: number, to: number, label: string) => {
+    const left = +x(from);
+    const right = +x(to);
+    const room = label.length * 7 + 8;
+    const text =
+      right - left >= room
+        ? `<text x="${(left + 4).toFixed(1)}" y="${y + 12}">${label}</text>`
+        : left >= room
+          ? `<text class="beside" x="${(left - 4).toFixed(1)}" y="${y + 12}" text-anchor="end">${label}</text>`
+          : `<text class="beside" x="${(right + 4).toFixed(1)}" y="${y + 12}">${label}</text>`;
+    return `<rect class="${cls}" x="${left.toFixed(1)}" y="${y}" width="${(right - left).toFixed(1)}" height="${ROW - 6}" rx="4"/>${text}`;
+  };
+  // The moon while up, if it's lit enough to see
   const events = moonEvents(place, start - 86400, end + 86400);
-  let rise: number | null = events[0]?.kind === "set" ? start : null;
+  let rise: number | null = events[0]?.kind === "set" ? start - 86400 : null;
+  const spans: [number, number][] = [];
   for (const e of events) {
     if (e.kind === "rise") rise = e.at;
     else if (rise !== null) {
-      if (e.at > start && rise < end)
-        rows.push(
-          `<rect class="moon" x="${x(rise)}" y="${y}" width="${(+x(e.at) - +x(rise)).toFixed(1)}" height="${ROW - 6}" rx="4"/><text x="${(+x(rise) + 4).toFixed(1)}" y="${y + 12}">Moon ${Math.round(moonLit(Math.max(rise, start)))}%</text>`,
-        );
+      spans.push([rise, e.at]);
       rise = null;
     }
   }
-  if (rise !== null && rise < end)
-    rows.push(
-      `<rect class="moon" x="${x(rise)}" y="${y}" width="${(W - +x(rise)).toFixed(1)}" height="${ROW - 6}" rx="4"/>`,
-    );
+  if (rise !== null) spans.push([rise, end + 86400]);
+  for (const [from, to] of spans) {
+    if (to <= start || from >= end) continue;
+    const lit = moonLit(Math.min(Math.max((from + to) / 2, start), end));
+    if (lit >= MOON_VISIBLE) rows.push(labelled("moon", from, to, `Moon ${Math.round(lit)}%`));
+  }
   y += ROW;
   // Planets visible tonight and this morning
   for (const w of [...planetsTonight(place, date.subtract({ days: 1 })), ...planetsTonight(place, date)]) {
     if (w.to < start || w.from > end) continue;
-    rows.push(
-      `<rect class="planet" x="${x(w.from)}" y="${y}" width="${(+x(w.to) - +x(w.from)).toFixed(1)}" height="${ROW - 6}" rx="4"/><text x="${(+x(w.from) + 4).toFixed(1)}" y="${y + 12}">${w.planet}</text>`,
-    );
+    rows.push(labelled("planet", w.from, w.to, w.planet));
     y += ROW;
   }
   // Hours, every 3
@@ -265,15 +277,28 @@ export function dayPage(config: Config, date: Temporal.PlainDate, now: number): 
       <figure>${raw(daySvg(place, date, now))}</figure>
       <table class="timeline">
         <tbody>
-          ${lines.map(
-            (m) =>
-              html`<tr>
+          ${lines.map((m, i) => {
+            // A moment past midnight starts the next date's rows, as in the feeds
+            const d = localDate(m.at, place.zone);
+            const before = i ? localDate(lines[i - 1]!.at, place.zone) : date;
+            const next =
+              !m.ongoing &&
+              Temporal.PlainDate.compare(d, before) > 0 &&
+              Temporal.PlainDate.compare(d, date) > 0;
+            return html`${
+                next
+                  ? html`<tr>
+                      <th colspan="2">${dayName(d)}</th>
+                    </tr>`
+                  : ""
+              }
+              <tr>
                 <td>
                   ${m.ongoing ? "" : clock(m.at, place.zone)}${m.end !== undefined ? `–${clock(m.end, place.zone)}` : ""}
                 </td>
                 <td>${m.text}</td>
-              </tr>`,
-          )}
+              </tr>`;
+          })}
         </tbody>
       </table>`,
   );
@@ -349,7 +374,7 @@ svg.day .sun-day { fill: var(--sun-day); } svg.day .sun-civil { fill: var(--sun-
 svg.day .sun-nautical { fill: var(--sun-nautical); } svg.day .sun-astro { fill: var(--sun-astro); }
 svg.day .sun-night { fill: var(--sun-night); } svg.day .golden { fill: var(--golden); } svg.day .blue { fill: var(--blue); }
 svg.day .moon { fill: var(--moon); } svg.day .planet { fill: var(--planet); }
-svg.day text { fill: #222; } svg.day .hour { fill: currentColor; text-anchor: middle; }
+svg.day text { fill: #222; } svg.day text.beside { fill: currentColor; } svg.day .hour { fill: currentColor; text-anchor: middle; }
 svg.day .tick { stroke: currentColor; stroke-opacity: 0.25; } svg.day .now { stroke: #d33; stroke-width: 2; }
 .subscribe { display: flex; gap: 1.5rem; align-items: flex-start; flex-wrap: wrap; }
 .subscribe .qr svg { width: 9rem; height: 9rem; background: #fff; padding: 0.3rem; border-radius: 0.4rem; }
