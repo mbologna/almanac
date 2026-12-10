@@ -1,0 +1,17 @@
+node_modules/
+coverage/
+.env
+*.log
+
+# IDE and editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Claude Code settings
+.claude/

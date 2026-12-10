@@ -1,0 +1,7 @@
+node_modules/
+coverage/
+package-lock.json
+src/sky/tables/
+test/fixtures/
+doc/plan.md
+tools/research/
