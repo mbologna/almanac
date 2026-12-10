@@ -51,23 +51,3 @@ export function signed(seconds: number): string {
 export function thousands(n: number): string {
   return Math.round(n).toLocaleString("en-US");
 }
-
-/** Hours from 0 to 24 as "15h 12m", for lengths that may be a whole day. */
-export function hours(seconds: number): string {
-  return duration(seconds);
-}
-
-/** Shares of a whole that add up to 100: each rounds down, then the largest remainders round up. */
-export function shares(parts: number[]): number[] {
-  const total = parts.reduce((a, b) => a + b, 0);
-  if (total <= 0) return parts.map(() => 0);
-  const exact = parts.map((p) => (p / total) * 100);
-  const out = exact.map(Math.floor);
-  let missing = 100 - out.reduce((a, b) => a + b, 0);
-  const order = exact.map((e, i) => [e - Math.floor(e), i] as const).sort((a, b) => b[0] - a[0]);
-  for (const [, i] of order) {
-    if (missing-- <= 0) break;
-    out[i]!++;
-  }
-  return out;
-}

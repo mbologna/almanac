@@ -1,0 +1,215 @@
+// The web service: /health, the feeds, the /v1 API with its Scalar reference at /docs, and the
+// owner's dashboard. Everything but /health needs the owner: a feed's own key, the token as a
+// Bearer, or a session cookie from logging in with it.
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { Scalar } from "@scalar/hono-api-reference";
+import { Hono, type Context as HonoContext, type Next } from "hono";
+import { compress } from "hono/compress";
+import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
+import { etag } from "hono/etag";
+import { logger } from "hono/logger";
+import { secureHeaders } from "hono/secure-headers";
+import type { Config } from "../config/config.ts";
+import { buildFeed } from "../model/feed.ts";
+import { createApi, feedLinks } from "./api.ts";
+import { feedKey, pause, same, SESSION_DAYS, sessionSecret } from "./auth.ts";
+import { APP_CSS, APP_JS, dayPage, feedsPage, loginPage, monthPage, type MonthDay } from "./page.ts";
+
+export interface AppOptions {
+  /** Unix seconds now; tests pin it. */
+  now?: () => number;
+  revision?: string;
+  /** Log lines go here (feed keys masked). */
+  log?: (line: string) => void;
+}
+
+const require = createRequire(import.meta.url);
+
+/** A static asset from a package, or from the image's /app/assets when the package isn't installed. */
+function asset(packagePath: string, fallback: string): string | null {
+  for (const path of [
+    () => require.resolve(packagePath),
+    () => new URL(`../../assets/${fallback}`, import.meta.url).pathname,
+  ])
+    try {
+      return readFileSync(path(), "utf8");
+    } catch {
+      // try the next place
+    }
+  return null;
+}
+
+/** The URL the owner reaches the server at, behind proxies (Cloudflare, Cloud Run). */
+export function publicBase(url: string, headers: Headers): string {
+  const u = new URL(url);
+  const host = headers.get("x-forwarded-host") ?? headers.get("host") ?? u.host;
+  const local = /^(localhost|127\.|\[::1\])/.test(host);
+  const proto = headers.get("x-forwarded-proto") ?? (local ? u.protocol.replace(":", "") : "https");
+  return `${proto}://${host}`;
+}
+
+export function createApp(config: Config, token: string, options: AppOptions = {}) {
+  const now = options.now ?? (() => Date.now() / 1000);
+  const log = options.log ?? ((line: string) => console.log(line));
+  const secret = sessionSecret(token);
+  const app = new Hono();
+
+  const pico = asset("@picocss/pico/css/pico.min.css", "pico.min.css");
+  const scalar = asset("@scalar/api-reference/dist/browser/standalone.js", "scalar.js");
+
+  app.use(logger((line) => log(line.replace(/\/feeds\/[^/\s]+\//, "/feeds/…/"))));
+  app.use(
+    secureHeaders({
+      contentSecurityPolicy: {
+        defaultSrc: ["'self'"],
+        imgSrc: ["'self'", "data:"],
+        styleSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        connectSrc: ["'self'"],
+        frameAncestors: ["'none'"],
+      },
+      referrerPolicy: "no-referrer",
+    }),
+  );
+  app.use(compress());
+
+  // --- Open
+  app.get("/health", (c) => c.json({ status: "ok", revision: options.revision ?? "dev" }));
+  app.get("/assets/pico.min.css", (c) =>
+    pico
+      ? c.body(pico, 200, { "content-type": "text/css; charset=utf-8", "cache-control": "max-age=86400" })
+      : c.notFound(),
+  );
+  app.get("/assets/app.css", (c) => c.body(APP_CSS, 200, { "content-type": "text/css; charset=utf-8" }));
+  app.get("/assets/app.js", (c) => c.body(APP_JS, 200, { "content-type": "text/javascript; charset=utf-8" }));
+
+  // --- Feeds: the key in the path is the feed's own secret
+  const cache = new Map<string, { day: string; body: string }>();
+  app.get("/feeds/:key/:file", etag(), async (c) => {
+    const match = /^([a-z0-9-]+)\.ics$/.exec(c.req.param("file"));
+    const feed = match ? config.feeds[match[1]!] : undefined;
+    if (!feed || !same(c.req.param("key"), feedKey(token, feed.name))) {
+      await pause();
+      return c.text("Not found", 404);
+    }
+    log(`feed ${feed.name} fetched by ${c.req.header("user-agent") ?? "an unnamed client"}`);
+    // Built once a day: the window and DTSTAMP move with the date, not the minute
+    const t = now();
+    const day = Temporal.Instant.fromEpochMilliseconds(Math.floor(t * 1000))
+      .toZonedDateTimeISO(config.place.zone)
+      .toPlainDate()
+      .toString();
+    let hit = cache.get(feed.name);
+    if (!hit || hit.day !== day) {
+      hit = { day, body: buildFeed(config, feed, token, Math.floor(t / 86400) * 86400) };
+      cache.set(feed.name, hit);
+    }
+    return c.body(hit.body, 200, {
+      "content-type": "text/calendar; charset=utf-8",
+      "cache-control": "private, max-age=3600",
+    });
+  });
+
+  // --- The owner: a Bearer token or a session cookie
+  async function owner(c: HonoContext): Promise<boolean> {
+    const auth = c.req.header("authorization");
+    if (auth?.startsWith("Bearer ")) return same(auth.slice(7), token);
+    const session = await getSignedCookie(c, secret, "session");
+    return typeof session === "string" && Number(session) > now();
+  }
+  const ownerOnly = (page: boolean) => async (c: HonoContext, next: Next) => {
+    if (await owner(c)) return next();
+    if (page) return c.redirect("/login");
+    await pause();
+    return c.json({ error: "this almanac belongs to its owner: send the token as a Bearer, or log in" }, 401);
+  };
+
+  app.get("/login", (c) => c.html(loginPage(false)));
+  app.post("/login", async (c) => {
+    const form = await c.req.parseBody();
+    if (typeof form.token !== "string" || !same(form.token, token)) {
+      await pause();
+      return c.html(loginPage(true), 401);
+    }
+    await setSignedCookie(c, "session", String(Math.floor(now() + SESSION_DAYS * 86400)), secret, {
+      httpOnly: true,
+      secure: !/^(localhost|127\.)/.test(new URL(c.req.url).hostname),
+      sameSite: "Strict",
+      path: "/",
+      maxAge: SESSION_DAYS * 86400,
+    });
+    return c.redirect("/");
+  });
+  app.get("/logout", (c) => {
+    deleteCookie(c, "session", { path: "/" });
+    return c.redirect("/login");
+  });
+
+  const api = createApi({ config, token, now, base: publicBase });
+  app.use("/v1/*", ownerOnly(false));
+  app.route("/v1", api);
+
+  app.use("/docs", ownerOnly(true));
+  app.get("/assets/scalar.js", ownerOnly(false), (c) =>
+    scalar
+      ? c.body(scalar, 200, {
+          "content-type": "text/javascript; charset=utf-8",
+          "cache-control": "max-age=86400",
+        })
+      : c.notFound(),
+  );
+  app.get(
+    "/docs",
+    // Scalar boots from an inline script and styles itself inline: allowed on this page only,
+    // its code still served from here, never from a CDN
+    secureHeaders({
+      contentSecurityPolicy: {
+        defaultSrc: ["'self'"],
+        imgSrc: ["'self'", "data:"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        scriptSrc: ["'self'", "'unsafe-inline'"],
+        connectSrc: ["'self'"],
+        fontSrc: ["'self'", "data:"],
+      },
+      referrerPolicy: "no-referrer",
+    }),
+    Scalar({
+      url: "/v1/openapi.json",
+      cdn: "/assets/scalar.js",
+      withDefaultFonts: false,
+      pageTitle: "almanac API",
+    }),
+  );
+
+  app.use("/", ownerOnly(true));
+  app.get("/", (c) =>
+    c.html(
+      feedsPage(config, feedLinks({ config, token }, publicBase(c.req.url, c.req.raw.headers)), token, now()),
+    ),
+  );
+  app.use("/day", ownerOnly(true));
+  app.get("/day", (c) => {
+    const q = c.req.query("date");
+    const today = Temporal.Instant.fromEpochMilliseconds(Math.floor(now() * 1000))
+      .toZonedDateTimeISO(config.place.zone)
+      .toPlainDate();
+    let date = today;
+    try {
+      if (q) date = Temporal.PlainDate.from(q);
+    } catch {
+      return c.text("date: YYYY-MM-DD", 400);
+    }
+    return c.html(dayPage(config, date, now()));
+  });
+  app.use("/month", ownerOnly(true));
+  app.get("/month", async (c) => {
+    const month = c.req.query("month");
+    const response = await api.request(`/month${month ? `?month=${encodeURIComponent(month)}` : ""}`);
+    if (!response.ok) return c.text("month: YYYY-MM", 400);
+    const data = (await response.json()) as { days: MonthDay[] };
+    return c.html(monthPage(config.place, data.days));
+  });
+
+  return app;
+}
