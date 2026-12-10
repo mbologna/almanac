@@ -1,0 +1,177 @@
+// The owner's configuration: the place, the sky, the alignments and the named feeds. One JSON
+// document from ALMANAC_CONFIG (inline) or ALMANAC_CONFIG_FILE (a mounted file or secret), checked
+// at startup; a bad field stops the server with its path.
+import { readFileSync } from "node:fs";
+import { z } from "zod";
+import { ALIASES, DEFAULT_KINDS, isKind, type Kind } from "../model/kinds.ts";
+import type { Place } from "../sky/place.ts";
+import { SKIES, type Sky } from "../sky/visibility.ts";
+
+function isZone(name: string): boolean {
+  try {
+    Temporal.Now.zonedDateTimeISO(name);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const kindName = z
+  .string()
+  .refine((name) => isKind(name) || Object.hasOwn(ALIASES, name), { message: "not an event kind or group" });
+
+const minutes = z.number().int().min(0).max(1440);
+
+const feedSchema = z
+  .object({
+    title: z.string().min(1).max(100).optional(),
+    events: z.array(kindName).min(1).default(DEFAULT_KINDS),
+    detail: z.enum(["lean", "full"]).optional(),
+    /** "alerts": shifted reminder instants for Google, which ignores a feed's alarms. */
+    mode: z.enum(["events", "alerts"]).default("events"),
+    /** Minutes before each kind's start for an alarm (Apple honours them); `day` is a clock time for all-day events. */
+    alarms: z.record(z.string(), z.union([minutes, z.string().regex(/^\d\d:\d\d$/)])).optional(),
+    /** For `mode: alerts`: minutes of warning per kind. */
+    alerts: z.record(kindName, minutes).optional(),
+    past: z.number().int().min(0).max(366).optional(),
+    days: z.number().int().min(1).max(800).optional(),
+  })
+  .strict();
+
+const configSchema = z
+  .object({
+    place: z
+      .object({
+        name: z.string().min(1).max(100).default("Home"),
+        lat: z.number().min(-90).max(90),
+        lon: z.number().min(-180).max(180),
+        tz: z.string().refine(isZone, { message: "not an IANA time zone" }),
+        elev: z.number().min(0).max(9000).default(0),
+      })
+      .strict(),
+    sky: z.enum(Object.keys(SKIES) as [Sky, ...Sky[]]).default("suburban"),
+    detail: z.enum(["lean", "full"]).default("lean"),
+    align: z
+      .array(
+        z
+          .object({
+            bearing: z.number().min(0).lt(360),
+            name: z.string().min(1).max(60).optional(),
+            horizon: z.number().min(0).max(30).default(0),
+          })
+          .strict(),
+      )
+      .default([]),
+    past: z.number().int().min(0).max(366).default(30),
+    days: z.number().int().min(1).max(800).default(400),
+    feeds: z
+      .record(z.string(), feedSchema)
+      // Checked here rather than on the key schema, whose error Zod reports only as "Invalid key"
+      .superRefine((feeds, check) => {
+        for (const name of Object.keys(feeds))
+          if (!/^[a-z0-9][a-z0-9-]{0,30}$/.test(name))
+            check.addIssue({
+              code: "custom",
+              path: [name],
+              message: "feed names are lowercase letters, digits and dashes",
+            });
+      })
+      .default({ almanac: feedSchema.parse({}) }),
+  })
+  .strict();
+
+export type RawConfig = z.input<typeof configSchema>;
+
+export interface FeedConfig {
+  name: string;
+  title: string;
+  kinds: Kind[];
+  detail: "lean" | "full";
+  mode: "events" | "alerts";
+  alarms: Partial<Record<Kind, number>>;
+  dayAlarm: string | null;
+  alerts: Partial<Record<Kind, number>>;
+  past: number;
+  days: number;
+}
+
+export interface Config {
+  place: Place;
+  sky: Sky;
+  align: { bearing: number; name?: string; horizon: number }[];
+  feeds: Record<string, FeedConfig>;
+}
+
+export class ConfigError extends Error {}
+
+function expand(names: string[]): Kind[] {
+  const out = new Set<Kind>();
+  for (const n of names) for (const k of isKind(n) ? [n] : (ALIASES[n] ?? [])) out.add(k);
+  return [...out];
+}
+
+/** Validates a configuration document and resolves its defaults and aliases. */
+export function parseConfig(input: unknown): Config {
+  const result = configSchema.safeParse(input);
+  if (!result.success) {
+    const issues = result.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`);
+    throw new ConfigError(`invalid configuration:\n  ${issues.join("\n  ")}`);
+  }
+  const c = result.data;
+  const place: Place = {
+    name: c.place.name,
+    lat: c.place.lat,
+    lon: c.place.lon,
+    zone: c.place.tz,
+    elev: c.place.elev,
+  };
+  const feeds: Record<string, FeedConfig> = {};
+  for (const [name, f] of Object.entries(c.feeds)) {
+    const alarms: Partial<Record<Kind, number>> = {};
+    let dayAlarm: string | null = null;
+    for (const [k, v] of Object.entries(f.alarms ?? {})) {
+      if (k === "day") {
+        if (typeof v !== "string")
+          throw new ConfigError(`feeds.${name}.alarms.day: a clock time like "09:00"`);
+        dayAlarm = v;
+      } else if (typeof v === "number") {
+        for (const kind of expand([k])) alarms[kind] = v;
+        if (!expand([k]).length)
+          throw new ConfigError(`feeds.${name}.alarms.${k}: not an event kind or group`);
+      } else throw new ConfigError(`feeds.${name}.alarms.${k}: minutes before the event`);
+    }
+    const alerts: Partial<Record<Kind, number>> = {};
+    for (const [k, v] of Object.entries(f.alerts ?? {})) for (const kind of expand([k])) alerts[kind] = v;
+    if (f.mode === "alerts" && !Object.keys(alerts).length)
+      throw new ConfigError(`feeds.${name}: an alerts feed needs "alerts": { kind: minutes }`);
+    feeds[name] = {
+      name,
+      title:
+        f.title ?? (name === "almanac" ? "Almanac" : `Almanac · ${name[0]!.toUpperCase()}${name.slice(1)}`),
+      kinds: f.mode === "alerts" ? (Object.keys(alerts) as Kind[]) : expand(f.events),
+      detail: f.detail ?? c.detail,
+      mode: f.mode,
+      alarms,
+      dayAlarm,
+      alerts,
+      past: f.past ?? c.past,
+      days: f.days ?? c.days,
+    };
+  }
+  return { place, sky: c.sky, align: c.align, feeds };
+}
+
+/** Reads the configuration from the environment: ALMANAC_CONFIG or ALMANAC_CONFIG_FILE. */
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const inline = env.ALMANAC_CONFIG;
+  const file = env.ALMANAC_CONFIG_FILE;
+  if (!inline && !file)
+    throw new ConfigError("set ALMANAC_CONFIG (JSON) or ALMANAC_CONFIG_FILE (a path) with at least a place");
+  let raw: unknown;
+  try {
+    raw = JSON.parse(inline ?? readFileSync(file!, "utf8"));
+  } catch (e) {
+    throw new ConfigError(`the configuration isn't valid JSON: ${(e as Error).message}`);
+  }
+  return parseConfig(raw);
+}

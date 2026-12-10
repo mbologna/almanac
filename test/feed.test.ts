@@ -1,0 +1,104 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { parseConfig } from "../src/config/config.ts";
+import { buildFeed, feedEventList } from "../src/model/feed.ts";
+
+const config = parseConfig({
+  place: { name: "Bergamo", lat: 45.69, lon: 9.67, tz: "Europe/Rome" },
+  feeds: {
+    sun: { events: ["civil-dawn", "civil-dusk", "sunrise"], past: 1, days: 1 },
+    moon: { events: ["phases", "progress", "facts"], past: 1, days: 1 },
+    apple: { events: ["civil-dusk", "facts"], alarms: { "civil-dusk": 30, day: "09:00" }, past: 1, days: 1 },
+    alerts: { mode: "alerts", alerts: { "civil-dusk": 30, phases: 0 }, past: 1, days: 1 },
+  },
+});
+const now = Date.parse("2026-12-09T08:00:00Z") / 1000;
+const events = (name: string) => feedEventList(config, config.feeds[name]!, "secret", now);
+const ics = (name: string) => buildFeed(config, config.feeds[name]!, "secret", now);
+const unfold = (s: string) => s.replaceAll("\r\n ", "");
+const vevents = (s: string) => unfold(s).split("BEGIN:VEVENT").slice(1);
+
+describe("the Dec 8 2026 bug that started almanac", () => {
+  it("shows the new moon in the Dec 8 dusk under Wed 9 Dec, at 01:52 like Google", () => {
+    const dusk = events("sun").find((e) => e.kind === "civil-dusk" && e.date.toString() === "2026-12-08")!;
+    const lines = dusk.description.split("\n");
+    const wed = lines.indexOf("Wed 9 Dec");
+    assert.ok(wed > 0, "the next date has its header");
+    assert.ok(lines.indexOf("01:52 🌑 New Moon, not visible") > wed, "the new moon sits under Wed 9 Dec");
+  });
+
+  it("makes the new moon an instant at 01:52 on Dec 9", () => {
+    const phase = events("moon").find((e) => e.kind === "phases")!;
+    assert.equal(phase.date.toString(), "2026-12-09");
+    assert.equal(phase.shape, "instant");
+    assert.equal(phase.title, "🌑 New Moon");
+    assert.match(phase.description, /^💡 Not visible: the darkest nights of the month/);
+    assert.match(phase.description, /\nNew Moon 01:52, 0% lit\n/);
+  });
+});
+
+describe("a dawn event for someone subscribed to civil twilight only", () => {
+  const dawn = events("sun").find((e) => e.kind === "civil-dawn" && e.date.toString() === "2026-12-08")!;
+
+  it("opens with what it means in practice", () => {
+    assert.equal(dawn.title, "🌅 Dawn");
+    assert.equal(
+      dawn.description.split("\n")[0],
+      "💡 First light 07:15: from now you can see outdoors without a torch.",
+    );
+  });
+
+  it("carries the morning: planets, the twilights, sunrise, noon and the day's length", () => {
+    const d = dawn.description;
+    for (const line of [
+      "📊 Tue 8 Dec",
+      "🪐 Jupiter, S, until 07:28",
+      "06:02–06:38 🌃 Astronomical dawn",
+      "👉 07:15 🌅 Dawn",
+      "07:49 ☀️ Sunrise ESE 123°",
+      "12:14 ☀️ Noon, 22° high",
+    ])
+      assert.ok(d.includes(`${line}\n`), line);
+    assert.match(d, /\n🔆 8h 48m daylight, 1m 07s shorter$/);
+  });
+});
+
+describe("iCalendar", () => {
+  it("writes timed events in UTC to the minute, instants without an end, days as dates", () => {
+    const blocks = vevents(ics("sun").concat(ics("moon")));
+    const sunrise = blocks.find((b) => b.includes("SUMMARY:☀️ Sunrise"))!;
+    assert.match(sunrise, /\r\nDTSTART:20261208T064900Z\r\n/);
+    assert.doesNotMatch(sunrise, /DTEND/, "an instant has no end");
+    const dusk = blocks.find((b) => b.includes("SUMMARY:🌇 Dusk"))!;
+    assert.match(dusk, /DTSTART:20261208T153800Z\r\nDTEND:20261208T161200Z/);
+    const progress = blocks.find((b) => b.includes("SUMMARY:W50\\, Day 343"))!;
+    assert.match(progress, /DTSTART;VALUE=DATE:20261209\r\nDTEND;VALUE=DATE:20261210/);
+  });
+
+  it("names the calendar and asks for a refresh every 6 hours", () => {
+    const s = ics("sun");
+    assert.match(s, /X-WR-CALNAME:Almanac · Sun\r\n/);
+    assert.match(s, /REFRESH-INTERVAL;VALUE=DURATION:PT6H/);
+  });
+
+  it("keys UIDs by a hash of the place, never its coordinates", () => {
+    const s = ics("sun");
+    assert.match(s, /UID:civil-dusk-20261208-[0-9a-f]{8}@almanac/);
+    assert.doesNotMatch(s, /45\.68|9\.56/);
+  });
+
+  it("adds alarms only where the feed asks: 30 minutes before dusk, 9:00 on all-day events", () => {
+    const blocks = vevents(ics("apple"));
+    const dusk = blocks.find((b) => b.includes("SUMMARY:🌇 Dusk"))!;
+    assert.match(dusk, /BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT30M/);
+    assert.doesNotMatch(ics("sun"), /VALARM/);
+  });
+
+  it("turns events into reminders before them in an alerts feed", () => {
+    const blocks = vevents(ics("alerts"));
+    const dusk = blocks.find((b) => b.includes("SUMMARY:🌇 Dusk in 30 min"))!;
+    assert.match(dusk, /DTSTART:20261208T150800Z/);
+    assert.doesNotMatch(dusk, /DTEND/);
+    assert.ok(blocks.some((b) => b.includes("SUMMARY:🌑 New Moon now")));
+  });
+});
