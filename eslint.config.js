@@ -10,6 +10,8 @@ export default tseslint.config(
   {
     rules: {
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+      // With noUncheckedIndexedAccess, `rows[i]!` after a bounds check is the idiomatic form
+      "@typescript-eslint/no-non-null-assertion": "off",
     },
   },
 );

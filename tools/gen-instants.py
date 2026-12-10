@@ -30,8 +30,9 @@ from skyfield.searchlib import find_discrete
 START, END = (2000, 1, 1), (2149, 12, 1)
 
 
-def unix(times) -> list[int]:
-    return [round(t.utc_datetime().timestamp()) for t in times]
+def unix(times) -> list[float]:
+    # Tenths of a second, so a phase near a half minute rounds the way the ephemeris says
+    return [round(t.utc_datetime().timestamp(), 1) for t in times]
 
 
 def main(bsp: str, out: Path) -> None:
