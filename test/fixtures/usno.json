@@ -1,0 +1,3672 @@
+{
+ "source": "https://aa.usno.navy.mil/api/rstt/oneday",
+ "fetched": "2026-12-10",
+ "records": [
+  {
+   "name": "apia",
+   "lat": -13.8333,
+   "lon": -171.7667,
+   "zone": "Pacific/Apia",
+   "date": "2026-03-20",
+   "offset": 13,
+   "sun": {
+    "civilBegin": "06:10",
+    "rise": "06:31",
+    "transit": "12:35",
+    "set": "18:38",
+    "civilEnd": "18:59"
+   },
+   "moon": {
+    "rise": "07:10",
+    "transit": "13:16",
+    "set": "19:18"
+   }
+  },
+  {
+   "name": "apia",
+   "lat": -13.8333,
+   "lon": -171.7667,
+   "zone": "Pacific/Apia",
+   "date": "2026-06-21",
+   "offset": 13,
+   "sun": {
+    "civilBegin": "06:26",
+    "rise": "06:50",
+    "transit": "12:29",
+    "set": "18:08",
+    "civilEnd": "18:31"
+   },
+   "moon": {
+    "rise": "11:48",
+    "transit": "17:55"
+   }
+  },
+  {
+   "name": "apia",
+   "lat": -13.8333,
+   "lon": -171.7667,
+   "zone": "Pacific/Apia",
+   "date": "2026-09-23",
+   "offset": 13,
+   "sun": {
+    "civilBegin": "05:55",
+    "rise": "06:16",
+    "transit": "12:20",
+    "set": "18:23",
+    "civilEnd": "18:44"
+   },
+   "moon": {
+    "set": "03:35",
+    "rise": "15:21",
+    "transit": "21:50"
+   }
+  },
+  {
+   "name": "apia",
+   "lat": -13.8333,
+   "lon": -171.7667,
+   "zone": "Pacific/Apia",
+   "date": "2026-12-21",
+   "offset": 13,
+   "sun": {
+    "civilBegin": "05:33",
+    "rise": "05:56",
+    "transit": "12:25",
+    "set": "18:53",
+    "civilEnd": "19:17"
+   },
+   "moon": {
+    "set": "02:33",
+    "rise": "15:48",
+    "transit": "21:38"
+   }
+  },
+  {
+   "name": "asunción",
+   "lat": -25.2637,
+   "lon": -57.5759,
+   "zone": "America/Asuncion",
+   "date": "2026-03-20",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "06:31",
+    "rise": "06:54",
+    "transit": "12:58",
+    "set": "19:01",
+    "civilEnd": "19:24"
+   },
+   "moon": {
+    "rise": "08:22",
+    "transit": "14:13",
+    "set": "19:58"
+   }
+  },
+  {
+   "name": "asunción",
+   "lat": -25.2637,
+   "lon": -57.5759,
+   "zone": "America/Asuncion",
+   "date": "2026-06-21",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "07:10",
+    "rise": "07:35",
+    "transit": "12:52",
+    "set": "18:09",
+    "civilEnd": "18:34"
+   },
+   "moon": {
+    "set": "00:10",
+    "rise": "12:36",
+    "transit": "18:48"
+   }
+  },
+  {
+   "name": "asunción",
+   "lat": -25.2637,
+   "lon": -57.5759,
+   "zone": "America/Asuncion",
+   "date": "2026-09-23",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "06:16",
+    "rise": "06:39",
+    "transit": "12:43",
+    "set": "18:47",
+    "civilEnd": "19:10"
+   },
+   "moon": {
+    "set": "04:41",
+    "rise": "16:07",
+    "transit": "22:44"
+   }
+  },
+  {
+   "name": "asunción",
+   "lat": -25.2637,
+   "lon": -57.5759,
+   "zone": "America/Asuncion",
+   "date": "2026-12-21",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "05:31",
+    "rise": "05:57",
+    "transit": "12:48",
+    "set": "19:40",
+    "civilEnd": "20:06"
+   },
+   "moon": {
+    "set": "03:09",
+    "rise": "17:21",
+    "transit": "22:43"
+   }
+  },
+  {
+   "name": "auckland",
+   "lat": -36.8485,
+   "lon": 174.7633,
+   "zone": "Pacific/Auckland",
+   "date": "2026-03-20",
+   "offset": 13,
+   "sun": {
+    "civilBegin": "06:58",
+    "rise": "07:23",
+    "transit": "13:29",
+    "set": "19:33",
+    "civilEnd": "19:59"
+   },
+   "moon": {
+    "rise": "08:19",
+    "transit": "14:12",
+    "set": "19:55"
+   }
+  },
+  {
+   "name": "auckland",
+   "lat": -36.8485,
+   "lon": 174.7633,
+   "zone": "Pacific/Auckland",
+   "date": "2026-06-21",
+   "offset": 12,
+   "sun": {
+    "civilBegin": "07:05",
+    "rise": "07:34",
+    "transit": "12:23",
+    "set": "17:12",
+    "civilEnd": "17:41"
+   },
+   "moon": {
+    "rise": "11:50",
+    "transit": "17:51"
+   }
+  },
+  {
+   "name": "auckland",
+   "lat": -36.8485,
+   "lon": 174.7633,
+   "zone": "Pacific/Auckland",
+   "date": "2026-09-23",
+   "offset": 12,
+   "sun": {
+    "civilBegin": "05:44",
+    "rise": "06:10",
+    "transit": "12:13",
+    "set": "18:18",
+    "civilEnd": "18:44"
+   },
+   "moon": {
+    "set": "04:12",
+    "rise": "14:41",
+    "transit": "21:45"
+   }
+  },
+  {
+   "name": "auckland",
+   "lat": -36.8485,
+   "lon": 174.7633,
+   "zone": "Pacific/Auckland",
+   "date": "2026-12-21",
+   "offset": 13,
+   "sun": {
+    "civilBegin": "05:27",
+    "rise": "05:58",
+    "transit": "13:19",
+    "set": "20:40",
+    "civilEnd": "21:10"
+   },
+   "moon": {
+    "set": "02:46",
+    "rise": "17:35",
+    "transit": "22:34"
+   }
+  },
+  {
+   "name": "beirut",
+   "lat": 33.8938,
+   "lon": 35.5018,
+   "zone": "Asia/Beirut",
+   "date": "2026-03-20",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "05:17",
+    "rise": "05:42",
+    "transit": "11:45",
+    "set": "17:49",
+    "civilEnd": "18:14"
+   },
+   "moon": {
+    "rise": "06:13",
+    "transit": "12:48",
+    "set": "19:34"
+   }
+  },
+  {
+   "name": "beirut",
+   "lat": 33.8938,
+   "lon": 35.5018,
+   "zone": "Asia/Beirut",
+   "date": "2026-06-21",
+   "offset": 3,
+   "sun": {
+    "civilBegin": "04:58",
+    "rise": "05:27",
+    "transit": "12:40",
+    "set": "19:52",
+    "civilEnd": "20:21"
+   },
+   "moon": {
+    "set": "00:02",
+    "rise": "12:12",
+    "transit": "18:24"
+   }
+  },
+  {
+   "name": "beirut",
+   "lat": 33.8938,
+   "lon": 35.5018,
+   "zone": "Asia/Beirut",
+   "date": "2026-09-23",
+   "offset": 3,
+   "sun": {
+    "civilBegin": "06:02",
+    "rise": "06:27",
+    "transit": "12:30",
+    "set": "18:34",
+    "civilEnd": "18:59"
+   },
+   "moon": {
+    "set": "02:56",
+    "rise": "16:50",
+    "transit": "22:20"
+   }
+  },
+  {
+   "name": "beirut",
+   "lat": 33.8938,
+   "lon": 35.5018,
+   "zone": "Asia/Beirut",
+   "date": "2026-12-21",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "06:11",
+    "rise": "06:39",
+    "transit": "11:36",
+    "set": "16:33",
+    "civilEnd": "17:01"
+   },
+   "moon": {
+    "set": "03:34",
+    "rise": "13:49",
+    "transit": "21:15"
+   }
+  },
+  {
+   "name": "cairo",
+   "lat": 30.0444,
+   "lon": 31.2357,
+   "zone": "Africa/Cairo",
+   "date": "2026-03-20",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "05:35",
+    "rise": "05:59",
+    "transit": "12:03",
+    "set": "18:06",
+    "civilEnd": "18:30"
+   },
+   "moon": {
+    "rise": "06:33",
+    "transit": "13:06",
+    "set": "19:47"
+   }
+  },
+  {
+   "name": "cairo",
+   "lat": 30.0444,
+   "lon": 31.2357,
+   "zone": "Africa/Cairo",
+   "date": "2026-06-21",
+   "offset": 3,
+   "sun": {
+    "civilBegin": "05:27",
+    "rise": "05:54",
+    "transit": "12:57",
+    "set": "19:59",
+    "civilEnd": "20:27"
+   },
+   "moon": {
+    "set": "00:18",
+    "rise": "12:30",
+    "transit": "18:42"
+   }
+  },
+  {
+   "name": "cairo",
+   "lat": 30.0444,
+   "lon": 31.2357,
+   "zone": "Africa/Cairo",
+   "date": "2026-09-23",
+   "offset": 3,
+   "sun": {
+    "civilBegin": "06:20",
+    "rise": "06:44",
+    "transit": "12:47",
+    "set": "18:51",
+    "civilEnd": "19:14"
+   },
+   "moon": {
+    "set": "03:20",
+    "rise": "17:02",
+    "transit": "22:37"
+   }
+  },
+  {
+   "name": "cairo",
+   "lat": 30.0444,
+   "lon": 31.2357,
+   "zone": "Africa/Cairo",
+   "date": "2026-12-21",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "06:20",
+    "rise": "06:47",
+    "transit": "11:53",
+    "set": "16:59",
+    "civilEnd": "17:26"
+   },
+   "moon": {
+    "set": "03:43",
+    "rise": "14:17",
+    "transit": "21:32"
+   }
+  },
+  {
+   "name": "cape-town",
+   "lat": -33.9249,
+   "lon": 18.4241,
+   "zone": "Africa/Johannesburg",
+   "date": "2026-03-20",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "06:24",
+    "rise": "06:49",
+    "transit": "12:54",
+    "set": "18:58",
+    "civilEnd": "19:22"
+   },
+   "moon": {
+    "rise": "08:12",
+    "transit": "13:59",
+    "set": "19:36"
+   }
+  },
+  {
+   "name": "cape-town",
+   "lat": -33.9249,
+   "lon": 18.4241,
+   "zone": "Africa/Johannesburg",
+   "date": "2026-06-21",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "07:24",
+    "rise": "07:51",
+    "transit": "12:48",
+    "set": "17:45",
+    "civilEnd": "18:13"
+   },
+   "moon": {
+    "rise": "12:26",
+    "transit": "18:35"
+   }
+  },
+  {
+   "name": "cape-town",
+   "lat": -33.9249,
+   "lon": 18.4241,
+   "zone": "Africa/Johannesburg",
+   "date": "2026-09-23",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "06:10",
+    "rise": "06:35",
+    "transit": "12:39",
+    "set": "18:43",
+    "civilEnd": "19:08"
+   },
+   "moon": {
+    "set": "04:44",
+    "rise": "15:38",
+    "transit": "22:30"
+   }
+  },
+  {
+   "name": "cape-town",
+   "lat": -33.9249,
+   "lon": 18.4241,
+   "zone": "Africa/Johannesburg",
+   "date": "2026-12-21",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "05:03",
+    "rise": "05:32",
+    "transit": "12:44",
+    "set": "19:57",
+    "civilEnd": "20:26"
+   },
+   "moon": {
+    "set": "02:35",
+    "rise": "17:24",
+    "transit": "22:26"
+   }
+  },
+  {
+   "name": "casablanca",
+   "lat": 33.5731,
+   "lon": -7.5898,
+   "zone": "Africa/Casablanca",
+   "date": "2026-03-20",
+   "offset": 0,
+   "sun": {
+    "civilBegin": "06:09",
+    "rise": "06:34",
+    "transit": "12:38",
+    "set": "18:42",
+    "civilEnd": "19:07"
+   },
+   "moon": {
+    "rise": "07:09",
+    "transit": "13:46",
+    "set": "20:34"
+   }
+  },
+  {
+   "name": "casablanca",
+   "lat": 33.5731,
+   "lon": -7.5898,
+   "zone": "Africa/Casablanca",
+   "date": "2026-06-21",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "05:52",
+    "rise": "06:21",
+    "transit": "13:32",
+    "set": "20:44",
+    "civilEnd": "21:13"
+   },
+   "moon": {
+    "set": "00:57",
+    "rise": "13:12",
+    "transit": "19:22"
+   }
+  },
+  {
+   "name": "casablanca",
+   "lat": 33.5731,
+   "lon": -7.5898,
+   "zone": "Africa/Casablanca",
+   "date": "2026-09-23",
+   "offset": 0,
+   "sun": {
+    "civilBegin": "05:54",
+    "rise": "06:19",
+    "transit": "12:23",
+    "set": "18:26",
+    "civilEnd": "18:51"
+   },
+   "moon": {
+    "set": "02:56",
+    "rise": "16:46",
+    "transit": "22:18"
+   }
+  },
+  {
+   "name": "casablanca",
+   "lat": 33.5731,
+   "lon": -7.5898,
+   "zone": "Africa/Casablanca",
+   "date": "2026-12-21",
+   "offset": 0,
+   "sun": {
+    "civilBegin": "07:03",
+    "rise": "07:31",
+    "transit": "12:28",
+    "set": "17:26",
+    "civilEnd": "17:54"
+   },
+   "moon": {
+    "set": "04:34",
+    "rise": "14:48",
+    "transit": "22:14"
+   }
+  },
+  {
+   "name": "chatham-islands",
+   "lat": -43.9535,
+   "lon": -176.5597,
+   "zone": "Pacific/Chatham",
+   "date": "2026-03-20",
+   "offset": 13.75,
+   "sun": {
+    "civilBegin": "07:04",
+    "rise": "07:33",
+    "transit": "13:39",
+    "set": "19:44",
+    "civilEnd": "20:13"
+   },
+   "moon": {
+    "rise": "08:33",
+    "transit": "14:21",
+    "set": "19:56"
+   }
+  },
+  {
+   "name": "chatham-islands",
+   "lat": -43.9535,
+   "lon": -176.5597,
+   "zone": "Pacific/Chatham",
+   "date": "2026-06-21",
+   "offset": 12.75,
+   "sun": {
+    "civilBegin": "07:33",
+    "rise": "08:06",
+    "transit": "12:33",
+    "set": "17:00",
+    "civilEnd": "17:33"
+   },
+   "moon": {
+    "rise": "12:03",
+    "transit": "18:00"
+   }
+  },
+  {
+   "name": "chatham-islands",
+   "lat": -43.9535,
+   "lon": -176.5597,
+   "zone": "Pacific/Chatham",
+   "date": "2026-09-23",
+   "offset": 12.75,
+   "sun": {
+    "civilBegin": "05:51",
+    "rise": "06:20",
+    "transit": "12:24",
+    "set": "18:29",
+    "civilEnd": "18:57"
+   },
+   "moon": {
+    "set": "04:39",
+    "rise": "14:33",
+    "transit": "21:55"
+   }
+  },
+  {
+   "name": "chatham-islands",
+   "lat": -43.9535,
+   "lon": -176.5597,
+   "zone": "Pacific/Chatham",
+   "date": "2026-12-21",
+   "offset": 13.75,
+   "sun": {
+    "civilBegin": "05:08",
+    "rise": "05:45",
+    "transit": "13:29",
+    "set": "21:14",
+    "civilEnd": "21:50"
+   },
+   "moon": {
+    "set": "02:36",
+    "rise": "18:06",
+    "transit": "22:43"
+   }
+  },
+  {
+   "name": "delhi",
+   "lat": 28.6139,
+   "lon": 77.209,
+   "zone": "Asia/Kolkata",
+   "date": "2026-03-20",
+   "offset": 5.5,
+   "sun": {
+    "civilBegin": "06:02",
+    "rise": "06:25",
+    "transit": "12:29",
+    "set": "18:32",
+    "civilEnd": "18:56"
+   },
+   "moon": {
+    "rise": "06:56",
+    "transit": "13:25",
+    "set": "20:03"
+   }
+  },
+  {
+   "name": "delhi",
+   "lat": 28.6139,
+   "lon": 77.209,
+   "zone": "Asia/Kolkata",
+   "date": "2026-06-21",
+   "offset": 5.5,
+   "sun": {
+    "civilBegin": "04:57",
+    "rise": "05:24",
+    "transit": "12:23",
+    "set": "19:22",
+    "civilEnd": "19:49"
+   },
+   "moon": {
+    "rise": "11:49",
+    "transit": "18:03"
+   }
+  },
+  {
+   "name": "delhi",
+   "lat": 28.6139,
+   "lon": 77.209,
+   "zone": "Asia/Kolkata",
+   "date": "2026-09-23",
+   "offset": 5.5,
+   "sun": {
+    "civilBegin": "05:46",
+    "rise": "06:10",
+    "transit": "12:14",
+    "set": "18:17",
+    "civilEnd": "18:40"
+   },
+   "moon": {
+    "set": "02:42",
+    "rise": "16:22",
+    "transit": "21:58"
+   }
+  },
+  {
+   "name": "delhi",
+   "lat": 28.6139,
+   "lon": 77.209,
+   "zone": "Asia/Kolkata",
+   "date": "2026-12-21",
+   "offset": 5.5,
+   "sun": {
+    "civilBegin": "06:44",
+    "rise": "07:09",
+    "transit": "12:19",
+    "set": "17:29",
+    "civilEnd": "17:55"
+   },
+   "moon": {
+    "set": "03:56",
+    "rise": "14:40",
+    "transit": "21:51"
+   }
+  },
+  {
+   "name": "dublin",
+   "lat": 53.3498,
+   "lon": -6.2603,
+   "zone": "Europe/Dublin",
+   "date": "2026-03-20",
+   "offset": 0,
+   "sun": {
+    "civilBegin": "05:53",
+    "rise": "06:28",
+    "transit": "12:32",
+    "set": "18:38",
+    "civilEnd": "19:13"
+   },
+   "moon": {
+    "rise": "06:38",
+    "transit": "13:41",
+    "set": "21:06"
+   }
+  },
+  {
+   "name": "dublin",
+   "lat": 53.3498,
+   "lon": -6.2603,
+   "zone": "Europe/Dublin",
+   "date": "2026-06-21",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "04:04",
+    "rise": "04:57",
+    "transit": "13:27",
+    "set": "21:57",
+    "civilEnd": "22:50"
+   },
+   "moon": {
+    "set": "01:00",
+    "rise": "13:06",
+    "transit": "19:16"
+   }
+  },
+  {
+   "name": "dublin",
+   "lat": 53.3498,
+   "lon": -6.2603,
+   "zone": "Europe/Dublin",
+   "date": "2026-09-23",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "06:38",
+    "rise": "07:12",
+    "transit": "13:17",
+    "set": "19:21",
+    "civilEnd": "19:56"
+   },
+   "moon": {
+    "set": "02:58",
+    "rise": "18:21",
+    "transit": "23:12"
+   }
+  },
+  {
+   "name": "dublin",
+   "lat": 53.3498,
+   "lon": -6.2603,
+   "zone": "Europe/Dublin",
+   "date": "2026-12-21",
+   "offset": 0,
+   "sun": {
+    "civilBegin": "07:55",
+    "rise": "08:38",
+    "transit": "12:23",
+    "set": "16:08",
+    "civilEnd": "16:51"
+   },
+   "moon": {
+    "set": "05:44",
+    "rise": "13:23",
+    "transit": "22:09"
+   }
+  },
+  {
+   "name": "havana",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "zone": "America/Havana",
+   "date": "2026-03-20",
+   "offset": -4,
+   "sun": {
+    "civilBegin": "07:11",
+    "rise": "07:33",
+    "transit": "13:37",
+    "set": "19:41",
+    "civilEnd": "20:03"
+   },
+   "moon": {
+    "rise": "08:25",
+    "transit": "14:56",
+    "set": "21:33"
+   }
+  },
+  {
+   "name": "havana",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "zone": "America/Havana",
+   "date": "2026-06-21",
+   "offset": -4,
+   "sun": {
+    "civilBegin": "06:19",
+    "rise": "06:45",
+    "transit": "13:31",
+    "set": "20:18",
+    "civilEnd": "20:43"
+   },
+   "moon": {
+    "set": "01:00",
+    "rise": "13:22",
+    "transit": "19:30"
+   }
+  },
+  {
+   "name": "havana",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "zone": "America/Havana",
+   "date": "2026-09-23",
+   "offset": -4,
+   "sun": {
+    "civilBegin": "06:56",
+    "rise": "07:19",
+    "transit": "13:22",
+    "set": "19:25",
+    "civilEnd": "19:47"
+   },
+   "moon": {
+    "set": "04:24",
+    "rise": "17:38",
+    "transit": "23:26"
+   }
+  },
+  {
+   "name": "havana",
+   "lat": 23.1136,
+   "lon": -82.3666,
+   "zone": "America/Havana",
+   "date": "2026-12-21",
+   "offset": -5,
+   "sun": {
+    "civilBegin": "06:42",
+    "rise": "07:06",
+    "transit": "12:28",
+    "set": "17:49",
+    "civilEnd": "18:14"
+   },
+   "moon": {
+    "set": "04:23",
+    "rise": "15:24",
+    "transit": "22:27"
+   }
+  },
+  {
+   "name": "helsinki",
+   "lat": 60.1699,
+   "lon": 24.9384,
+   "zone": "Europe/Helsinki",
+   "date": "2026-03-20",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "05:41",
+    "rise": "06:22",
+    "transit": "12:28",
+    "set": "18:35",
+    "civilEnd": "19:16"
+   },
+   "moon": {
+    "rise": "06:19",
+    "transit": "13:32",
+    "set": "21:16"
+   }
+  },
+  {
+   "name": "helsinki",
+   "lat": 60.1699,
+   "lon": 24.9384,
+   "zone": "Europe/Helsinki",
+   "date": "2026-06-21",
+   "offset": 3,
+   "sun": {
+    "civilEnd": "00:42",
+    "civilBegin": "02:02",
+    "rise": "03:54",
+    "transit": "13:22",
+    "set": "22:50"
+   },
+   "moon": {
+    "set": "01:00",
+    "rise": "12:54",
+    "transit": "19:08"
+   }
+  },
+  {
+   "name": "helsinki",
+   "lat": 60.1699,
+   "lon": 24.9384,
+   "zone": "Europe/Helsinki",
+   "date": "2026-09-23",
+   "offset": 3,
+   "sun": {
+    "civilBegin": "06:25",
+    "rise": "07:06",
+    "transit": "13:13",
+    "set": "19:17",
+    "civilEnd": "19:59"
+   },
+   "moon": {
+    "set": "02:11",
+    "rise": "18:40",
+    "transit": "23:03"
+   }
+  },
+  {
+   "name": "helsinki",
+   "lat": 60.1699,
+   "lon": 24.9384,
+   "zone": "Europe/Helsinki",
+   "date": "2026-12-21",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "08:25",
+    "rise": "09:24",
+    "transit": "12:18",
+    "set": "15:13",
+    "civilEnd": "16:11"
+   },
+   "moon": {
+    "set": "06:22",
+    "rise": "12:22",
+    "transit": "21:59"
+   }
+  },
+  {
+   "name": "honolulu",
+   "lat": 21.3069,
+   "lon": -157.8583,
+   "zone": "Pacific/Honolulu",
+   "date": "2026-03-20",
+   "offset": -10,
+   "sun": {
+    "civilBegin": "06:13",
+    "rise": "06:35",
+    "transit": "12:39",
+    "set": "18:43",
+    "civilEnd": "19:05"
+   },
+   "moon": {
+    "rise": "07:37",
+    "transit": "14:08",
+    "set": "20:46"
+   }
+  },
+  {
+   "name": "honolulu",
+   "lat": 21.3069,
+   "lon": -157.8583,
+   "zone": "Pacific/Honolulu",
+   "date": "2026-06-21",
+   "offset": -10,
+   "sun": {
+    "civilBegin": "05:26",
+    "rise": "05:50",
+    "transit": "12:33",
+    "set": "19:16",
+    "civilEnd": "19:41"
+   },
+   "moon": {
+    "set": "00:09",
+    "rise": "12:35",
+    "transit": "18:41"
+   }
+  },
+  {
+   "name": "honolulu",
+   "lat": 21.3069,
+   "lon": -157.8583,
+   "zone": "Pacific/Honolulu",
+   "date": "2026-09-23",
+   "offset": -10,
+   "sun": {
+    "civilBegin": "05:58",
+    "rise": "06:21",
+    "transit": "12:24",
+    "set": "18:26",
+    "civilEnd": "18:49"
+   },
+   "moon": {
+    "set": "03:39",
+    "rise": "16:46",
+    "transit": "22:37"
+   }
+  },
+  {
+   "name": "honolulu",
+   "lat": 21.3069,
+   "lon": -157.8583,
+   "zone": "Pacific/Honolulu",
+   "date": "2026-12-21",
+   "offset": -10,
+   "sun": {
+    "civilBegin": "06:40",
+    "rise": "07:05",
+    "transit": "12:30",
+    "set": "17:55",
+    "civilEnd": "18:19"
+   },
+   "moon": {
+    "set": "04:36",
+    "rise": "15:42",
+    "transit": "22:42"
+   }
+  },
+  {
+   "name": "kathmandu",
+   "lat": 27.7172,
+   "lon": 85.324,
+   "zone": "Asia/Kathmandu",
+   "date": "2026-03-20",
+   "offset": 5.75,
+   "sun": {
+    "civilBegin": "05:45",
+    "rise": "06:08",
+    "transit": "12:11",
+    "set": "18:15",
+    "civilEnd": "18:38"
+   },
+   "moon": {
+    "rise": "06:39",
+    "transit": "13:07",
+    "set": "19:43"
+   }
+  },
+  {
+   "name": "kathmandu",
+   "lat": 27.7172,
+   "lon": 85.324,
+   "zone": "Asia/Kathmandu",
+   "date": "2026-06-21",
+   "offset": 5.75,
+   "sun": {
+    "civilBegin": "04:42",
+    "rise": "05:09",
+    "transit": "12:05",
+    "set": "19:02",
+    "civilEnd": "19:29"
+   },
+   "moon": {
+    "rise": "11:30",
+    "transit": "17:44",
+    "set": "23:51"
+   }
+  },
+  {
+   "name": "kathmandu",
+   "lat": 27.7172,
+   "lon": 85.324,
+   "zone": "Asia/Kathmandu",
+   "date": "2026-09-23",
+   "offset": 5.75,
+   "sun": {
+    "civilBegin": "05:29",
+    "rise": "05:53",
+    "transit": "11:56",
+    "set": "17:59",
+    "civilEnd": "18:23"
+   },
+   "moon": {
+    "set": "02:24",
+    "rise": "16:03",
+    "transit": "21:39"
+   }
+  },
+  {
+   "name": "kathmandu",
+   "lat": 27.7172,
+   "lon": 85.324,
+   "zone": "Asia/Kathmandu",
+   "date": "2026-12-21",
+   "offset": 5.75,
+   "sun": {
+    "civilBegin": "06:24",
+    "rise": "06:50",
+    "transit": "12:02",
+    "set": "17:13",
+    "civilEnd": "17:39"
+   },
+   "moon": {
+    "set": "03:36",
+    "rise": "14:24",
+    "transit": "21:32"
+   }
+  },
+  {
+   "name": "kiritimati",
+   "lat": 1.8721,
+   "lon": -157.4278,
+   "zone": "Pacific/Kiritimati",
+   "date": "2026-03-20",
+   "offset": 14,
+   "sun": {
+    "civilBegin": "06:13",
+    "rise": "06:34",
+    "transit": "12:37",
+    "set": "18:41",
+    "civilEnd": "19:01"
+   },
+   "moon": {
+    "rise": "07:05",
+    "transit": "13:17",
+    "set": "19:30"
+   }
+  },
+  {
+   "name": "kiritimati",
+   "lat": 1.8721,
+   "lon": -157.4278,
+   "zone": "Pacific/Kiritimati",
+   "date": "2026-06-21",
+   "offset": 14,
+   "sun": {
+    "civilBegin": "06:02",
+    "rise": "06:24",
+    "transit": "12:31",
+    "set": "18:38",
+    "civilEnd": "19:01"
+   },
+   "moon": {
+    "rise": "11:45",
+    "transit": "17:56"
+   }
+  },
+  {
+   "name": "kiritimati",
+   "lat": 1.8721,
+   "lon": -157.4278,
+   "zone": "Pacific/Kiritimati",
+   "date": "2026-09-23",
+   "offset": 14,
+   "sun": {
+    "civilBegin": "05:58",
+    "rise": "06:19",
+    "transit": "12:22",
+    "set": "18:26",
+    "civilEnd": "18:46"
+   },
+   "moon": {
+    "set": "03:13",
+    "rise": "15:42",
+    "transit": "21:51"
+   }
+  },
+  {
+   "name": "kiritimati",
+   "lat": 1.8721,
+   "lon": -157.4278,
+   "zone": "Pacific/Kiritimati",
+   "date": "2026-12-21",
+   "offset": 14,
+   "sun": {
+    "civilBegin": "06:04",
+    "rise": "06:27",
+    "transit": "12:27",
+    "set": "18:28",
+    "civilEnd": "18:51"
+   },
+   "moon": {
+    "set": "02:58",
+    "rise": "15:21",
+    "transit": "21:38"
+   }
+  },
+  {
+   "name": "london",
+   "lat": 51.5074,
+   "lon": -0.1278,
+   "zone": "Europe/London",
+   "date": "2026-03-20",
+   "offset": 0,
+   "sun": {
+    "civilBegin": "05:30",
+    "rise": "06:03",
+    "transit": "12:08",
+    "set": "18:13",
+    "civilEnd": "18:47"
+   },
+   "moon": {
+    "rise": "06:17",
+    "transit": "13:15",
+    "set": "20:35"
+   }
+  },
+  {
+   "name": "london",
+   "lat": 51.5074,
+   "lon": -0.1278,
+   "zone": "Europe/London",
+   "date": "2026-06-21",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "03:55",
+    "rise": "04:43",
+    "transit": "13:02",
+    "set": "21:22",
+    "civilEnd": "22:09"
+   },
+   "moon": {
+    "set": "00:35",
+    "rise": "12:41",
+    "transit": "18:51"
+   }
+  },
+  {
+   "name": "london",
+   "lat": 51.5074,
+   "lon": -0.1278,
+   "zone": "Europe/London",
+   "date": "2026-09-23",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "06:15",
+    "rise": "06:48",
+    "transit": "12:53",
+    "set": "18:57",
+    "civilEnd": "19:30"
+   },
+   "moon": {
+    "set": "02:39",
+    "rise": "17:51",
+    "transit": "22:47"
+   }
+  },
+  {
+   "name": "london",
+   "lat": 51.5074,
+   "lon": -0.1278,
+   "zone": "Europe/London",
+   "date": "2026-12-21",
+   "offset": 0,
+   "sun": {
+    "civilBegin": "07:23",
+    "rise": "08:04",
+    "transit": "11:59",
+    "set": "15:53",
+    "civilEnd": "16:34"
+   },
+   "moon": {
+    "set": "05:07",
+    "rise": "13:09",
+    "transit": "21:43"
+   }
+  },
+  {
+   "name": "london-in-kiritimati-time",
+   "lat": 51.5074,
+   "lon": -0.1278,
+   "zone": "Pacific/Kiritimati",
+   "date": "2026-03-20",
+   "offset": 14,
+   "sun": {
+    "transit": "02:08",
+    "set": "08:12",
+    "civilEnd": "08:45",
+    "civilBegin": "19:30",
+    "rise": "20:03"
+   },
+   "moon": {
+    "transit": "02:27",
+    "set": "09:09",
+    "rise": "20:17"
+   }
+  },
+  {
+   "name": "london-in-kiritimati-time",
+   "lat": 51.5074,
+   "lon": -0.1278,
+   "zone": "Pacific/Kiritimati",
+   "date": "2026-06-21",
+   "offset": 14,
+   "sun": {
+    "transit": "02:02",
+    "set": "10:21",
+    "civilEnd": "11:09",
+    "civilBegin": "16:55",
+    "rise": "17:43"
+   },
+   "moon": {
+    "rise": "00:22",
+    "transit": "07:07",
+    "set": "13:35"
+   }
+  },
+  {
+   "name": "london-in-kiritimati-time",
+   "lat": 51.5074,
+   "lon": -0.1278,
+   "zone": "Pacific/Kiritimati",
+   "date": "2026-09-23",
+   "offset": 14,
+   "sun": {
+    "transit": "01:53",
+    "set": "07:59",
+    "civilEnd": "08:32",
+    "civilBegin": "19:15",
+    "rise": "19:48"
+   },
+   "moon": {
+    "rise": "06:35",
+    "transit": "11:02",
+    "set": "15:39"
+   }
+  },
+  {
+   "name": "london-in-kiritimati-time",
+   "lat": 51.5074,
+   "lon": -0.1278,
+   "zone": "Pacific/Kiritimati",
+   "date": "2026-12-21",
+   "offset": 14,
+   "sun": {
+    "transit": "01:58",
+    "set": "05:53",
+    "civilEnd": "06:33",
+    "civilBegin": "21:23",
+    "rise": "22:04"
+   },
+   "moon": {
+    "rise": "02:42",
+    "transit": "10:44",
+    "set": "19:07"
+   }
+  },
+  {
+   "name": "longyearbyen",
+   "lat": 78.2232,
+   "lon": 15.6267,
+   "zone": "Arctic/Longyearbyen",
+   "date": "2026-03-20",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "04:06",
+    "rise": "05:52",
+    "transit": "12:05",
+    "set": "18:22",
+    "civilEnd": "20:10"
+   },
+   "moon": {
+    "rise": "04:04",
+    "transit": "13:10"
+   }
+  },
+  {
+   "name": "longyearbyen",
+   "lat": 78.2232,
+   "lon": 15.6267,
+   "zone": "Arctic/Longyearbyen",
+   "date": "2026-06-21",
+   "offset": 2,
+   "sun": {
+    "transit": "12:59"
+   },
+   "moon": {
+    "set": "01:17",
+    "rise": "12:29",
+    "transit": "18:46"
+   }
+  },
+  {
+   "name": "longyearbyen",
+   "lat": 78.2232,
+   "lon": 15.6267,
+   "zone": "Arctic/Longyearbyen",
+   "date": "2026-09-23",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "04:48",
+    "rise": "06:35",
+    "transit": "12:50",
+    "set": "19:01",
+    "civilEnd": "20:46"
+   },
+   "moon": {}
+  },
+  {
+   "name": "longyearbyen",
+   "lat": 78.2232,
+   "lon": 15.6267,
+   "zone": "Arctic/Longyearbyen",
+   "date": "2026-12-21",
+   "offset": 1,
+   "sun": {},
+   "moon": {
+    "transit": "21:37"
+   }
+  },
+  {
+   "name": "lord-howe-island",
+   "lat": -31.5553,
+   "lon": 159.0821,
+   "zone": "Australia/Lord_Howe",
+   "date": "2026-03-20",
+   "offset": 11,
+   "sun": {
+    "civilBegin": "06:02",
+    "rise": "06:27",
+    "transit": "12:31",
+    "set": "18:35",
+    "civilEnd": "19:00"
+   },
+   "moon": {
+    "rise": "07:21",
+    "transit": "13:17",
+    "set": "19:04"
+   }
+  },
+  {
+   "name": "lord-howe-island",
+   "lat": -31.5553,
+   "lon": 159.0821,
+   "zone": "Australia/Lord_Howe",
+   "date": "2026-06-21",
+   "offset": 10.5,
+   "sun": {
+    "civilBegin": "06:26",
+    "rise": "06:53",
+    "transit": "11:55",
+    "set": "16:58",
+    "civilEnd": "17:25"
+   },
+   "moon": {
+    "rise": "11:22",
+    "transit": "17:25",
+    "set": "23:36"
+   }
+  },
+  {
+   "name": "lord-howe-island",
+   "lat": -31.5553,
+   "lon": 159.0821,
+   "zone": "Australia/Lord_Howe",
+   "date": "2026-09-23",
+   "offset": 10.5,
+   "sun": {
+    "civilBegin": "05:18",
+    "rise": "05:43",
+    "transit": "11:46",
+    "set": "17:50",
+    "civilEnd": "18:15"
+   },
+   "moon": {
+    "set": "03:35",
+    "rise": "14:26",
+    "transit": "21:20"
+   }
+  },
+  {
+   "name": "lord-howe-island",
+   "lat": -31.5553,
+   "lon": 159.0821,
+   "zone": "Australia/Lord_Howe",
+   "date": "2026-12-21",
+   "offset": 11,
+   "sun": {
+    "civilBegin": "04:47",
+    "rise": "05:15",
+    "transit": "12:22",
+    "set": "19:28",
+    "civilEnd": "19:56"
+   },
+   "moon": {
+    "set": "02:02",
+    "rise": "16:27",
+    "transit": "21:39"
+   }
+  },
+  {
+   "name": "los-angeles",
+   "lat": 34.0522,
+   "lon": -118.2437,
+   "zone": "America/Los_Angeles",
+   "date": "2026-03-20",
+   "offset": -7,
+   "sun": {
+    "civilBegin": "06:31",
+    "rise": "06:56",
+    "transit": "13:00",
+    "set": "19:05",
+    "civilEnd": "19:30"
+   },
+   "moon": {
+    "rise": "07:41",
+    "transit": "14:24",
+    "set": "21:19"
+   }
+  },
+  {
+   "name": "los-angeles",
+   "lat": 34.0522,
+   "lon": -118.2437,
+   "zone": "America/Los_Angeles",
+   "date": "2026-06-21",
+   "offset": -7,
+   "sun": {
+    "civilBegin": "05:13",
+    "rise": "05:42",
+    "transit": "12:55",
+    "set": "20:08",
+    "civilEnd": "20:37"
+   },
+   "moon": {
+    "set": "00:28",
+    "rise": "12:53",
+    "transit": "18:58"
+   }
+  },
+  {
+   "name": "los-angeles",
+   "lat": 34.0522,
+   "lon": -118.2437,
+   "zone": "America/Los_Angeles",
+   "date": "2026-09-23",
+   "offset": -7,
+   "sun": {
+    "civilBegin": "06:17",
+    "rise": "06:42",
+    "transit": "12:45",
+    "set": "18:48",
+    "civilEnd": "19:13"
+   },
+   "moon": {
+    "set": "03:36",
+    "rise": "17:18",
+    "transit": "22:54"
+   }
+  },
+  {
+   "name": "los-angeles",
+   "lat": 34.0522,
+   "lon": -118.2437,
+   "zone": "America/Los_Angeles",
+   "date": "2026-12-21",
+   "offset": -8,
+   "sun": {
+    "civilBegin": "06:27",
+    "rise": "06:55",
+    "transit": "11:51",
+    "set": "16:48",
+    "civilEnd": "17:16"
+   },
+   "moon": {
+    "set": "04:21",
+    "rise": "14:25",
+    "transit": "21:56"
+   }
+  },
+  {
+   "name": "madrid",
+   "lat": 40.4168,
+   "lon": -3.7038,
+   "zone": "Europe/Madrid",
+   "date": "2026-03-20",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "06:51",
+    "rise": "07:18",
+    "transit": "13:22",
+    "set": "19:27",
+    "civilEnd": "19:54"
+   },
+   "moon": {
+    "rise": "07:46",
+    "transit": "14:30",
+    "set": "21:28"
+   }
+  },
+  {
+   "name": "madrid",
+   "lat": 40.4168,
+   "lon": -3.7038,
+   "zone": "Europe/Madrid",
+   "date": "2026-06-21",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "06:12",
+    "rise": "06:45",
+    "transit": "14:17",
+    "set": "21:48",
+    "civilEnd": "22:22"
+   },
+   "moon": {
+    "set": "01:44",
+    "rise": "13:56",
+    "transit": "20:06"
+   }
+  },
+  {
+   "name": "madrid",
+   "lat": 40.4168,
+   "lon": -3.7038,
+   "zone": "Europe/Madrid",
+   "date": "2026-09-23",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "07:36",
+    "rise": "08:03",
+    "transit": "14:07",
+    "set": "20:10",
+    "civilEnd": "20:38"
+   },
+   "moon": {
+    "set": "04:26",
+    "rise": "18:41"
+   }
+  },
+  {
+   "name": "madrid",
+   "lat": 40.4168,
+   "lon": -3.7038,
+   "zone": "Europe/Madrid",
+   "date": "2026-12-21",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "08:04",
+    "rise": "08:34",
+    "transit": "13:13",
+    "set": "17:51",
+    "civilEnd": "18:22"
+   },
+   "moon": {
+    "set": "05:37",
+    "rise": "15:11",
+    "transit": "22:58"
+   }
+  },
+  {
+   "name": "mcmurdo",
+   "lat": -77.846,
+   "lon": 166.676,
+   "zone": "Antarctica/McMurdo",
+   "date": "2026-03-20",
+   "offset": 13,
+   "sun": {
+    "civilBegin": "05:54",
+    "rise": "07:39",
+    "transit": "14:01",
+    "set": "20:19",
+    "civilEnd": "22:02"
+   },
+   "moon": {
+    "rise": "10:53",
+    "transit": "14:45",
+    "set": "17:50"
+   }
+  },
+  {
+   "name": "mcmurdo",
+   "lat": -77.846,
+   "lon": 166.676,
+   "zone": "Antarctica/McMurdo",
+   "date": "2026-06-21",
+   "offset": 12,
+   "sun": {},
+   "moon": {
+    "rise": "13:10",
+    "transit": "18:24"
+   }
+  },
+  {
+   "name": "mcmurdo",
+   "lat": -77.846,
+   "lon": 166.676,
+   "zone": "Antarctica/McMurdo",
+   "date": "2026-09-23",
+   "offset": 12,
+   "sun": {
+    "civilBegin": "04:49",
+    "rise": "06:32",
+    "transit": "12:46",
+    "set": "19:04",
+    "civilEnd": "20:48"
+   },
+   "moon": {
+    "transit": "22:19"
+   }
+  },
+  {
+   "name": "mcmurdo",
+   "lat": -77.846,
+   "lon": 166.676,
+   "zone": "Antarctica/McMurdo",
+   "date": "2026-12-21",
+   "offset": 13,
+   "sun": {
+    "transit": "13:51"
+   },
+   "moon": {}
+  },
+  {
+   "name": "murmansk",
+   "lat": 68.9585,
+   "lon": 33.0827,
+   "zone": "Europe/Moscow",
+   "date": "2026-03-20",
+   "offset": 3,
+   "sun": {
+    "civilBegin": "05:50",
+    "rise": "06:48",
+    "transit": "12:55",
+    "set": "19:05",
+    "civilEnd": "20:03"
+   },
+   "moon": {
+    "rise": "06:17",
+    "transit": "13:58",
+    "set": "22:34"
+   }
+  },
+  {
+   "name": "murmansk",
+   "lat": 68.9585,
+   "lon": 33.0827,
+   "zone": "Europe/Moscow",
+   "date": "2026-06-21",
+   "offset": 3,
+   "sun": {
+    "transit": "12:49"
+   },
+   "moon": {
+    "set": "00:40",
+    "rise": "12:17",
+    "transit": "18:34"
+   }
+  },
+  {
+   "name": "murmansk",
+   "lat": 68.9585,
+   "lon": 33.0827,
+   "zone": "Europe/Moscow",
+   "date": "2026-09-23",
+   "offset": 3,
+   "sun": {
+    "civilBegin": "05:33",
+    "rise": "06:32",
+    "transit": "12:40",
+    "set": "18:47",
+    "civilEnd": "19:45"
+   },
+   "moon": {
+    "rise": "19:07",
+    "transit": "22:30"
+   }
+  },
+  {
+   "name": "murmansk",
+   "lat": 68.9585,
+   "lon": 33.0827,
+   "zone": "Europe/Moscow",
+   "date": "2026-12-21",
+   "offset": 3,
+   "sun": {
+    "civilBegin": "10:22",
+    "civilEnd": "15:09"
+   },
+   "moon": {
+    "transit": "22:25"
+   }
+  },
+  {
+   "name": "nairobi",
+   "lat": -1.2921,
+   "lon": 36.8219,
+   "zone": "Africa/Nairobi",
+   "date": "2026-03-20",
+   "offset": 3,
+   "sun": {
+    "civilBegin": "06:16",
+    "rise": "06:37",
+    "transit": "12:40",
+    "set": "18:43",
+    "civilEnd": "19:04"
+   },
+   "moon": {
+    "rise": "07:31",
+    "transit": "13:42",
+    "set": "19:53"
+   }
+  },
+  {
+   "name": "nairobi",
+   "lat": -1.2921,
+   "lon": 36.8219,
+   "zone": "Africa/Nairobi",
+   "date": "2026-06-21",
+   "offset": 3,
+   "sun": {
+    "civilBegin": "06:11",
+    "rise": "06:33",
+    "transit": "12:35",
+    "set": "18:36",
+    "civilEnd": "18:58"
+   },
+   "moon": {
+    "rise": "12:09",
+    "transit": "18:19"
+   }
+  },
+  {
+   "name": "nairobi",
+   "lat": -1.2921,
+   "lon": 36.8219,
+   "zone": "Africa/Nairobi",
+   "date": "2026-09-23",
+   "offset": 3,
+   "sun": {
+    "civilBegin": "06:01",
+    "rise": "06:22",
+    "transit": "12:25",
+    "set": "18:28",
+    "civilEnd": "18:49"
+   },
+   "moon": {
+    "set": "03:42",
+    "rise": "16:02",
+    "transit": "22:14"
+   }
+  },
+  {
+   "name": "nairobi",
+   "lat": -1.2921,
+   "lon": 36.8219,
+   "zone": "Africa/Nairobi",
+   "date": "2026-12-21",
+   "offset": 3,
+   "sun": {
+    "civilBegin": "06:02",
+    "rise": "06:25",
+    "transit": "12:31",
+    "set": "18:37",
+    "civilEnd": "18:59"
+   },
+   "moon": {
+    "set": "03:21",
+    "rise": "15:57",
+    "transit": "22:09"
+   }
+  },
+  {
+   "name": "new-york",
+   "lat": 40.7128,
+   "lon": -74.006,
+   "zone": "America/New_York",
+   "date": "2026-03-20",
+   "offset": -4,
+   "sun": {
+    "civilBegin": "06:32",
+    "rise": "06:59",
+    "transit": "13:03",
+    "set": "19:08",
+    "civilEnd": "19:36"
+   },
+   "moon": {
+    "rise": "07:32",
+    "transit": "14:21",
+    "set": "21:24"
+   }
+  },
+  {
+   "name": "new-york",
+   "lat": 40.7128,
+   "lon": -74.006,
+   "zone": "America/New_York",
+   "date": "2026-06-21",
+   "offset": -4,
+   "sun": {
+    "civilBegin": "04:52",
+    "rise": "05:25",
+    "transit": "12:58",
+    "set": "20:31",
+    "civilEnd": "21:04"
+   },
+   "moon": {
+    "set": "00:29",
+    "rise": "12:50",
+    "transit": "18:55"
+   }
+  },
+  {
+   "name": "new-york",
+   "lat": 40.7128,
+   "lon": -74.006,
+   "zone": "America/New_York",
+   "date": "2026-09-23",
+   "offset": -4,
+   "sun": {
+    "civilBegin": "06:17",
+    "rise": "06:45",
+    "transit": "12:48",
+    "set": "18:51",
+    "civilEnd": "19:19"
+   },
+   "moon": {
+    "set": "03:19",
+    "rise": "17:27",
+    "transit": "22:51"
+   }
+  },
+  {
+   "name": "new-york",
+   "lat": 40.7128,
+   "lon": -74.006,
+   "zone": "America/New_York",
+   "date": "2026-12-21",
+   "offset": -5,
+   "sun": {
+    "civilBegin": "06:46",
+    "rise": "07:17",
+    "transit": "11:54",
+    "set": "16:32",
+    "civilEnd": "17:03"
+   },
+   "moon": {
+    "set": "04:35",
+    "rise": "14:00",
+    "transit": "21:52"
+   }
+  },
+  {
+   "name": "north-pole",
+   "lat": 90,
+   "lon": 0,
+   "zone": "UTC",
+   "date": "2026-03-20",
+   "offset": 0,
+   "sun": {
+    "transit": "12:07"
+   },
+   "moon": {
+    "transit": "13:15"
+   }
+  },
+  {
+   "name": "north-pole",
+   "lat": 90,
+   "lon": 0,
+   "zone": "UTC",
+   "date": "2026-06-21",
+   "offset": 0,
+   "sun": {
+    "transit": "12:02"
+   },
+   "moon": {
+    "set": "11:43"
+   }
+  },
+  {
+   "name": "north-pole",
+   "lat": 90,
+   "lon": 0,
+   "zone": "UTC",
+   "date": "2026-09-23",
+   "offset": 0,
+   "sun": {
+    "transit": "11:52"
+   },
+   "moon": {}
+  },
+  {
+   "name": "north-pole",
+   "lat": 90,
+   "lon": 0,
+   "zone": "UTC",
+   "date": "2026-12-21",
+   "offset": 0,
+   "sun": {},
+   "moon": {
+    "transit": "21:43"
+   }
+  },
+  {
+   "name": "null-island",
+   "lat": 0,
+   "lon": 0,
+   "zone": "UTC",
+   "date": "2026-03-20",
+   "offset": 0,
+   "sun": {
+    "civilBegin": "05:44",
+    "rise": "06:04",
+    "transit": "12:07",
+    "set": "18:11",
+    "civilEnd": "18:31"
+   },
+   "moon": {
+    "rise": "07:03",
+    "transit": "13:15",
+    "set": "19:27"
+   }
+  },
+  {
+   "name": "null-island",
+   "lat": 0,
+   "lon": 0,
+   "zone": "UTC",
+   "date": "2026-06-21",
+   "offset": 0,
+   "sun": {
+    "civilBegin": "05:36",
+    "rise": "05:58",
+    "transit": "12:02",
+    "set": "18:05",
+    "civilEnd": "18:28"
+   },
+   "moon": {
+    "rise": "11:40",
+    "transit": "17:51"
+   }
+  },
+  {
+   "name": "null-island",
+   "lat": 0,
+   "lon": 0,
+   "zone": "UTC",
+   "date": "2026-09-23",
+   "offset": 0,
+   "sun": {
+    "civilBegin": "05:28",
+    "rise": "05:49",
+    "transit": "11:52",
+    "set": "17:56",
+    "civilEnd": "18:16"
+   },
+   "moon": {
+    "set": "03:12",
+    "rise": "15:36",
+    "transit": "21:46"
+   }
+  },
+  {
+   "name": "null-island",
+   "lat": 0,
+   "lon": 0,
+   "zone": "UTC",
+   "date": "2026-12-21",
+   "offset": 0,
+   "sun": {
+    "civilBegin": "05:32",
+    "rise": "05:54",
+    "transit": "11:58",
+    "set": "18:02",
+    "civilEnd": "18:24"
+   },
+   "moon": {
+    "set": "02:57",
+    "rise": "15:28",
+    "transit": "21:43"
+   }
+  },
+  {
+   "name": "nuuk",
+   "lat": 64.1814,
+   "lon": -51.6941,
+   "zone": "America/Nuuk",
+   "date": "2026-03-20",
+   "offset": -2,
+   "sun": {
+    "civilBegin": "06:40",
+    "rise": "07:27",
+    "transit": "13:34",
+    "set": "19:43",
+    "civilEnd": "20:31"
+   },
+   "moon": {
+    "rise": "07:12",
+    "transit": "14:49",
+    "set": "23:07"
+   }
+  },
+  {
+   "name": "nuuk",
+   "lat": 64.1814,
+   "lon": -51.6941,
+   "zone": "America/Nuuk",
+   "date": "2026-06-21",
+   "offset": -1,
+   "sun": {
+    "set": "01:04",
+    "rise": "03:53",
+    "transit": "14:29"
+   },
+   "moon": {
+    "set": "02:10",
+    "rise": "14:21",
+    "transit": "20:24"
+   }
+  },
+  {
+   "name": "nuuk",
+   "lat": 64.1814,
+   "lon": -51.6941,
+   "zone": "America/Nuuk",
+   "date": "2026-09-23",
+   "offset": -1,
+   "sun": {
+    "civilBegin": "07:25",
+    "rise": "08:13",
+    "transit": "14:19",
+    "set": "20:24",
+    "civilEnd": "21:11"
+   },
+   "moon": {
+    "set": "03:09",
+    "rise": "20:06"
+   }
+  },
+  {
+   "name": "nuuk",
+   "lat": 64.1814,
+   "lon": -51.6941,
+   "zone": "America/Nuuk",
+   "date": "2026-12-21",
+   "offset": -2,
+   "sun": {
+    "civilBegin": "10:02",
+    "rise": "11:22",
+    "transit": "13:25",
+    "set": "15:28",
+    "civilEnd": "16:47"
+   },
+   "moon": {
+    "set": "08:54",
+    "rise": "12:28",
+    "transit": "23:19"
+   }
+  },
+  {
+   "name": "pago-pago",
+   "lat": -14.2756,
+   "lon": -170.702,
+   "zone": "Pacific/Pago_Pago",
+   "date": "2026-03-20",
+   "offset": -11,
+   "sun": {
+    "civilBegin": "06:05",
+    "rise": "06:27",
+    "transit": "12:30",
+    "set": "18:33",
+    "civilEnd": "18:55"
+   },
+   "moon": {
+    "rise": "08:03",
+    "transit": "14:02",
+    "set": "19:57"
+   }
+  },
+  {
+   "name": "pago-pago",
+   "lat": -14.2756,
+   "lon": -170.702,
+   "zone": "Pacific/Pago_Pago",
+   "date": "2026-06-21",
+   "offset": -11,
+   "sun": {
+    "civilBegin": "06:23",
+    "rise": "06:46",
+    "transit": "12:25",
+    "set": "18:03",
+    "civilEnd": "18:26"
+   },
+   "moon": {
+    "set": "00:01",
+    "rise": "12:21",
+    "transit": "18:34"
+   }
+  },
+  {
+   "name": "pago-pago",
+   "lat": -14.2756,
+   "lon": -170.702,
+   "zone": "Pacific/Pago_Pago",
+   "date": "2026-09-23",
+   "offset": -11,
+   "sun": {
+    "civilBegin": "05:50",
+    "rise": "06:11",
+    "transit": "12:15",
+    "set": "18:19",
+    "civilEnd": "18:40"
+   },
+   "moon": {
+    "set": "04:11",
+    "rise": "16:07",
+    "transit": "22:30"
+   }
+  },
+  {
+   "name": "pago-pago",
+   "lat": -14.2756,
+   "lon": -170.702,
+   "zone": "Pacific/Pago_Pago",
+   "date": "2026-12-21",
+   "offset": -11,
+   "sun": {
+    "civilBegin": "05:28",
+    "rise": "05:52",
+    "transit": "12:21",
+    "set": "18:50",
+    "civilEnd": "19:14"
+   },
+   "moon": {
+    "set": "03:21",
+    "rise": "16:50",
+    "transit": "22:36"
+   }
+  },
+  {
+   "name": "phoenix",
+   "lat": 33.4484,
+   "lon": -112.074,
+   "zone": "America/Phoenix",
+   "date": "2026-03-20",
+   "offset": -7,
+   "sun": {
+    "civilBegin": "06:07",
+    "rise": "06:32",
+    "transit": "12:36",
+    "set": "18:40",
+    "civilEnd": "19:05"
+   },
+   "moon": {
+    "rise": "07:16",
+    "transit": "13:59",
+    "set": "20:52"
+   }
+  },
+  {
+   "name": "phoenix",
+   "lat": 33.4484,
+   "lon": -112.074,
+   "zone": "America/Phoenix",
+   "date": "2026-06-21",
+   "offset": -7,
+   "sun": {
+    "civilBegin": "04:50",
+    "rise": "05:19",
+    "transit": "12:30",
+    "set": "19:41",
+    "civilEnd": "20:10"
+   },
+   "moon": {
+    "set": "00:03",
+    "rise": "12:27",
+    "transit": "18:32"
+   }
+  },
+  {
+   "name": "phoenix",
+   "lat": 33.4484,
+   "lon": -112.074,
+   "zone": "America/Phoenix",
+   "date": "2026-09-23",
+   "offset": -7,
+   "sun": {
+    "civilBegin": "05:52",
+    "rise": "06:17",
+    "transit": "12:21",
+    "set": "18:23",
+    "civilEnd": "18:48"
+   },
+   "moon": {
+    "set": "03:12",
+    "rise": "16:52",
+    "transit": "22:28"
+   }
+  },
+  {
+   "name": "phoenix",
+   "lat": 33.4484,
+   "lon": -112.074,
+   "zone": "America/Phoenix",
+   "date": "2026-12-21",
+   "offset": -7,
+   "sun": {
+    "civilBegin": "07:01",
+    "rise": "07:28",
+    "transit": "12:27",
+    "set": "17:25",
+    "civilEnd": "17:52"
+   },
+   "moon": {
+    "set": "04:53",
+    "rise": "15:01",
+    "transit": "22:31"
+   }
+  },
+  {
+   "name": "quito",
+   "lat": -0.1807,
+   "lon": -78.4678,
+   "zone": "America/Guayaquil",
+   "date": "2026-03-20",
+   "offset": -5,
+   "sun": {
+    "civilBegin": "05:57",
+    "rise": "06:18",
+    "transit": "12:21",
+    "set": "18:24",
+    "civilEnd": "18:45"
+   },
+   "moon": {
+    "rise": "07:28",
+    "transit": "13:40",
+    "set": "19:52"
+   }
+  },
+  {
+   "name": "quito",
+   "lat": -0.1807,
+   "lon": -78.4678,
+   "zone": "America/Guayaquil",
+   "date": "2026-06-21",
+   "offset": -5,
+   "sun": {
+    "civilBegin": "05:50",
+    "rise": "06:12",
+    "transit": "12:16",
+    "set": "18:19",
+    "civilEnd": "18:42"
+   },
+   "moon": {
+    "rise": "12:04",
+    "transit": "18:14"
+   }
+  },
+  {
+   "name": "quito",
+   "lat": -0.1807,
+   "lon": -78.4678,
+   "zone": "America/Guayaquil",
+   "date": "2026-09-23",
+   "offset": -5,
+   "sun": {
+    "civilBegin": "05:42",
+    "rise": "06:03",
+    "transit": "12:06",
+    "set": "18:09",
+    "civilEnd": "18:30"
+   },
+   "moon": {
+    "set": "03:36",
+    "rise": "15:59",
+    "transit": "22:10"
+   }
+  },
+  {
+   "name": "quito",
+   "lat": -0.1807,
+   "lon": -78.4678,
+   "zone": "America/Guayaquil",
+   "date": "2026-12-21",
+   "offset": -5,
+   "sun": {
+    "civilBegin": "05:45",
+    "rise": "06:08",
+    "transit": "12:12",
+    "set": "18:16",
+    "civilEnd": "18:39"
+   },
+   "moon": {
+    "set": "03:23",
+    "rise": "15:56",
+    "transit": "22:10"
+   }
+  },
+  {
+   "name": "reykjavik",
+   "lat": 64.1466,
+   "lon": -21.9426,
+   "zone": "Atlantic/Reykjavik",
+   "date": "2026-03-20",
+   "offset": 0,
+   "sun": {
+    "civilBegin": "06:41",
+    "rise": "07:29",
+    "transit": "13:35",
+    "set": "19:43",
+    "civilEnd": "20:31"
+   },
+   "moon": {
+    "rise": "07:14",
+    "transit": "14:46",
+    "set": "22:58"
+   }
+  },
+  {
+   "name": "reykjavik",
+   "lat": 64.1466,
+   "lon": -21.9426,
+   "zone": "Atlantic/Reykjavik",
+   "date": "2026-06-21",
+   "offset": 0,
+   "sun": {
+    "set": "00:04",
+    "rise": "02:55",
+    "transit": "13:30"
+   },
+   "moon": {
+    "set": "01:11",
+    "rise": "13:14",
+    "transit": "19:21"
+   }
+  },
+  {
+   "name": "reykjavik",
+   "lat": 64.1466,
+   "lon": -21.9426,
+   "zone": "Atlantic/Reykjavik",
+   "date": "2026-09-23",
+   "offset": 0,
+   "sun": {
+    "civilBegin": "06:26",
+    "rise": "07:14",
+    "transit": "13:20",
+    "set": "19:25",
+    "civilEnd": "20:13"
+   },
+   "moon": {
+    "set": "02:01",
+    "rise": "19:07",
+    "transit": "23:17"
+   }
+  },
+  {
+   "name": "reykjavik",
+   "lat": 64.1466,
+   "lon": -21.9426,
+   "zone": "Atlantic/Reykjavik",
+   "date": "2026-12-21",
+   "offset": 0,
+   "sun": {
+    "civilBegin": "10:03",
+    "rise": "11:22",
+    "transit": "13:26",
+    "set": "15:29",
+    "civilEnd": "16:49"
+   },
+   "moon": {
+    "set": "08:42",
+    "rise": "12:32",
+    "transit": "23:14"
+   }
+  },
+  {
+   "name": "rio-de-janeiro",
+   "lat": -22.9068,
+   "lon": -43.1729,
+   "zone": "America/Sao_Paulo",
+   "date": "2026-03-20",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "05:34",
+    "rise": "05:56",
+    "transit": "12:00",
+    "set": "18:03",
+    "civilEnd": "18:26"
+   },
+   "moon": {
+    "rise": "07:19",
+    "transit": "13:14",
+    "set": "19:02"
+   }
+  },
+  {
+   "name": "rio-de-janeiro",
+   "lat": -22.9068,
+   "lon": -43.1729,
+   "zone": "America/Sao_Paulo",
+   "date": "2026-06-21",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "06:08",
+    "rise": "06:33",
+    "transit": "11:55",
+    "set": "17:16",
+    "civilEnd": "17:41"
+   },
+   "moon": {
+    "rise": "11:37",
+    "transit": "17:48"
+   }
+  },
+  {
+   "name": "rio-de-janeiro",
+   "lat": -22.9068,
+   "lon": -43.1729,
+   "zone": "America/Sao_Paulo",
+   "date": "2026-09-23",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "05:19",
+    "rise": "05:41",
+    "transit": "11:45",
+    "set": "17:49",
+    "civilEnd": "18:12"
+   },
+   "moon": {
+    "set": "03:39",
+    "rise": "15:10",
+    "transit": "21:44"
+   }
+  },
+  {
+   "name": "rio-de-janeiro",
+   "lat": -22.9068,
+   "lon": -43.1729,
+   "zone": "America/Sao_Paulo",
+   "date": "2026-12-21",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "04:39",
+    "rise": "05:04",
+    "transit": "11:51",
+    "set": "18:37",
+    "civilEnd": "19:02"
+   },
+   "moon": {
+    "set": "02:14",
+    "rise": "16:15",
+    "transit": "21:43"
+   }
+  },
+  {
+   "name": "rome",
+   "lat": 41.9028,
+   "lon": 12.4964,
+   "zone": "Europe/Rome",
+   "date": "2026-03-20",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "05:46",
+    "rise": "06:14",
+    "transit": "12:17",
+    "set": "18:22",
+    "civilEnd": "18:50"
+   },
+   "moon": {
+    "rise": "06:39",
+    "transit": "13:23",
+    "set": "20:22"
+   }
+  },
+  {
+   "name": "rome",
+   "lat": 41.9028,
+   "lon": 12.4964,
+   "zone": "Europe/Rome",
+   "date": "2026-06-21",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "05:00",
+    "rise": "05:35",
+    "transit": "13:12",
+    "set": "20:49",
+    "civilEnd": "21:23"
+   },
+   "moon": {
+    "set": "00:39",
+    "rise": "12:48",
+    "transit": "18:59"
+   }
+  },
+  {
+   "name": "rome",
+   "lat": 41.9028,
+   "lon": 12.4964,
+   "zone": "Europe/Rome",
+   "date": "2026-09-23",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "06:30",
+    "rise": "06:58",
+    "transit": "13:02",
+    "set": "19:06",
+    "civilEnd": "19:34"
+   },
+   "moon": {
+    "set": "03:14",
+    "rise": "17:38",
+    "transit": "22:55"
+   }
+  },
+  {
+   "name": "rome",
+   "lat": 41.9028,
+   "lon": 12.4964,
+   "zone": "Europe/Rome",
+   "date": "2026-12-21",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "07:03",
+    "rise": "07:34",
+    "transit": "12:08",
+    "set": "16:42",
+    "civilEnd": "17:14"
+   },
+   "moon": {
+    "set": "04:34",
+    "rise": "13:59",
+    "transit": "21:51"
+   }
+  },
+  {
+   "name": "santiago",
+   "lat": -33.4489,
+   "lon": -70.6693,
+   "zone": "America/Santiago",
+   "date": "2026-03-20",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "07:21",
+    "rise": "07:46",
+    "transit": "13:50",
+    "set": "19:54",
+    "civilEnd": "20:18"
+   },
+   "moon": {
+    "rise": "09:25",
+    "transit": "15:07",
+    "set": "20:41"
+   }
+  },
+  {
+   "name": "santiago",
+   "lat": -33.4489,
+   "lon": -70.6693,
+   "zone": "America/Santiago",
+   "date": "2026-06-21",
+   "offset": -4,
+   "sun": {
+    "civilBegin": "07:19",
+    "rise": "07:47",
+    "transit": "12:45",
+    "set": "17:43",
+    "civilEnd": "18:10"
+   },
+   "moon": {
+    "set": "00:03",
+    "rise": "12:29",
+    "transit": "18:42"
+   }
+  },
+  {
+   "name": "santiago",
+   "lat": -33.4489,
+   "lon": -70.6693,
+   "zone": "America/Santiago",
+   "date": "2026-09-23",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "07:06",
+    "rise": "07:31",
+    "transit": "13:35",
+    "set": "19:40",
+    "civilEnd": "20:05"
+   },
+   "moon": {
+    "set": "05:47",
+    "rise": "16:51",
+    "transit": "23:38"
+   }
+  },
+  {
+   "name": "santiago",
+   "lat": -33.4489,
+   "lon": -70.6693,
+   "zone": "America/Santiago",
+   "date": "2026-12-21",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "06:01",
+    "rise": "06:30",
+    "transit": "13:41",
+    "set": "20:52",
+    "civilEnd": "21:21"
+   },
+   "moon": {
+    "set": "03:44",
+    "rise": "18:38",
+    "transit": "23:38"
+   }
+  },
+  {
+   "name": "scoresbysund",
+   "lat": 70.4853,
+   "lon": -21.9667,
+   "zone": "America/Scoresbysund",
+   "date": "2026-03-20",
+   "offset": -2,
+   "sun": {
+    "civilBegin": "04:24",
+    "rise": "05:27",
+    "transit": "11:35",
+    "set": "17:46",
+    "civilEnd": "18:49"
+   },
+   "moon": {
+    "rise": "04:44",
+    "transit": "12:46",
+    "set": "21:54"
+   }
+  },
+  {
+   "name": "scoresbysund",
+   "lat": 70.4853,
+   "lon": -21.9667,
+   "zone": "America/Scoresbysund",
+   "date": "2026-06-21",
+   "offset": -1,
+   "sun": {
+    "transit": "12:30"
+   },
+   "moon": {
+    "set": "23:53",
+    "rise": "12:15",
+    "transit": "18:21"
+   }
+  },
+  {
+   "name": "scoresbysund",
+   "lat": 70.4853,
+   "lon": -21.9667,
+   "zone": "America/Scoresbysund",
+   "date": "2026-09-23",
+   "offset": -1,
+   "sun": {
+    "civilBegin": "05:09",
+    "rise": "06:12",
+    "transit": "12:20",
+    "set": "18:27",
+    "civilEnd": "19:29"
+   },
+   "moon": {
+    "rise": "18:57",
+    "transit": "22:17"
+   }
+  },
+  {
+   "name": "scoresbysund",
+   "lat": 70.4853,
+   "lon": -21.9667,
+   "zone": "America/Scoresbysund",
+   "date": "2026-12-21",
+   "offset": -2,
+   "sun": {
+    "civilBegin": "09:34",
+    "civilEnd": "13:18"
+   },
+   "moon": {
+    "transit": "21:14"
+   }
+  },
+  {
+   "name": "singapore",
+   "lat": 1.3521,
+   "lon": 103.8198,
+   "zone": "Asia/Singapore",
+   "date": "2026-03-20",
+   "offset": 8,
+   "sun": {
+    "civilBegin": "06:48",
+    "rise": "07:09",
+    "transit": "13:12",
+    "set": "19:15",
+    "civilEnd": "19:36"
+   },
+   "moon": {
+    "rise": "07:53",
+    "transit": "14:05",
+    "set": "20:18"
+   }
+  },
+  {
+   "name": "singapore",
+   "lat": 1.3521,
+   "lon": 103.8198,
+   "zone": "Asia/Singapore",
+   "date": "2026-06-21",
+   "offset": 8,
+   "sun": {
+    "civilBegin": "06:38",
+    "rise": "07:00",
+    "transit": "13:06",
+    "set": "19:12",
+    "civilEnd": "19:35"
+   },
+   "moon": {
+    "set": "00:10",
+    "rise": "12:32",
+    "transit": "18:43"
+   }
+  },
+  {
+   "name": "singapore",
+   "lat": 1.3521,
+   "lon": 103.8198,
+   "zone": "Asia/Singapore",
+   "date": "2026-09-23",
+   "offset": 8,
+   "sun": {
+    "civilBegin": "06:33",
+    "rise": "06:54",
+    "transit": "12:57",
+    "set": "19:00",
+    "civilEnd": "19:21"
+   },
+   "moon": {
+    "set": "04:02",
+    "rise": "16:29",
+    "transit": "22:38"
+   }
+  },
+  {
+   "name": "singapore",
+   "lat": 1.3521,
+   "lon": 103.8198,
+   "zone": "Asia/Singapore",
+   "date": "2026-12-21",
+   "offset": 8,
+   "sun": {
+    "civilBegin": "06:39",
+    "rise": "07:01",
+    "transit": "13:03",
+    "set": "19:04",
+    "civilEnd": "19:27"
+   },
+   "moon": {
+    "set": "03:47",
+    "rise": "16:13",
+    "transit": "22:30"
+   }
+  },
+  {
+   "name": "south-pole",
+   "lat": -90,
+   "lon": 0,
+   "zone": "Antarctica/McMurdo",
+   "date": "2026-03-20",
+   "offset": 13,
+   "sun": {
+    "transit": "01:08"
+   },
+   "moon": {}
+  },
+  {
+   "name": "south-pole",
+   "lat": -90,
+   "lon": 0,
+   "zone": "Antarctica/McMurdo",
+   "date": "2026-06-21",
+   "offset": 12,
+   "sun": {},
+   "moon": {}
+  },
+  {
+   "name": "south-pole",
+   "lat": -90,
+   "lon": 0,
+   "zone": "Antarctica/McMurdo",
+   "date": "2026-09-23",
+   "offset": 12,
+   "sun": {
+    "transit": "23:52"
+   },
+   "moon": {
+    "transit": "09:01"
+   }
+  },
+  {
+   "name": "south-pole",
+   "lat": -90,
+   "lon": 0,
+   "zone": "Antarctica/McMurdo",
+   "date": "2026-12-21",
+   "offset": 13,
+   "sun": {
+    "transit": "00:58"
+   },
+   "moon": {}
+  },
+  {
+   "name": "st--john-s",
+   "lat": 47.5615,
+   "lon": -52.7126,
+   "zone": "America/St_Johns",
+   "date": "2026-03-20",
+   "offset": -2.5,
+   "sun": {
+    "civilBegin": "06:33",
+    "rise": "07:04",
+    "transit": "13:08",
+    "set": "19:14",
+    "civilEnd": "19:44"
+   },
+   "moon": {
+    "rise": "07:26",
+    "transit": "14:23",
+    "set": "21:39"
+   }
+  },
+  {
+   "name": "st--john-s",
+   "lat": 47.5615,
+   "lon": -52.7126,
+   "zone": "America/St_Johns",
+   "date": "2026-06-21",
+   "offset": -2.5,
+   "sun": {
+    "civilBegin": "04:23",
+    "rise": "05:03",
+    "transit": "13:03",
+    "set": "21:02",
+    "civilEnd": "21:43"
+   },
+   "moon": {
+    "set": "00:35",
+    "rise": "12:51",
+    "transit": "18:58"
+   }
+  },
+  {
+   "name": "st--john-s",
+   "lat": 47.5615,
+   "lon": -52.7126,
+   "zone": "America/St_Johns",
+   "date": "2026-09-23",
+   "offset": -2.5,
+   "sun": {
+    "civilBegin": "06:18",
+    "rise": "06:49",
+    "transit": "12:53",
+    "set": "18:56",
+    "civilEnd": "19:27"
+   },
+   "moon": {
+    "set": "03:03",
+    "rise": "17:44",
+    "transit": "22:54"
+   }
+  },
+  {
+   "name": "st--john-s",
+   "lat": 47.5615,
+   "lon": -52.7126,
+   "zone": "America/St_Johns",
+   "date": "2026-12-21",
+   "offset": -3.5,
+   "sun": {
+    "civilBegin": "07:10",
+    "rise": "07:46",
+    "transit": "11:59",
+    "set": "16:12",
+    "civilEnd": "16:48"
+   },
+   "moon": {
+    "set": "05:01",
+    "rise": "13:35",
+    "transit": "21:53"
+   }
+  },
+  {
+   "name": "sydney",
+   "lat": -33.8688,
+   "lon": 151.2093,
+   "zone": "Australia/Sydney",
+   "date": "2026-03-20",
+   "offset": 11,
+   "sun": {
+    "civilBegin": "06:33",
+    "rise": "06:58",
+    "transit": "13:03",
+    "set": "19:07",
+    "civilEnd": "19:32"
+   },
+   "moon": {
+    "rise": "07:56",
+    "transit": "13:49",
+    "set": "19:34"
+   }
+  },
+  {
+   "name": "sydney",
+   "lat": -33.8688,
+   "lon": 151.2093,
+   "zone": "Australia/Sydney",
+   "date": "2026-06-21",
+   "offset": 10,
+   "sun": {
+    "civilBegin": "06:32",
+    "rise": "07:00",
+    "transit": "11:57",
+    "set": "16:54",
+    "civilEnd": "17:22"
+   },
+   "moon": {
+    "rise": "11:25",
+    "transit": "17:28",
+    "set": "23:39"
+   }
+  },
+  {
+   "name": "sydney",
+   "lat": -33.8688,
+   "lon": 151.2093,
+   "zone": "Australia/Sydney",
+   "date": "2026-09-23",
+   "offset": 10,
+   "sun": {
+    "civilBegin": "05:19",
+    "rise": "05:44",
+    "transit": "11:48",
+    "set": "17:52",
+    "civilEnd": "18:17"
+   },
+   "moon": {
+    "set": "03:42",
+    "rise": "14:25",
+    "transit": "21:23"
+   }
+  },
+  {
+   "name": "sydney",
+   "lat": -33.8688,
+   "lon": 151.2093,
+   "zone": "Australia/Sydney",
+   "date": "2026-12-21",
+   "offset": 11,
+   "sun": {
+    "civilBegin": "05:11",
+    "rise": "05:41",
+    "transit": "12:53",
+    "set": "20:05",
+    "civilEnd": "20:35"
+   },
+   "moon": {
+    "set": "02:29",
+    "rise": "17:06",
+    "transit": "22:12"
+   }
+  },
+  {
+   "name": "tehran",
+   "lat": 35.6892,
+   "lon": 51.389,
+   "zone": "Asia/Tehran",
+   "date": "2026-03-20",
+   "offset": 3.5,
+   "sun": {
+    "civilBegin": "05:43",
+    "rise": "06:08",
+    "transit": "12:12",
+    "set": "18:16",
+    "civilEnd": "18:41"
+   },
+   "moon": {
+    "rise": "06:36",
+    "transit": "13:12",
+    "set": "19:59"
+   }
+  },
+  {
+   "name": "tehran",
+   "lat": 35.6892,
+   "lon": 51.389,
+   "zone": "Asia/Tehran",
+   "date": "2026-06-21",
+   "offset": 3.5,
+   "sun": {
+    "civilBegin": "04:19",
+    "rise": "04:49",
+    "transit": "12:06",
+    "set": "19:24",
+    "civilEnd": "19:54"
+   },
+   "moon": {
+    "rise": "11:36",
+    "transit": "17:49",
+    "set": "23:53"
+   }
+  },
+  {
+   "name": "tehran",
+   "lat": 35.6892,
+   "lon": 51.389,
+   "zone": "Asia/Tehran",
+   "date": "2026-09-23",
+   "offset": 3.5,
+   "sun": {
+    "civilBegin": "05:27",
+    "rise": "05:53",
+    "transit": "11:57",
+    "set": "18:00",
+    "civilEnd": "18:26"
+   },
+   "moon": {
+    "set": "02:16",
+    "rise": "16:19",
+    "transit": "21:44"
+   }
+  },
+  {
+   "name": "tehran",
+   "lat": 35.6892,
+   "lon": 51.389,
+   "zone": "Asia/Tehran",
+   "date": "2026-12-21",
+   "offset": 3.5,
+   "sun": {
+    "civilBegin": "06:42",
+    "rise": "07:10",
+    "transit": "12:02",
+    "set": "16:55",
+    "civilEnd": "17:23"
+   },
+   "moon": {
+    "set": "04:02",
+    "rise": "14:09",
+    "transit": "21:38"
+   }
+  },
+  {
+   "name": "tokyo",
+   "lat": 35.6762,
+   "lon": 139.6503,
+   "zone": "Asia/Tokyo",
+   "date": "2026-03-20",
+   "offset": 9,
+   "sun": {
+    "civilBegin": "05:20",
+    "rise": "05:46",
+    "transit": "11:49",
+    "set": "17:53",
+    "civilEnd": "18:18"
+   },
+   "moon": {
+    "rise": "06:06",
+    "transit": "12:37",
+    "set": "19:19"
+   }
+  },
+  {
+   "name": "tokyo",
+   "lat": 35.6762,
+   "lon": 139.6503,
+   "zone": "Asia/Tokyo",
+   "date": "2026-06-21",
+   "offset": 9,
+   "sun": {
+    "civilBegin": "03:56",
+    "rise": "04:26",
+    "transit": "11:43",
+    "set": "19:00",
+    "civilEnd": "19:31"
+   },
+   "moon": {
+    "rise": "10:57",
+    "transit": "17:15",
+    "set": "23:24"
+   }
+  },
+  {
+   "name": "tokyo",
+   "lat": 35.6762,
+   "lon": 139.6503,
+   "zone": "Asia/Tokyo",
+   "date": "2026-09-23",
+   "offset": 9,
+   "sun": {
+    "civilBegin": "05:04",
+    "rise": "05:30",
+    "transit": "11:34",
+    "set": "17:38",
+    "civilEnd": "18:03"
+   },
+   "moon": {
+    "set": "01:37",
+    "rise": "15:49",
+    "transit": "21:10"
+   }
+  },
+  {
+   "name": "tokyo",
+   "lat": 35.6762,
+   "lon": 139.6503,
+   "zone": "Asia/Tokyo",
+   "date": "2026-12-21",
+   "offset": 9,
+   "sun": {
+    "civilBegin": "06:19",
+    "rise": "06:47",
+    "transit": "11:39",
+    "set": "16:32",
+    "civilEnd": "17:00"
+   },
+   "moon": {
+    "set": "03:21",
+    "rise": "13:35",
+    "transit": "21:00"
+   }
+  },
+  {
+   "name": "tromsø",
+   "lat": 69.6492,
+   "lon": 18.9553,
+   "zone": "Europe/Oslo",
+   "date": "2026-03-20",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "04:44",
+    "rise": "05:44",
+    "transit": "11:52",
+    "set": "18:02",
+    "civilEnd": "19:02"
+   },
+   "moon": {
+    "rise": "05:09",
+    "transit": "12:56",
+    "set": "21:43"
+   }
+  },
+  {
+   "name": "tromsø",
+   "lat": 69.6492,
+   "lon": 18.9553,
+   "zone": "Europe/Oslo",
+   "date": "2026-06-21",
+   "offset": 2,
+   "sun": {
+    "transit": "12:46"
+   },
+   "moon": {
+    "set": "00:37",
+    "rise": "12:18",
+    "transit": "18:33"
+   }
+  },
+  {
+   "name": "tromsø",
+   "lat": 69.6492,
+   "lon": 18.9553,
+   "zone": "Europe/Oslo",
+   "date": "2026-09-23",
+   "offset": 2,
+   "sun": {
+    "civilBegin": "05:27",
+    "rise": "06:28",
+    "transit": "12:37",
+    "set": "18:43",
+    "civilEnd": "19:43"
+   },
+   "moon": {
+    "rise": "19:09",
+    "transit": "22:28"
+   }
+  },
+  {
+   "name": "tromsø",
+   "lat": 69.6492,
+   "lon": 18.9553,
+   "zone": "Europe/Oslo",
+   "date": "2026-12-21",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "09:31",
+    "civilEnd": "13:53"
+   },
+   "moon": {
+    "transit": "21:24"
+   }
+  },
+  {
+   "name": "tropic-of-capricorn",
+   "lat": -23.44,
+   "lon": -46.6333,
+   "zone": "America/Sao_Paulo",
+   "date": "2026-03-20",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "05:48",
+    "rise": "06:10",
+    "transit": "12:14",
+    "set": "18:17",
+    "civilEnd": "18:40"
+   },
+   "moon": {
+    "rise": "07:34",
+    "transit": "13:28",
+    "set": "19:16"
+   }
+  },
+  {
+   "name": "tropic-of-capricorn",
+   "lat": -23.44,
+   "lon": -46.6333,
+   "zone": "America/Sao_Paulo",
+   "date": "2026-06-21",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "06:23",
+    "rise": "06:48",
+    "transit": "12:08",
+    "set": "17:29",
+    "civilEnd": "17:54"
+   },
+   "moon": {
+    "rise": "11:51",
+    "transit": "18:03"
+   }
+  },
+  {
+   "name": "tropic-of-capricorn",
+   "lat": -23.44,
+   "lon": -46.6333,
+   "zone": "America/Sao_Paulo",
+   "date": "2026-09-23",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "05:33",
+    "rise": "05:55",
+    "transit": "11:59",
+    "set": "18:03",
+    "civilEnd": "18:26"
+   },
+   "moon": {
+    "set": "03:54",
+    "rise": "15:23",
+    "transit": "21:59"
+   }
+  },
+  {
+   "name": "tropic-of-capricorn",
+   "lat": -23.44,
+   "lon": -46.6333,
+   "zone": "America/Sao_Paulo",
+   "date": "2026-12-21",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "04:52",
+    "rise": "05:17",
+    "transit": "12:05",
+    "set": "18:52",
+    "civilEnd": "19:18"
+   },
+   "moon": {
+    "set": "02:28",
+    "rise": "16:31",
+    "transit": "21:57"
+   }
+  },
+  {
+   "name": "ushuaia",
+   "lat": -54.8019,
+   "lon": -68.303,
+   "zone": "America/Argentina/Ushuaia",
+   "date": "2026-03-20",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "06:58",
+    "rise": "07:35",
+    "transit": "13:41",
+    "set": "19:46",
+    "civilEnd": "20:21"
+   },
+   "moon": {
+    "rise": "09:51",
+    "transit": "14:58",
+    "set": "19:48"
+   }
+  },
+  {
+   "name": "ushuaia",
+   "lat": -54.8019,
+   "lon": -68.303,
+   "zone": "America/Argentina/Ushuaia",
+   "date": "2026-06-21",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "09:14",
+    "rise": "09:59",
+    "transit": "13:35",
+    "set": "17:11",
+    "civilEnd": "17:57"
+   },
+   "moon": {
+    "set": "00:46",
+    "rise": "13:16",
+    "transit": "19:32"
+   }
+  },
+  {
+   "name": "ushuaia",
+   "lat": -54.8019,
+   "lon": -68.303,
+   "zone": "America/Argentina/Ushuaia",
+   "date": "2026-09-23",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "06:43",
+    "rise": "07:19",
+    "transit": "13:26",
+    "set": "19:33",
+    "civilEnd": "20:09"
+   },
+   "moon": {
+    "set": "06:28",
+    "rise": "15:57",
+    "transit": "23:28"
+   }
+  },
+  {
+   "name": "ushuaia",
+   "lat": -54.8019,
+   "lon": -68.303,
+   "zone": "America/Argentina/Ushuaia",
+   "date": "2026-12-21",
+   "offset": -3,
+   "sun": {
+    "civilBegin": "03:54",
+    "rise": "04:51",
+    "transit": "13:31",
+    "set": "22:11",
+    "civilEnd": "23:09"
+   },
+   "moon": {
+    "set": "02:11",
+    "rise": "20:08",
+    "transit": "23:28"
+   }
+  },
+  {
+   "name": "utqiagvik",
+   "lat": 71.2906,
+   "lon": -156.7886,
+   "zone": "America/Anchorage",
+   "date": "2026-03-20",
+   "offset": -8,
+   "sun": {
+    "civilBegin": "07:18",
+    "rise": "08:24",
+    "transit": "14:34",
+    "set": "20:48",
+    "civilEnd": "21:54"
+   },
+   "moon": {
+    "rise": "07:22",
+    "transit": "16:04"
+   }
+  },
+  {
+   "name": "utqiagvik",
+   "lat": 71.2906,
+   "lon": -156.7886,
+   "zone": "America/Anchorage",
+   "date": "2026-06-21",
+   "offset": -8,
+   "sun": {
+    "transit": "14:29"
+   },
+   "moon": {
+    "set": "02:09",
+    "rise": "15:00",
+    "transit": "20:36"
+   }
+  },
+  {
+   "name": "utqiagvik",
+   "lat": 71.2906,
+   "lon": -156.7886,
+   "zone": "America/Anchorage",
+   "date": "2026-09-23",
+   "offset": -8,
+   "sun": {
+    "civilBegin": "07:06",
+    "rise": "08:12",
+    "transit": "14:19",
+    "set": "20:24",
+    "civilEnd": "21:29"
+   },
+   "moon": {
+    "set": "02:16",
+    "rise": "20:50"
+   }
+  },
+  {
+   "name": "utqiagvik",
+   "lat": 71.2906,
+   "lon": -156.7886,
+   "zone": "America/Anchorage",
+   "date": "2026-12-21",
+   "offset": -9,
+   "sun": {
+    "civilBegin": "11:56",
+    "civilEnd": "14:55"
+   },
+   "moon": {
+    "transit": "23:38"
+   }
+  },
+  {
+   "name": "bergamo",
+   "lat": 45.69,
+   "lon": 9.67,
+   "zone": "Europe/Rome",
+   "date": "2026-02-01",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "07:12",
+    "rise": "07:43",
+    "transit": "12:35",
+    "set": "17:28",
+    "civilEnd": "17:59"
+   },
+   "moon": {
+    "set": "07:41",
+    "rise": "16:56"
+   }
+  },
+  {
+   "name": "tromso-ref",
+   "lat": 69.6492,
+   "lon": 18.9553,
+   "zone": "Europe/Oslo",
+   "date": "2026-03-20",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "04:44",
+    "rise": "05:44",
+    "transit": "11:52",
+    "set": "18:02",
+    "civilEnd": "19:02"
+   },
+   "moon": {
+    "rise": "05:09",
+    "transit": "12:56",
+    "set": "21:43"
+   }
+  },
+  {
+   "name": "quito-ref",
+   "lat": -0.1807,
+   "lon": -78.4678,
+   "zone": "America/Guayaquil",
+   "date": "2026-06-21",
+   "offset": -5,
+   "sun": {
+    "civilBegin": "05:50",
+    "rise": "06:12",
+    "transit": "12:16",
+    "set": "18:19",
+    "civilEnd": "18:42"
+   },
+   "moon": {
+    "rise": "12:04",
+    "transit": "18:14"
+   }
+  },
+  {
+   "name": "sydney-ref",
+   "lat": -33.8688,
+   "lon": 151.2093,
+   "zone": "Australia/Sydney",
+   "date": "2026-03-20",
+   "offset": 11,
+   "sun": {
+    "civilBegin": "06:33",
+    "rise": "06:58",
+    "transit": "13:03",
+    "set": "19:07",
+    "civilEnd": "19:32"
+   },
+   "moon": {
+    "rise": "07:56",
+    "transit": "13:49",
+    "set": "19:34"
+   }
+  },
+  {
+   "name": "reykjavik-ref",
+   "lat": 64.1466,
+   "lon": -21.9426,
+   "zone": "Atlantic/Reykjavik",
+   "date": "2026-03-20",
+   "offset": 0,
+   "sun": {
+    "civilBegin": "06:41",
+    "rise": "07:29",
+    "transit": "13:35",
+    "set": "19:43",
+    "civilEnd": "20:31"
+   },
+   "moon": {
+    "rise": "07:14",
+    "transit": "14:46",
+    "set": "22:58"
+   }
+  },
+  {
+   "name": "bergamo",
+   "lat": 45.69,
+   "lon": 9.67,
+   "zone": "Europe/Rome",
+   "date": "2026-12-08",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "07:15",
+    "rise": "07:49",
+    "transit": "12:14",
+    "set": "16:38",
+    "civilEnd": "17:12"
+   },
+   "moon": {
+    "rise": "07:37",
+    "transit": "11:43",
+    "set": "15:45"
+   }
+  },
+  {
+   "name": "bergamo",
+   "lat": 45.69,
+   "lon": 9.67,
+   "zone": "Europe/Rome",
+   "date": "2026-12-09",
+   "offset": 1,
+   "sun": {
+    "civilBegin": "07:16",
+    "rise": "07:50",
+    "transit": "12:14",
+    "set": "16:38",
+    "civilEnd": "17:12"
+   },
+   "moon": {
+    "rise": "08:36",
+    "transit": "12:34",
+    "set": "16:32"
+   }
+  }
+ ]
+}
