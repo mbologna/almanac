@@ -876,3 +876,16 @@ the time)
      corpus);
    - make the ghcr package public; the old domain serves the same feed for a
      while; re-subscribe; update `SUN_API`.
+
+---
+
+## Changes made while building (2026-12-10)
+
+- **Hono 4.13, not 5.0**: 5.0.1 was published on 2026-12-10, inside the seven-day age gate; Renovate brings it later.
+- **No Hono JSX**: Node's type stripping does not compile JSX, so the dashboard uses Hono's escaping `html` templates.
+- **Scalar is vendored**: its Hono adapter loads the reference unpinned from jsdelivr. `@scalar/api-reference` is a dev dependency and the image serves its standalone bundle from `/assets`; Pico's stylesheet is handled the same way, which leaves 13 runtime packages.
+- **Feed size**: the timeline inside every event costs space. A civil-only lean feed for 431 days is 602 KB raw and 78 KB gzipped (the old one was 1.4 MB raw), against the 400 KB raw target above. The server always sends gzip.
+- **Calendar time zone removed**: with a calendar time zone set, ical-generator wrote floating local times; feeds use UTC instants.
+- **Twilight bisection**: Astronomy Engine's altitude search misses a crossing the sun only just reaches at midnight (its documentation warns of this near a body's lowest point); `sun.ts` falls back to bisection.
+- **Light nights belong to their evening** in both directions. The old feed did this for their start, and for their end only where its noon-declination shortcut happened to tip that way.
+- **Alignment skyline**: `horizon` is the skyline's apparent height, and the event is the sun's centre on it. That reproduces the AMNH's 2026 Manhattanhenge from 42nd Street: May 28 at 8:14 pm, and July within a day.
