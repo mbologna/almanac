@@ -17,7 +17,15 @@ import {
   thousands,
 } from "../render/format.ts";
 import { SYMBOLS as S } from "../render/symbols.ts";
-import { ABOUT, BAND_NOTES, ECLIPSE_SAFETY, PRACTICAL, TITLES, fill } from "../render/texts.ts";
+import {
+  ABOUT,
+  BAND_NOTES,
+  ECLIPSE_SAFETY,
+  PRACTICAL,
+  TITLES,
+  TWILIGHT_MOMENTS,
+  fill,
+} from "../render/texts.ts";
 import { alignmentEvents, type Alignment } from "../sky/alignments.ts";
 import { DAY, HOUR } from "../sky/astro.ts";
 import { crescents } from "../sky/crescent.ts";
@@ -256,13 +264,7 @@ function sunEvents(ctx: Context, kinds: Set<Kind>, date: Temporal.PlainDate, out
       shape: "period",
       start: span.from,
       end: span.to,
-      // Civil twilight's title carries the moment people plan around: first or last light
-      title:
-        kind === "civil-dawn"
-          ? fill(TITLES.firstLight, at(ctx, span.from))
-          : kind === "civil-dusk"
-            ? fill(TITLES.lastLight, at(ctx, span.to))
-            : TITLES[kind],
+      title: TITLES[kind],
       description: timed(
         ctx,
         kind,
@@ -282,17 +284,15 @@ function shiftWords(seconds: number): string {
 
 function bandPractical(ctx: Context, kind: BandKind, span: { from: number; to: number }): string {
   switch (kind) {
-    case "civil-dawn":
-      return fill(PRACTICAL["civil-dawn"], at(ctx, span.from));
-    case "civil-dusk":
-      return fill(PRACTICAL["civil-dusk"], at(ctx, span.to));
+    // A twilight opens with its moment on the dark side: its start in the morning, its end in the
+    // evening ("Last light 17:11: after it you need a torch, …")
     case "astro-dawn":
-      return fill(PRACTICAL["astro-dawn"], at(ctx, span.from));
-    case "astro-dusk":
-      return fill(PRACTICAL["astro-dusk"], at(ctx, span.to));
     case "nautical-dawn":
+    case "civil-dawn":
+    case "civil-dusk":
     case "nautical-dusk":
-      return PRACTICAL[kind];
+    case "astro-dusk":
+      return `${TWILIGHT_MOMENTS[kind]} ${at(ctx, MORNING.has(kind) ? span.from : span.to)}: ${PRACTICAL[kind]}`;
     case "golden-morning":
     case "golden-evening":
       return PRACTICAL.golden;
