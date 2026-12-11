@@ -156,7 +156,7 @@ describe("the dashboard", () => {
     assert.equal(page.status, 200);
     const body = await page.text();
     assert.match(body, /Almanac · Sun/);
-    assert.match(body, /<svg/, "a QR code for each feed");
+    assert.doesNotMatch(body, /<svg/, "no QR codes");
     assert.match(body, /calendar\.google\.com\/calendar\/r\?cid=webcal/);
   });
 

@@ -27,7 +27,6 @@
     "astronomy-engine": "2.1.19",
     "hono": "4.13.23",
     "ical-generator": "11.1.4",
-    "uqr": "0.1.3",
     "zod": "4.6.7"
   },
   "devDependencies": {
