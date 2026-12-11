@@ -1,5 +1,7 @@
 # almanac: one calendar and API for the sky and the year
 
+The examples use Bergamo (45.69, 9.67). Times measured before the examples moved there may differ from Bergamo's by a minute; the tests and the README hold Bergamo's own.
+
 ## Context
 
 The Dec 8 2026 civil dusk event for Bergamo said `New Moon at 01:51`. The

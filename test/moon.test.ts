@@ -97,7 +97,7 @@ describe("moonrise and moonset", () => {
     const start = utc("2026-12-08T23:00:00Z");
     const events = moonEvents(bergamo, start, start + 86400).map((e) => [e.kind, toMinute(e.at)]);
     assert.deepEqual(events, [
-      ["rise", utc("2026-12-09T07:36:00Z")],
+      ["rise", utc("2026-12-09T07:35:00Z")],
       ["set", utc("2026-12-09T15:32:00Z")],
     ]);
   });

@@ -18,14 +18,14 @@ describe("planets visible to the naked eye", () => {
     assert.deepEqual(
       windows.map((w) => [w.planet, hhmm(w.from), hhmm(w.to)]),
       [
-        ["Saturn", "17:12", "00:50"],
+        ["Saturn", "17:11", "00:49"],
         ["Jupiter", "22:43", "07:29"],
-        ["Mars", "23:49", "07:16"],
-        ["Venus", "04:31", "07:36"],
+        ["Mars", "23:48", "07:16"],
+        ["Venus", "04:31", "07:35"],
       ],
     );
     const saturn = windows[0]!;
-    assert.equal(hhmm(saturn.highest.at), "19:45");
+    assert.equal(hhmm(saturn.highest.at), "19:44");
     assert.equal(compass(saturn.highest.azimuth), "S");
     assert.equal(brightness(windows[3]!.magnitude), "brilliant");
   });

@@ -90,7 +90,7 @@ describe("the API", () => {
     assert.equal(day.bar, "🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦");
     assert.ok(day.timeline.some((m) => m.text === "🌑 New Moon, not visible"));
     assert.ok(
-      day.events.some((e) => e.kind === "civil-dusk" && e.title === "🌇 Civil twilight, last light 17:12"),
+      day.events.some((e) => e.kind === "civil-dusk" && e.title === "🌇 Civil twilight, last light 17:11"),
     );
   });
 

@@ -36,7 +36,7 @@ describe("the command line", () => {
   it("checks the configuration", async () => {
     const r = await run("check-config");
     assert.equal(r.code, 0);
-    assert.match(r.out, /^OK: Bergamo \(45\.68, 9\.56, Europe\/Rome\), suburban sky\n/);
+    assert.match(r.out, /^OK: Bergamo \(45\.69, 9\.67, Europe\/Rome\), suburban sky\n/);
     assert.match(r.out, / {2}alerts: alerts for sunset \(lean\)/);
   });
 
