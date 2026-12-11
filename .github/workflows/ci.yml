@@ -33,7 +33,7 @@ jobs:
 
   docker:
     needs: node
-    # Push, sign and scan the image (and deploy it, once the infra is in).
+    # Push, sign and scan the image, and deploy it.
     permissions:
       contents: read
       packages: write
@@ -50,6 +50,12 @@ jobs:
       # Serves a one-feed almanac inside the image (no network) and wants
       # /health and the feed back.
       smoke_cmd: node src/smoke.ts
+      # Points the Cloud Run service almanac (project almanac-gcp, infra's
+      # terraform/almanac) at the image digest of each push or manual run on
+      # main that builds one; a docs- or CI-only push deploys nothing. Needs
+      # the GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_SERVICE_ACCOUNT secrets,
+      # which that stack writes.
+      deploy_type: service
     secrets: inherit
 
   # Release tags as a changelog: Monday's schedule tags vX.Y.Z with a GitHub

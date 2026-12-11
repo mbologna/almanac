@@ -20,7 +20,7 @@ Calendar feeds and an API for the sky and the year at one place, as seen with pl
 - `npm run check` must pass: `tsc --noEmit`, ESLint, Prettier, then the tests. Coverage may not drop below the gate in `.github/workflows/ci.yml` (95% of lines).
 - TypeScript runs directly on Node 26 (type stripping): import paths end in `.ts`; no enums, namespaces or parameter properties; no JSX. Dates and zones use the built-in `Temporal`.
 - Reuse maintained, widely used libraries over new code; check a package's licence, last release and adoption before adding it. Install with `npm install --before=<a week ago> --save-exact`. Runtime dependencies stay few: what only the browser needs (Scalar, Pico) is a dev dependency copied into the image.
-- The image: Node 26 Alpine, no package managers, uid 1000, nothing written at run time.
+- The image: Node 26 Alpine, no package managers, uid 1000, nothing written at run time. Every push to main that changes it publishes `latest` and `sha-<commit>` to ghcr.io and deploys it by digest to the Cloud Run service `almanac` (project `almanac-gcp`, infra's `terraform/almanac`), served at <https://almanac.michelebologna.net> through the feeds Worker.
 
 ## Events and text
 
