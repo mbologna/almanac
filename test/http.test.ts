@@ -46,7 +46,7 @@ describe("feeds", () => {
     assert.equal(response.headers.get("content-type"), "text/calendar; charset=utf-8");
     const body = await response.text();
     assert.match(body, /^BEGIN:VCALENDAR\r\n/);
-    assert.match(body, /SUMMARY:🌇 Dusk/);
+    assert.match(body, /SUMMARY:🌇 Civil twilight\\, last light/);
     assert.ok(response.headers.get("etag"));
   });
 
@@ -89,7 +89,9 @@ describe("the API", () => {
     };
     assert.equal(day.bar, "🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦");
     assert.ok(day.timeline.some((m) => m.text === "🌑 New Moon, not visible"));
-    assert.ok(day.events.some((e) => e.kind === "civil-dusk" && e.title === "🌇 Dusk"));
+    assert.ok(
+      day.events.some((e) => e.kind === "civil-dusk" && e.title === "🌇 Civil twilight, last light 17:12"),
+    );
   });
 
   it("lists events of chosen kinds over a range, and rejects nonsense", async () => {
@@ -154,7 +156,7 @@ describe("the dashboard", () => {
     assert.equal(page.status, 200);
     const body = await page.text();
     assert.match(body, /Almanac · Sun/);
-    assert.match(body, /<svg/, "a QR code for each feed");
+    assert.doesNotMatch(body, /<svg/, "no QR codes");
     assert.match(body, /calendar\.google\.com\/calendar\/r\?cid=webcal/);
   });
 

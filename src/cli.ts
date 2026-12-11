@@ -2,7 +2,6 @@
 // to the terminal, for checking a configuration change before deploying it.
 import { serve } from "@hono/node-server";
 import { parseArgs } from "node:util";
-import { renderUnicodeCompact } from "uqr";
 import { ConfigError, loadConfig, type Config } from "./config/config.ts";
 import { feedLinks } from "./http/api.ts";
 import { createApp } from "./http/app.ts";
@@ -18,7 +17,7 @@ Usage:
   almanac day [YYYY-MM-DD]      print a date's bar and timeline
   almanac now                   print the sky now
   almanac feed <name> [--days N] print a feed's iCalendar (a week by default)
-  almanac feeds --base <URL>    print each feed's subscription links and a QR code
+  almanac feeds --base <URL>    print each feed's subscription links
   almanac check-config          check the configuration and exit
 
 Environment:
@@ -136,9 +135,7 @@ export async function main(
         if (!values.base)
           throw new ConfigError("give the server's public URL: --base https://almanac.example");
         for (const link of feedLinks({ config, token: token(true) }, values.base.replace(/\/$/, ""))) {
-          out(
-            `${link.title}\n  ${link.url}\n  Google: ${link.google}\n${renderUnicodeCompact(link.webcal)}\n`,
-          );
+          out(`${link.title}\n  ${link.url}\n  Google: ${link.google}\n`);
         }
         return 0;
       }

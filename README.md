@@ -12,7 +12,7 @@ Each deployment belongs to one owner. You run your own, set your place once, and
 
 ## What a feed holds
 
-Every event is an instant (sunrise at 07:49), a period (dusk, 16:38–17:12) or a day (the first sunset after 17:00). A timed event carries the timeline of its half of the day, including kinds you didn't subscribe to: a dawn lists the planets still up, the twilights, golden hour, sunrise, noon and the day's length; a dusk lists the night through to the end of the dark sky, with moments after midnight under the next date.
+Every event is an instant (sunrise at 07:49), a period (evening civil twilight, 16:38–17:12) or a day (the first sunset after 17:00). A timed event carries the timeline of its half of the day, including kinds you didn't subscribe to: a morning event lists the planets still up, the twilights, golden hour, sunrise, noon and the day's length; an evening event lists the night through to the end of the dark sky, with moments after midnight under the next date.
 
 ```
 💡 Last light 17:12: after it you need a torch, and lights on bikes and cars.
@@ -20,11 +20,11 @@ Every event is an instant (sunrise at 07:49), a period (dusk, 16:38–17:12) or 
 🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦
 15:49–16:59 📷 Golden hour
 16:38 ☀️ Sunset WSW 237°
-👉 16:38 🌇 Dusk
+👉 16:38 🌇 Civil twilight
 16:59–17:12 📷 Blue hour
-17:12–17:49 ⚓ Nautical dusk
+17:12–17:49 ⚓ Nautical twilight
 17:12–00:50 🪐 Saturn, S
-17:49–18:25 🌃 Astronomical dusk
+17:49–18:25 🌃 Astronomical twilight
 18:25–06:03 ✨ Dark sky, no moon
 22:43 🪐 Jupiter, S
 23:49 🪐 Mars, S
@@ -51,7 +51,7 @@ docker run -p 8080:8080 \
   ghcr.io/mbologna/almanac
 ```
 
-Open <http://localhost:8080>, log in with the token, and the dashboard shows each feed with a QR code, a Google Calendar link and a `webcal://` link. Feed URLs carry a key derived from the token, not the token itself, so a feed URL stored in a calendar opens nothing else. [doc/deploy.md](doc/deploy.md) covers the configuration, Cloud Run and alarms.
+Open <http://localhost:8080>, log in with the token, and the dashboard shows each feed with a Google Calendar link and a `webcal://` link. Feed URLs carry a key derived from the token, not the token itself, so a feed URL stored in a calendar opens nothing else. [doc/deploy.md](doc/deploy.md) covers the configuration, Cloud Run and alarms.
 
 A configuration with named feeds:
 
@@ -83,7 +83,7 @@ The image's command line works without the server:
 almanac day 2026-12-08        # a date's bar and timeline
 almanac now                   # the sky now
 almanac feed sun --days 7     # a feed's iCalendar, to check a change before deploying
-almanac feeds --base https://almanac.example   # subscription links and QR codes
+almanac feeds --base https://almanac.example   # subscription links
 almanac check-config
 ```
 

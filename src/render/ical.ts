@@ -1,5 +1,5 @@
 // A feed as iCalendar, through ical-generator (folding at 75 octets, escaping, all-day dates).
-// Timed events are in UTC, rounded to the minute; an instant has no end. Alarms go only where a
+// Timed events are in UTC, rounded to the minute; an instant ends when it starts. Alarms go only where a
 // feed asks for them (Apple honours them; Google drops them); an alerts feed turns events into
 // reminders placed before them, for Google's per-calendar notifications.
 import icalGenerator, { ICalAlarmType } from "ical-generator";
@@ -14,7 +14,8 @@ function date(at: number): Date {
   return new Date(toMinute(at) * 1000);
 }
 
-/** The reminder an alerts feed makes of an event: "🌇 Dusk in 30 min", at the event's start minus the lead. */
+/** The reminder an alerts feed makes of an event: "🪐 Jupiter in 30 min, very bright", at the event's
+ * start minus the lead. The lead follows the event's name, before any detail after a comma. */
 export function alertOf(e: CalEvent, minutes: number): CalEvent {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
@@ -25,7 +26,7 @@ export function alertOf(e: CalEvent, minutes: number): CalEvent {
     shape: "instant",
     start: e.start - minutes * 60,
     end: null,
-    title: `${e.title} ${lead}`,
+    title: e.title.replace(/^([^,]*)/, `$1 ${lead}`),
   };
 }
 
@@ -52,8 +53,9 @@ export function renderFeed(ctx: Context, feed: FeedConfig, events: CalEvent[], n
       description: e.description,
       allDay,
       start,
-      // An instant has no end (RFC 5545 §3.6.1: it takes no time); a day event ends after its last day
-      end: allDay ? utcDate(e.date.add({ days: e.days })) : e.end === null ? undefined : date(e.end),
+      // An instant ends when it starts: without DTEND it takes no time (RFC 5545 §3.6.1), but Google
+      // draws it as an hour. A day event ends after its last day.
+      end: allDay ? utcDate(e.date.add({ days: e.days })) : date(e.end ?? e.start),
     });
     if (feed.mode === "events") {
       const before = feed.alarms[e.kind];

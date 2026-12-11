@@ -23,7 +23,7 @@ const server = serve(
       const feed = await (await fetch(`${base}/feeds/${feedKey(token, "sun")}/sun.ics`)).text();
       ok =
         health.status === "ok" &&
-        feed.includes("SUMMARY:🌇 Dusk") &&
+        feed.includes("SUMMARY:🌇 Civil twilight") &&
         feed.trimEnd().endsWith("END:VCALENDAR");
     } catch (e) {
       console.error(e);

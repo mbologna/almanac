@@ -1,9 +1,8 @@
 // The owner's dashboard, rendered on the server with Hono's escaping `html` templates and styled by
-// Pico CSS: the feeds with a week's preview and subscribe helpers, a day's timeline as SVG, a
+// Pico CSS: the feeds with a week's preview and subscribe links, a day's timeline as SVG, a
 // month at a glance. The only script is /assets/app.js (copy buttons); the strict CSP holds.
 import { html, raw } from "hono/html";
 import type { HtmlEscapedString } from "hono/utils/html";
-import { renderSVG } from "uqr";
 import type { Config } from "../config/config.ts";
 import { feedEventList } from "../model/feed.ts";
 import { MOON_VISIBLE, moments } from "../model/timeline.ts";
@@ -100,7 +99,6 @@ export function feedsPage(config: Config, links: FeedLink[], token: string, now:
         <p>${link.kinds.map((k) => html`<kbd>${k}</kbd> `)}</p>
       </header>
       <div class="subscribe">
-        <div class="qr">${raw(renderSVG(link.webcal, { border: 1 }))}</div>
         <div>
           <p>
             <a role="button" href="${link.google}" target="_blank" rel="noopener noreferrer"
@@ -377,7 +375,6 @@ svg.day .moon { fill: var(--moon); } svg.day .planet { fill: var(--planet); }
 svg.day text { fill: #222; } svg.day text.beside { fill: currentColor; } svg.day .hour { fill: currentColor; text-anchor: middle; }
 svg.day .tick { stroke: currentColor; stroke-opacity: 0.25; } svg.day .now { stroke: #d33; stroke-width: 2; }
 .subscribe { display: flex; gap: 1.5rem; align-items: flex-start; flex-wrap: wrap; }
-.subscribe .qr svg { width: 9rem; height: 9rem; background: #fff; padding: 0.3rem; border-radius: 0.4rem; }
 .subscribe > div:last-child { flex: 1; min-width: 16rem; }
 details.event pre { white-space: pre-wrap; font-size: 0.85rem; }
 table.month td { vertical-align: top; min-width: 7rem; }

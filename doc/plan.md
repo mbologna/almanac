@@ -889,3 +889,9 @@ the time)
 - **Twilight bisection**: Astronomy Engine's altitude search misses a crossing the sun only just reaches at midnight (its documentation warns of this near a body's lowest point); `sun.ts` falls back to bisection.
 - **Light nights belong to their evening** in both directions. The old feed did this for their start, and for their end only where its noon-declination shortcut happened to tip that way.
 - **Alignment skyline**: `horizon` is the skyline's apparent height, and the event is the sun's centre on it. That reproduces the AMNH's 2026 Manhattanhenge from 42nd Street: May 28 at 8:14 pm, and July within a day.
+
+## Changes after the first deploy (2026-12-11)
+
+- **Instants end when they start**: Google drew an event with no DTEND as an hour (sunrise 07:52–08:52), so every instant now carries a DTEND equal to its DTSTART.
+- **Twilight names**: a period is named for what it is: `🌅 Civil twilight`, `⚓ Nautical twilight`, `🌃 Astronomical twilight`. Civil dawn and dusk are the moments that bound civil twilight (USNO's terms), so the titles carry them as first and last light: `🌇 Civil twilight, last light 17:12`. An alert puts its lead after the name: `🌇 Civil twilight in 30 min, last light 17:12`.
+- **No QR codes**: the owner subscribes from a computer, through Google Calendar, so the dashboard and `almanac feeds` show links only; `uqr` is gone.
