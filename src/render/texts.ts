@@ -7,12 +7,14 @@ export const TITLES = {
   sunrise: `${S.sun} Sunrise`,
   sunset: `${S.sun} Sunset`,
   noon: `${S.sun} Solar noon`,
-  "civil-dawn": `${S.dawn} Dawn`,
-  "civil-dusk": `${S.dusk} Dusk`,
-  "nautical-dawn": `${S.nautical} Nautical dawn`,
-  "nautical-dusk": `${S.nautical} Nautical dusk`,
-  "astro-dawn": `${S.astro} Astronomical dawn`,
-  "astro-dusk": `${S.astro} Astronomical dusk`,
+  "civil-dawn": `${S.dawn} Civil twilight`,
+  "civil-dusk": `${S.dusk} Civil twilight`,
+  firstLight: `${S.dawn} Civil twilight, first light $1`,
+  lastLight: `${S.dusk} Civil twilight, last light $1`,
+  "nautical-dawn": `${S.nautical} Nautical twilight`,
+  "nautical-dusk": `${S.nautical} Nautical twilight`,
+  "astro-dawn": `${S.astro} Astronomical twilight`,
+  "astro-dusk": `${S.astro} Astronomical twilight`,
   dark: `${S.dark} Dark sky`,
   moonless: `${S.dark} Dark, no moon`,
   "golden-morning": `${S.photo} Golden hour`,
@@ -26,16 +28,16 @@ export const TITLES = {
 
 /** Short names inside timelines. */
 export const NAMES = {
-  "astro-dawn": "Astronomical dawn",
-  "nautical-dawn": "Nautical dawn",
-  "civil-dawn": "Dawn",
+  "astro-dawn": "Astronomical twilight",
+  "nautical-dawn": "Nautical twilight",
+  "civil-dawn": "Civil twilight",
   "blue-morning": "Blue hour",
   "golden-morning": "Golden hour",
   "golden-evening": "Golden hour",
   "blue-evening": "Blue hour",
-  "civil-dusk": "Dusk",
-  "nautical-dusk": "Nautical dusk",
-  "astro-dusk": "Astronomical dusk",
+  "civil-dusk": "Civil twilight",
+  "nautical-dusk": "Nautical twilight",
+  "astro-dusk": "Astronomical twilight",
 } as const;
 
 export const SYMBOL_OF = {

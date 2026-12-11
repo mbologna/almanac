@@ -893,3 +893,4 @@ the time)
 ## Changes after the first deploy (2026-12-11)
 
 - **Instants end when they start**: Google drew an event with no DTEND as an hour (sunrise 07:52–08:52), so every instant now carries a DTEND equal to its DTSTART.
+- **Twilight names**: a period is named for what it is: `🌅 Civil twilight`, `⚓ Nautical twilight`, `🌃 Astronomical twilight`. Civil dawn and dusk are the moments that bound civil twilight (USNO's terms), so the titles carry them as first and last light: `🌇 Civil twilight, last light 17:12`. An alert puts its lead after the name: `🌇 Civil twilight in 30 min, last light 17:12`.

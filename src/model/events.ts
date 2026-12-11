@@ -252,7 +252,13 @@ function sunEvents(ctx: Context, kinds: Set<Kind>, date: Temporal.PlainDate, out
       shape: "period",
       start: span.from,
       end: span.to,
-      title: TITLES[kind],
+      // Civil twilight's title carries the moment people plan around: first or last light
+      title:
+        kind === "civil-dawn"
+          ? fill(TITLES.firstLight, at(ctx, span.from))
+          : kind === "civil-dusk"
+            ? fill(TITLES.lastLight, at(ctx, span.to))
+            : TITLES[kind],
       description: timed(
         ctx,
         kind,

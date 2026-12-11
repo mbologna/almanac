@@ -14,7 +14,8 @@ function date(at: number): Date {
   return new Date(toMinute(at) * 1000);
 }
 
-/** The reminder an alerts feed makes of an event: "🌇 Dusk in 30 min", at the event's start minus the lead. */
+/** The reminder an alerts feed makes of an event: "🪐 Jupiter in 30 min, very bright", at the event's
+ * start minus the lead. The lead follows the event's name, before any detail after a comma. */
 export function alertOf(e: CalEvent, minutes: number): CalEvent {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
@@ -25,7 +26,7 @@ export function alertOf(e: CalEvent, minutes: number): CalEvent {
     shape: "instant",
     start: e.start - minutes * 60,
     end: null,
-    title: `${e.title} ${lead}`,
+    title: e.title.replace(/^([^,]*)/, `$1 ${lead}`),
   };
 }
 
