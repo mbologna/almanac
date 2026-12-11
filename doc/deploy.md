@@ -39,8 +39,9 @@ Only `place` is required:
 | `align`               | Bearings for sun alignments; `horizon` is how high the skyline looks there, in degrees                    |
 | `past`, `days`        | The feed window around today; per feed too                                                                |
 | `feeds.<name>.events` | Kinds or groups (`sun`, `twilight`, `photo`, `moon`, `sky`, `year`, `all`); see `doc/events.md`           |
+| `feeds.<name>.daily`  | Kinds or groups summed up in one all-day event per date instead of events of their own                    |
 
-Without `feeds`, one feed called `almanac` carries dawn, dusk, the moon's phases, eclipses, the seasons, clock changes, facts and progress. `almanac check-config` validates a configuration and names any bad field.
+A feed with neither `events` nor `daily` sums up every timed kind in one all-day event a day. Without `feeds`, one feed called `almanac` carries dawn, dusk, the moon's phases, eclipses, the seasons, clock changes, facts and progress. `almanac check-config` validates a configuration and names any bad field.
 
 ## Alarms
 

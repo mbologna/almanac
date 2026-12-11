@@ -147,13 +147,24 @@ export function moments(place: Place, date: Temporal.PlainDate, half: Half): Mom
   );
 }
 
-/** The timeline's lines: date headers, times, the own moment marked 👉. */
+const TWILIGHTS: ReadonlySet<Kind> = new Set<Kind>([
+  "astro-dawn",
+  "nautical-dawn",
+  "civil-dawn",
+  "civil-dusk",
+  "nautical-dusk",
+  "astro-dusk",
+]);
+
+/** The timeline's lines: date headers, times, the own moment (or a daily event's kinds) marked 👉. */
 export function timelineLines(
   place: Place,
   date: Temporal.PlainDate,
   half: Half,
   own?: { kind: Kind; at: number },
   notes?: Partial<Record<Kind, string>>,
+  /** A daily event's kinds: their lines are marked 👉 too, with their whole span. */
+  mark?: ReadonlySet<Kind>,
 ): string[] {
   const lines: string[] = [];
   let current = date;
@@ -164,13 +175,16 @@ export function timelineLines(
       current = d;
     }
     const mine = own && m.kind === own.kind && Math.abs(m.at - own.at) < 60;
-    // The event's own line gives its start only: the calendar already shows its span
+    const marked = mine || (m.kind !== undefined && mark?.has(m.kind));
+    // The event's own line gives its start only: the calendar already shows its span. A marked
+    // twilight does too, to fit the popover: the next line starts where it ends
+    const short = mine || (marked && m.kind !== undefined && TWILIGHTS.has(m.kind));
     const time = m.ongoing
       ? ""
-      : m.end !== undefined && !mine
+      : m.end !== undefined && !short
         ? `${clock(m.at, place.zone)}–${clock(m.end, place.zone)} `
         : `${clock(m.at, place.zone)} `;
-    lines.push(`${mine ? `${S.own} ` : ""}${time}${m.text}`);
+    lines.push(`${marked ? `${S.own} ` : ""}${time}${m.text}`);
     const note = mine ? undefined : m.kind && notes?.[m.kind];
     if (note) lines.push(`  ${note}`);
   }

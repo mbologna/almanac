@@ -11,6 +11,8 @@ export const TITLES = {
   "civil-dusk": `${S.dusk} Civil twilight`,
   firstLight: `${S.dawn} Civil twilight, first light $1`,
   lastLight: `${S.dusk} Civil twilight, last light $1`,
+  dailyFirstLight: `${S.dawn} First light $1`,
+  dailyLastLight: `${S.dusk} Last light $1`,
   "nautical-dawn": `${S.nautical} Nautical twilight`,
   "nautical-dusk": `${S.nautical} Nautical twilight`,
   "astro-dawn": `${S.astro} Astronomical twilight`,

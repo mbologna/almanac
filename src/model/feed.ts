@@ -1,7 +1,7 @@
 // Builds a named feed: its window of dates around today in the place's zone, its events, its text.
 import type { Config, FeedConfig } from "../config/config.ts";
 import { renderFeed } from "../render/ical.ts";
-import { feedEvents, type CalEvent, type Context } from "./events.ts";
+import { dailyEvents, feedEvents, type CalEvent, type Context } from "./events.ts";
 
 export function contextFor(config: Config, feed: FeedConfig, secret: string): Context {
   return { place: config.place, sky: config.sky, align: config.align, detail: feed.detail, secret };
@@ -21,7 +21,11 @@ export function window(
 
 export function feedEventList(config: Config, feed: FeedConfig, secret: string, now: number): CalEvent[] {
   const [first, last] = window(config, feed, now);
-  return feedEvents(contextFor(config, feed, secret), new Set(feed.kinds), first, last);
+  const ctx = contextFor(config, feed, secret);
+  return [
+    ...feedEvents(ctx, new Set(feed.kinds), first, last),
+    ...dailyEvents(ctx, new Set(feed.daily), first, last),
+  ].sort((a, b) => a.start - b.start || a.kind.localeCompare(b.kind));
 }
 
 export function buildFeed(config: Config, feed: FeedConfig, secret: string, now: number): string {

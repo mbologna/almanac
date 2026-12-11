@@ -40,7 +40,10 @@ export function renderFeed(ctx: Context, feed: FeedConfig, events: CalEvent[], n
     // another zone would shift. UTC instants (…Z) show right everywhere.
   });
   const stamp = date(now);
-  const list = feed.mode === "alerts" ? events.map((e) => alertOf(e, feed.alerts[e.kind] ?? 0)) : events;
+  const list =
+    feed.mode === "alerts"
+      ? events.map((e) => alertOf(e, (e.kind !== "daily" && feed.alerts[e.kind]) || 0))
+      : events;
   for (const e of list) {
     const allDay = e.shape === "day";
     // A calendar date as UTC midnight, which ical-generator writes as the same DATE on any server
@@ -58,7 +61,7 @@ export function renderFeed(ctx: Context, feed: FeedConfig, events: CalEvent[], n
       end: allDay ? utcDate(e.date.add({ days: e.days })) : date(e.end ?? e.start),
     });
     if (feed.mode === "events") {
-      const before = feed.alarms[e.kind];
+      const before = e.kind === "daily" ? undefined : feed.alarms[e.kind];
       if (!allDay && before !== undefined)
         event.createAlarm({ type: ICalAlarmType.display, trigger: before * 60, description: e.title });
       if (allDay && feed.dayAlarm) {

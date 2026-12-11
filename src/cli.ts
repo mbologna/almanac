@@ -145,7 +145,7 @@ export async function main(
             Object.values(config.feeds)
               .map(
                 (f) =>
-                  `  ${f.name}: ${f.mode === "alerts" ? "alerts for " : ""}${f.kinds.join(", ")} (${f.detail})`,
+                  `  ${f.name}: ${f.mode === "alerts" ? "alerts for " : ""}${f.kinds.join(", ") || "no events"}${f.daily.length ? `; daily: ${f.daily.join(", ")}` : ""} (${f.detail})`,
               )
               .join("\n") +
             "\n",

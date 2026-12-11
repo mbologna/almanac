@@ -1,6 +1,6 @@
 # Events
 
-Every kind below can go in a feed's `events`, alone or through a group. Each event is an instant (a timed event that ends when it starts), a period (start to end) or a day (all day). Times are local, rounded to the minute.
+Every kind below can go in a feed's `events`, alone or through a group, to get events of its own, or in its `daily`, to be summed up in one all-day event per date (see [Daily events](#daily-events)). Each event is an instant (a timed event that ends when it starts), a period (start to end) or a day (all day). Times are local, rounded to the minute.
 
 ## Kinds
 
@@ -36,6 +36,12 @@ Every kind below can go in a feed's `events`, alone or through a group. Each eve
 | —          | `progress`                         | day     | `W50, Day 343, 93%`: day-of-year-calendar's week, month, quarter and year, with the days to the next solstice or equinox                                                                                                   |
 
 `all` takes every kind.
+
+## Daily events
+
+A feed's `daily` kinds share one all-day event per date. Its title lists what the date holds, rarest first, with times: `🌓 First Quarter 06:43`, `🌠 Geminids, ~32 an hour · 🌅 First light 07:20 · ☀️ 07:55–16:38 · 🌇 Last light 17:12 · 🔆 8h 43m · 🪐 Saturn, Jupiter, Mars, Venus`. Its description holds what the timeline doesn't show (eclipses, showers, seasons, clock changes, crescents, the Milky Way, alignments), then the 📊 bar and the whole day's timeline, morning and evening, with the feed's kinds marked 👉. A feed that sums up everything marks nothing.
+
+A date without any of the feed's kinds gets no event. Day kinds (`facts`, `milestones`, `week`, `progress`) are all-day events already: listed under `daily`, they stay events of their own. A feed with neither `events` nor `daily` sums up every timed kind.
 
 ## Descriptions
 

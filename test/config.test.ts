@@ -34,6 +34,19 @@ describe("configuration", () => {
     assert.equal(c.feeds.sun!.title, "Almanac · Sun");
   });
 
+  it("sums up every timed kind in daily events when a feed picks nothing", () => {
+    const c = parseConfig({ place, feeds: { one: {} } });
+    assert.deepEqual(c.feeds.one!.kinds, []);
+    assert.ok(c.feeds.one!.daily.includes("sunrise") && c.feeds.one!.daily.includes("planets"));
+    assert.ok(!c.feeds.one!.daily.includes("progress"), "day kinds are all-day events already");
+  });
+
+  it("keeps day kinds asked for daily as events of their own", () => {
+    const c = parseConfig({ place, feeds: { moon: { daily: ["moon", "progress"] } } });
+    assert.deepEqual(c.feeds.moon!.kinds, ["progress"]);
+    assert.deepEqual(c.feeds.moon!.daily, ["phases", "lunar-eclipse"]);
+  });
+
   it("reads alarms per kind and a clock time for all-day events", () => {
     const c = parseConfig({
       place,

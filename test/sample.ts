@@ -24,7 +24,11 @@ export function sampleConfig(place: (typeof PLACES)[number], detail: "lean" | "f
     align: [{ bearing: 260, name: "Via Roma" }, { bearing: 100 }],
     past: 0,
     days: 366,
-    feeds: { all: { events: ALIASES.all } },
+    feeds: {
+      all: { events: ALIASES.all },
+      // Every timed kind but noon, summed up daily: the timeline's lines carry 👉 with their spans
+      daily: { daily: ALIASES.all!.filter((k) => k !== "noon") },
+    },
   });
 }
 
@@ -34,7 +38,7 @@ export function sampleEvents(): CalEvent[] {
   for (const place of PLACES)
     for (const detail of ["lean", "full"] as const) {
       const config = sampleConfig(place, detail);
-      out.push(...feedEventList(config, config.feeds.all!, "secret", NOW));
+      for (const feed of Object.values(config.feeds)) out.push(...feedEventList(config, feed, "secret", NOW));
     }
   return out;
 }
