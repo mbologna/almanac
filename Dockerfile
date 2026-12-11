@@ -32,7 +32,8 @@ LABEL org.opencontainers.image.title="almanac" \
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
            /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
            /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg \
-    && apk upgrade --no-cache
+    && apk upgrade --no-cache \
+    && install -d -o 1000 -g 1000 /data
 WORKDIR /app
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=assets /assets ./assets
@@ -40,7 +41,8 @@ COPY package.json ./
 COPY src/ src/
 # PORT: where the server listens; Cloud Run and most container runtimes set
 # it. NO_COLOR: plain log lines (Cloud Run shows terminal colour codes raw).
-# Nothing is written at run time, so the root filesystem can be read-only.
+# Nothing is written at run time but the dashboard's settings, to a volume at
+# $ALMANAC_DATA (/data is ready for one), so the root filesystem can be read-only.
 ENV NODE_ENV=production PORT=8080 NO_COLOR=1
 # The base image's "node" account, uid and gid 1000
 USER 1000:1000

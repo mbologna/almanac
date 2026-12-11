@@ -88,14 +88,19 @@ export interface ApiDeps {
 
 export function createApi(deps: ApiDeps) {
   const api = new OpenAPIHono();
-  const { config } = deps;
 
   function contextFrom(q: { lat?: number; lon?: number; tz?: string; elev?: number; sky?: Sky }): Context {
     const place: Place =
       q.lat !== undefined && q.lon !== undefined
         ? { name: `${q.lat}, ${q.lon}`, lat: q.lat, lon: q.lon, zone: q.tz ?? "UTC", elev: q.elev ?? 0 }
-        : config.place;
-    return { place, sky: q.sky ?? config.sky, align: config.align, detail: "lean", secret: deps.token };
+        : deps.config.place;
+    return {
+      place,
+      sky: q.sky ?? deps.config.sky,
+      align: deps.config.align,
+      detail: "lean",
+      secret: deps.token,
+    };
   }
 
   function today(zone: string): Temporal.PlainDate {
@@ -381,6 +386,7 @@ export function createApi(deps: ApiDeps) {
                     name: z.string(),
                     title: z.string(),
                     kinds: z.array(z.string()),
+                    daily: z.array(z.string()),
                     detail: z.string(),
                     mode: z.string(),
                     url: z.string(),
@@ -421,6 +427,7 @@ export function feedLinks(deps: Pick<ApiDeps, "config" | "token">, base: string)
       name: f.name,
       title: f.title,
       kinds: f.kinds,
+      daily: f.daily,
       detail: f.detail,
       mode: f.mode,
       url,

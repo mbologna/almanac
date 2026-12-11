@@ -1,0 +1,147 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, describe, it } from "node:test";
+import { loadConfig, parseConfig, saveConfig } from "../src/config/config.ts";
+import { createApp } from "../src/http/app.ts";
+import { feedKey } from "../src/http/auth.ts";
+import { applySettings } from "../src/http/settings.ts";
+
+const raw = {
+  place: { name: "Bergamo", lat: 45.69, lon: 9.67, tz: "Europe/Rome" },
+  align: [{ bearing: 237 }],
+  feeds: {
+    sun: { title: "Almanac · Sun", events: ["civil-dawn", "civil-dusk"], alarms: { "civil-dusk": 30 } },
+    alerts: { mode: "alerts", alerts: { sunset: 30 } },
+  },
+};
+const config = parseConfig(raw);
+const place = {
+  "place.name": "Bergamo",
+  "place.lat": "45.69",
+  "place.lon": "9.67",
+  "place.tz": "Europe/Rome",
+};
+
+describe("the settings form", () => {
+  it("moves the place and finds its time zone from the coordinates", () => {
+    const next = applySettings(raw, config, {
+      ...place,
+      "place.name": "Reykjavik",
+      "place.lat": "64.1466",
+      "place.lon": "-21.9426",
+      "place.tz": "auto",
+      "feed.sun.events": ["civil-dawn", "civil-dusk"],
+    });
+    assert.deepEqual(next.place, {
+      name: "Reykjavik",
+      lat: 64.1466,
+      lon: -21.9426,
+      tz: "Atlantic/Reykjavik",
+      elev: 0,
+    });
+  });
+
+  it("sets each calendar's own and daily kinds, keeping what the form doesn't show", () => {
+    const next = applySettings(raw, config, {
+      ...place,
+      "feed.sun.title": "Sun",
+      "feed.sun.events": ["sunrise", "sunset"],
+      "feed.sun.daily": ["phases", "not-a-kind"],
+    });
+    assert.deepEqual(next.feeds!.sun, {
+      title: "Sun",
+      events: ["sunrise", "sunset"],
+      daily: ["phases"],
+      alarms: { "civil-dusk": 30 },
+    });
+    assert.deepEqual(next.feeds!.alerts, { mode: "alerts", alerts: { sunset: 30 } });
+    assert.deepEqual(next.align, [{ bearing: 237 }]);
+    parseConfig(next);
+  });
+
+  it("leaves a calendar with nothing ticked to sum up everything", () => {
+    const next = applySettings(raw, config, place);
+    assert.equal(next.feeds!.sun!.events, undefined);
+    assert.equal(next.feeds!.sun!.daily, undefined);
+    assert.ok(parseConfig(next).feeds.sun!.daily.includes("planets"));
+  });
+
+  it("adds and removes calendars, but keeps one", () => {
+    const next = applySettings(raw, config, {
+      ...place,
+      "feed.alerts.remove": "1",
+      "new.name": "Moon",
+      "new.preset": "moon",
+    });
+    assert.deepEqual(Object.keys(next.feeds!), ["sun", "moon"]);
+    assert.deepEqual(next.feeds!.moon, { daily: ["phases", "lunar-eclipse"] });
+    assert.throws(
+      () => applySettings(raw, config, { ...place, "feed.sun.remove": "1", "feed.alerts.remove": "1" }),
+      /at least one calendar/,
+    );
+    assert.throws(() => applySettings(raw, config, { ...place, "new.name": "sun" }), /already/);
+  });
+});
+
+describe("saving the settings", () => {
+  const dir = mkdtempSync(join(tmpdir(), "almanac-"));
+  after(() => rmSync(dir, { recursive: true }));
+  const token = "a-test-token-that-is-long-enough";
+  const env = { ALMANAC_DATA: dir, ALMANAC_CONFIG: JSON.stringify(raw) };
+  const app = createApp(config, token, { raw, save: (next) => saveConfig(next, env), log: () => {} });
+  const form = (fields: Record<string, string>, headers: Record<string, string> = {}) => ({
+    method: "POST",
+    body: new URLSearchParams(fields),
+    headers: { "content-type": "application/x-www-form-urlencoded", ...headers },
+  });
+  const login = async () =>
+    (await app.request("/login", form({ token }))).headers.get("set-cookie")!.split(";")[0]!;
+
+  it("needs the owner, and a form from this site", async () => {
+    assert.equal((await app.request("/settings", form(place))).status, 302);
+    const cookie = await login();
+    const response = await app.request("/settings", form(place, { cookie, "sec-fetch-site": "cross-site" }));
+    assert.equal(response.status, 403);
+  });
+
+  it("stores the configuration, serves it at once and reads it first at the next start", async () => {
+    const cookie = await login();
+    const response = await app.request(
+      "/settings",
+      form({ ...place, "place.name": "Città Alta", "feed.sun.daily": "phases" }, { cookie }),
+    );
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get("location"), "/?saved");
+    const page = await (await app.request("/?saved", { headers: { cookie } })).text();
+    assert.match(page, /Città Alta/);
+    assert.match(page, /Saved\./);
+    const feed = await (await app.request(`/feeds/${feedKey(token, "sun")}/sun.ics`)).text();
+    assert.match(feed, /DTSTART;VALUE=DATE:/, "the sun calendar now has daily events, at the same URL");
+    assert.equal(loadConfig(env).place.name, "Città Alta");
+    assert.equal(JSON.parse(readFileSync(join(dir, "config.json"), "utf8")).feeds.sun.daily[0], "phases");
+  });
+
+  it("shows what's wrong and keeps the old settings", async () => {
+    const cookie = await login();
+    const response = await app.request(
+      "/settings",
+      form({ ...place, "place.lat": "91", "place.tz": "auto" }, { cookie }),
+    );
+    assert.equal(response.status, 400);
+    assert.match(await response.text(), /latitude and a longitude/);
+    assert.equal(loadConfig(env).place.name, "Città Alta");
+  });
+
+  it("is read-only without somewhere to save", async () => {
+    const readOnly = createApp(config, token, { raw, log: () => {} });
+    const cookie = (await readOnly.request("/login", form({ token }))).headers
+      .get("set-cookie")!
+      .split(";")[0]!;
+    const page = await (await readOnly.request("/", { headers: { cookie } })).text();
+    assert.match(page, /<fieldset disabled>/);
+    assert.match(page, /ALMANAC_DATA/);
+    assert.equal((await readOnly.request("/settings", form(place, { cookie }))).status, 409);
+  });
+});

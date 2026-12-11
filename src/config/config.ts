@@ -1,9 +1,11 @@
 // The owner's configuration: the place, the sky, the alignments and the named feeds. One JSON
-// document from ALMANAC_CONFIG (inline) or ALMANAC_CONFIG_FILE (a mounted file or secret), checked
-// at startup; a bad field stops the server with its path.
-import { readFileSync } from "node:fs";
+// document, checked at startup (a bad field stops the server with its path): the copy the dashboard
+// saved in $ALMANAC_DATA if there is one, else ALMANAC_CONFIG (inline) or ALMANAC_CONFIG_FILE (a
+// mounted file or secret).
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { z } from "zod";
-import { ALIASES, DEFAULT_KINDS, isKind, type Kind } from "../model/kinds.ts";
+import { ALIASES, DEFAULT_KINDS, isKind, KINDS, type Kind } from "../model/kinds.ts";
 import type { Place } from "../sky/place.ts";
 import { SKIES, type Sky } from "../sky/visibility.ts";
 
@@ -25,7 +27,10 @@ const minutes = z.number().int().min(0).max(1440);
 const feedSchema = z
   .object({
     title: z.string().min(1).max(100).optional(),
-    events: z.array(kindName).min(1).default(DEFAULT_KINDS),
+    /** Kinds that get calendar events of their own. */
+    events: z.array(kindName).optional(),
+    /** Kinds summed up in one all-day event per date. A feed with neither sums up every timed kind. */
+    daily: z.array(kindName).optional(),
     detail: z.enum(["lean", "full"]).optional(),
     /** "alerts": shifted reminder instants for Google, which ignores a feed's alarms. */
     mode: z.enum(["events", "alerts"]).default("events"),
@@ -76,7 +81,7 @@ const configSchema = z
               message: "feed names are lowercase letters, digits and dashes",
             });
       })
-      .default({ almanac: feedSchema.parse({}) }),
+      .default({ almanac: feedSchema.parse({ events: DEFAULT_KINDS }) }),
   })
   .strict();
 
@@ -85,7 +90,10 @@ export type RawConfig = z.input<typeof configSchema>;
 export interface FeedConfig {
   name: string;
   title: string;
+  /** Kinds with events of their own. */
   kinds: Kind[];
+  /** Timed kinds summed up in a daily all-day event. */
+  daily: Kind[];
   detail: "lean" | "full";
   mode: "events" | "alerts";
   alarms: Partial<Record<Kind, number>>;
@@ -144,11 +152,24 @@ export function parseConfig(input: unknown): Config {
     for (const [k, v] of Object.entries(f.alerts ?? {})) for (const kind of expand([k])) alerts[kind] = v;
     if (f.mode === "alerts" && !Object.keys(alerts).length)
       throw new ConfigError(`feeds.${name}: an alerts feed needs "alerts": { kind: minutes }`);
+    // A feed that picks nothing sums up every timed kind; day kinds are all-day events already
+    const own = new Set(expand(f.events ?? []));
+    const daily = new Set(
+      f.events?.length || f.daily?.length
+        ? expand(f.daily ?? [])
+        : (Object.keys(KINDS) as Kind[]).filter((k) => KINDS[k] !== "day"),
+    );
+    for (const k of daily)
+      if (KINDS[k] === "day") {
+        own.add(k);
+        daily.delete(k);
+      }
     feeds[name] = {
       name,
       title:
         f.title ?? (name === "almanac" ? "Almanac" : `Almanac · ${name[0]!.toUpperCase()}${name.slice(1)}`),
-      kinds: f.mode === "alerts" ? (Object.keys(alerts) as Kind[]) : expand(f.events),
+      kinds: f.mode === "alerts" ? (Object.keys(alerts) as Kind[]) : [...own],
+      daily: f.mode === "alerts" ? [] : [...daily],
       detail: f.detail ?? c.detail,
       mode: f.mode,
       alarms,
@@ -161,17 +182,36 @@ export function parseConfig(input: unknown): Config {
   return { place, sky: c.sky, align: c.align, feeds };
 }
 
-/** Reads the configuration from the environment: ALMANAC_CONFIG or ALMANAC_CONFIG_FILE. */
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+/** Where the dashboard saves the configuration, if ALMANAC_DATA names a writable directory. */
+export function savedConfigFile(env: NodeJS.ProcessEnv = process.env): string | null {
+  return env.ALMANAC_DATA ? join(env.ALMANAC_DATA, "config.json") : null;
+}
+
+/** The configuration document: the dashboard's saved copy, else ALMANAC_CONFIG or ALMANAC_CONFIG_FILE. */
+export function loadRawConfig(env: NodeJS.ProcessEnv = process.env): unknown {
+  const saved = savedConfigFile(env);
   const inline = env.ALMANAC_CONFIG;
-  const file = env.ALMANAC_CONFIG_FILE;
+  const file = saved && existsSync(saved) ? saved : env.ALMANAC_CONFIG_FILE;
   if (!inline && !file)
     throw new ConfigError("set ALMANAC_CONFIG (JSON) or ALMANAC_CONFIG_FILE (a path) with at least a place");
-  let raw: unknown;
   try {
-    raw = JSON.parse(inline ?? readFileSync(file!, "utf8"));
+    return JSON.parse(file === saved || !inline ? readFileSync(file!, "utf8") : inline);
   } catch (e) {
     throw new ConfigError(`the configuration isn't valid JSON: ${(e as Error).message}`);
   }
-  return parseConfig(raw);
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  return parseConfig(loadRawConfig(env));
+}
+
+/** Checks a configuration and saves it where loadRawConfig looks first; the old copy stays until
+ * the new one is whole. */
+export function saveConfig(raw: unknown, env: NodeJS.ProcessEnv = process.env): Config {
+  const file = savedConfigFile(env);
+  if (!file) throw new ConfigError("set ALMANAC_DATA to a writable directory to save the configuration");
+  const config = parseConfig(raw);
+  writeFileSync(`${file}.tmp`, `${JSON.stringify(raw, null, 2)}\n`);
+  renameSync(`${file}.tmp`, file);
+  return config;
 }

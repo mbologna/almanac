@@ -2,7 +2,14 @@
 // to the terminal, for checking a configuration change before deploying it.
 import { serve } from "@hono/node-server";
 import { parseArgs } from "node:util";
-import { ConfigError, loadConfig, type Config } from "./config/config.ts";
+import {
+  ConfigError,
+  loadRawConfig,
+  parseConfig,
+  saveConfig,
+  savedConfigFile,
+  type Config,
+} from "./config/config.ts";
 import { feedLinks } from "./http/api.ts";
 import { createApp } from "./http/app.ts";
 import { buildFeed } from "./model/feed.ts";
@@ -24,6 +31,8 @@ Environment:
   ALMANAC_TOKEN        the owner's secret (required to serve; feeds and links derive from it)
   ALMANAC_CONFIG       the configuration as JSON, or
   ALMANAC_CONFIG_FILE  a path to it
+  ALMANAC_DATA         a writable directory where the dashboard saves the settings,
+                       read before the two above
   PORT                 the port to serve on (8080)
 `;
 
@@ -67,12 +76,17 @@ export async function main(
     return 0;
   }
   try {
-    const config = loadConfig();
+    const raw = loadRawConfig();
+    const config = parseConfig(raw);
     switch (command) {
       case "serve": {
         const secret = token(true);
         const port = Number(process.env.PORT ?? 8080);
-        const app = createApp(config, secret, { revision: process.env.K_REVISION ?? process.env.REVISION });
+        const app = createApp(config, secret, {
+          revision: process.env.K_REVISION ?? process.env.REVISION,
+          raw,
+          save: savedConfigFile() ? (next) => saveConfig(next) : undefined,
+        });
         const server = serve({ fetch: app.fetch, port, hostname: "0.0.0.0" });
         console.log(
           `almanac for ${config.place.name}: ${Object.keys(config.feeds).length} feeds on port ${port}`,
@@ -145,7 +159,7 @@ export async function main(
             Object.values(config.feeds)
               .map(
                 (f) =>
-                  `  ${f.name}: ${f.mode === "alerts" ? "alerts for " : ""}${f.kinds.join(", ")} (${f.detail})`,
+                  `  ${f.name}: ${f.mode === "alerts" ? "alerts for " : ""}${f.kinds.join(", ") || "no events"}${f.daily.length ? `; daily: ${f.daily.join(", ")}` : ""} (${f.detail})`,
               )
               .join("\n") +
             "\n",

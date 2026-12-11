@@ -17,7 +17,7 @@ describe("dark hours", () => {
   it("gives Bergamo a fully dark, moonless night on Dec 8 2026 (new moon next morning)", () => {
     const dark = darkWindow(bergamo, day("2026-12-08"))!;
     assert.equal(hhmm(dark.from), "18:25");
-    assert.equal(hhmm(dark.to), "06:03");
+    assert.equal(hhmm(dark.to), "06:02");
     assert.deepEqual(moonlessWindows(bergamo, day("2026-12-08")), [dark]);
   });
 

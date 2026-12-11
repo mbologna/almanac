@@ -1,6 +1,6 @@
 # Events
 
-Every kind below can go in a feed's `events`, alone or through a group. Each event is an instant (a timed event that ends when it starts), a period (start to end) or a day (all day). Times are local, rounded to the minute.
+Every kind below can go in a feed's `events`, alone or through a group, to get events of its own, or in its `daily`, to be summed up in one all-day event per date (see [Daily events](#daily-events)). Each event is an instant (a timed event that ends when it starts), a period (start to end) or a day (all day). Times are local, rounded to the minute.
 
 ## Kinds
 
@@ -10,7 +10,7 @@ Every kind below can go in a feed's `events`, alone or through a group. Each eve
 |            | `noon`                             | instant | `☀️ Solar noon`: the sun's height and how long shadows are                                                                                                                                                                 |
 |            | `daylight`                         | period  | `🔆 8h 48m daylight`, sunrise to sunset; `☀️ Midnight sun` as a day event                                                                                                                                                  |
 |            | `night`                            | period  | `🌑 15h 13m night` (tonight's moon), sunset to sunrise; `✨ Polar night` as a day event                                                                                                                                    |
-| `twilight` | `civil-dawn`, `civil-dusk`         | period  | `🌅 Civil twilight, first light 07:18`, `🌇 Civil twilight, last light 17:12`: sunrise or sunset to the sun 6° down                                                                                                        |
+| `twilight` | `civil-dawn`, `civil-dusk`         | period  | `🌅 Civil twilight, first light 07:18`, `🌇 Civil twilight, last light 17:11`: sunrise or sunset to the sun 6° down                                                                                                        |
 |            | `nautical-dawn`, `nautical-dusk`   | period  | `⚓ Nautical twilight`: 6° to 12° down                                                                                                                                                                                     |
 |            | `astro-dawn`, `astro-dusk`         | period  | `🌃 Astronomical twilight`: 12° to 18° down                                                                                                                                                                                |
 |            | `dark`                             | period  | `✨ Dark sky`: the sun more than 18° down                                                                                                                                                                                  |
@@ -36,6 +36,12 @@ Every kind below can go in a feed's `events`, alone or through a group. Each eve
 | —          | `progress`                         | day     | `W50, Day 343, 93%`: day-of-year-calendar's week, month, quarter and year, with the days to the next solstice or equinox                                                                                                   |
 
 `all` takes every kind.
+
+## Daily events
+
+A feed's `daily` kinds share one all-day event per date. Its title lists what the date holds, rarest first, with times: `🌓 First Quarter 06:43`, `🌠 Geminids, ~32 an hour · 🌅 First light 07:20 · ☀️ 07:54–16:37 · 🌇 Last light 17:12 · 🔆 8h 43m · 🪐 Saturn, Jupiter, Mars, Venus`. Its description holds what the timeline doesn't show (eclipses, showers, seasons, clock changes, crescents, the Milky Way, alignments), then the 📊 bar and the whole day's timeline, morning and evening, with the feed's kinds marked 👉. A feed that sums up everything marks nothing.
+
+A date without any of the feed's kinds gets no event. Day kinds (`facts`, `milestones`, `week`, `progress`) are all-day events already: listed under `daily`, they stay events of their own. A feed with neither `events` nor `daily` sums up every timed kind.
 
 ## Descriptions
 
