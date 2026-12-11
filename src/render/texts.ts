@@ -9,8 +9,6 @@ export const TITLES = {
   noon: `${S.sun} Solar noon`,
   "civil-dawn": `${S.dawn} Civil twilight`,
   "civil-dusk": `${S.dusk} Civil twilight`,
-  firstLight: `${S.dawn} Civil twilight, first light $1`,
-  lastLight: `${S.dusk} Civil twilight, last light $1`,
   dailyFirstLight: `${S.dawn} First light $1`,
   dailyLastLight: `${S.dusk} Last light $1`,
   "nautical-dawn": `${S.nautical} Nautical twilight`,
@@ -26,6 +24,17 @@ export const TITLES = {
   milkyway: `${S.milkyway} Milky Way core`,
   clocksForward: `${S.clock} Clocks go forward`,
   clocksBack: `${S.clock} Clocks go back`,
+} as const;
+
+/** Each twilight's moment on its dark side, where what you can see changes: its 💡 line opens with
+ * it and its time ("Last light 17:11: …"). */
+export const TWILIGHT_MOMENTS = {
+  "astro-dawn": "Night ends",
+  "nautical-dawn": "Horizon appears",
+  "civil-dawn": "First light",
+  "civil-dusk": "Last light",
+  "nautical-dusk": "Horizon fades",
+  "astro-dusk": "Night falls",
 } as const;
 
 /** Short names inside timelines. */
@@ -71,12 +80,12 @@ export const BAND_NOTES = {
 
 /** The 💡 lines: what the event changes in practice. `$` placeholders are filled by the caller. */
 export const PRACTICAL = {
-  "civil-dawn": "First light $1: from now you can see outdoors without a torch.",
-  "civil-dusk": "Last light $1: after it you need a torch, and lights on bikes and cars.",
-  "nautical-dawn": "The horizon and landscape appear; only bright stars and planets are left.",
-  "nautical-dusk": "The horizon and landscape fade; only bright stars and planets show.",
-  "astro-dawn": "The faintest stars fade from $1: the night is over for stargazing.",
-  "astro-dusk": "Fully dark from $1: the faint stars come out.",
+  "civil-dawn": "from now you can see outdoors without a torch.",
+  "civil-dusk": "after it you need a torch, and lights on bikes and cars.",
+  "nautical-dawn": "the landscape takes shape; only bright stars and planets are left.",
+  "nautical-dusk": "the landscape goes dark; only bright stars and planets show.",
+  "astro-dawn": "the faintest stars fade; the night is over for stargazing.",
+  "astro-dusk": "the sky is fully dark and the faint stars come out.",
   dark: "The darkest hours, the best for stars: $1.",
   darkMoon: "Dark hours, but the moon washes out the faintest stars while it's up.",
   moonless: "The best hours for stars, no moon: $1.",
@@ -139,10 +148,10 @@ export const KIND_LABELS = {
   night: "Night, sunset to sunrise",
   "civil-dawn": "Civil twilight, morning: first light",
   "civil-dusk": "Civil twilight, evening: last light",
-  "nautical-dawn": "Nautical twilight, morning",
-  "nautical-dusk": "Nautical twilight, evening",
-  "astro-dawn": "Astronomical twilight, morning",
-  "astro-dusk": "Astronomical twilight, evening",
+  "nautical-dawn": "Nautical twilight, morning: horizon appears",
+  "nautical-dusk": "Nautical twilight, evening: horizon fades",
+  "astro-dawn": "Astronomical twilight, morning: night ends",
+  "astro-dusk": "Astronomical twilight, evening: night falls",
   dark: "Dark sky",
   "golden-morning": "Golden hour, morning",
   "golden-evening": "Golden hour, evening",

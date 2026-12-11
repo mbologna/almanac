@@ -43,7 +43,25 @@ describe("a morning civil twilight event for someone subscribed to civil twiligh
   const dawn = events("sun").find((e) => e.kind === "civil-dawn" && e.date.toString() === "2026-12-08")!;
 
   it("opens with what it means in practice", () => {
-    assert.equal(dawn.title, "🌅 Civil twilight, first light 07:15");
+    assert.equal(dawn.title, "🌅 Civil twilight");
+  });
+
+  it("opens every twilight with its moment on the dark side, like first and last light", () => {
+    const config = parseConfig({
+      place: { name: "Bergamo", lat: 45.69, lon: 9.67, tz: "Europe/Rome" },
+      feeds: { t: { events: ["twilight"], past: 1, days: 1 } },
+    });
+    const heads = feedEventList(config, config.feeds.t!, "secret", now)
+      .filter((e) => e.date.toString() === "2026-12-08")
+      .map((e) => `${e.title}: ${e.description.split("\n")[0]}`);
+    assert.deepEqual(heads, [
+      "🌃 Astronomical twilight: 💡 Night ends 06:01: the faintest stars fade; the night is over for stargazing.",
+      "⚓ Nautical twilight: 💡 Horizon appears 06:37: the landscape takes shape; only bright stars and planets are left.",
+      "🌅 Civil twilight: 💡 First light 07:15: from now you can see outdoors without a torch.",
+      "🌇 Civil twilight: 💡 Last light 17:11: after it you need a torch, and lights on bikes and cars.",
+      "⚓ Nautical twilight: 💡 Horizon fades 17:49: the landscape goes dark; only bright stars and planets show.",
+      "🌃 Astronomical twilight: 💡 Night falls 18:25: the sky is fully dark and the faint stars come out.",
+    ]);
     assert.equal(
       dawn.description.split("\n")[0],
       "💡 First light 07:15: from now you can see outdoors without a torch.",
@@ -126,7 +144,7 @@ describe("iCalendar", () => {
 
   it("turns events into reminders before them in an alerts feed", () => {
     const blocks = vevents(ics("alerts"));
-    const dusk = blocks.find((b) => b.includes("SUMMARY:🌇 Civil twilight in 30 min\\, last light 17:11"))!;
+    const dusk = blocks.find((b) => b.includes("SUMMARY:🌇 Civil twilight in 30 min"))!;
     assert.match(dusk, /DTSTART:20261208T150700Z/);
     assert.match(dusk, /DTSTART:(\d{8}T\d{6}Z)\r\nDTEND:\1/);
     assert.ok(blocks.some((b) => b.includes("SUMMARY:🌑 New Moon now")));
