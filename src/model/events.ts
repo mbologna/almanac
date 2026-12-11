@@ -1,5 +1,5 @@
 // Calendar events for a feed: each kind's events over a range of dates, with their titles and
-// descriptions. An instant is a timed event with no end, a period runs from start to end, a day is
+// descriptions. An instant is a timed event that ends when it starts, a period runs from start to end, a day is
 // an all-day event. Every timed event carries the timeline of its half of the day.
 import { createHmac } from "node:crypto";
 import { clockChanges } from "../calendar/clocks.ts";

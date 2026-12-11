@@ -64,11 +64,11 @@ describe("a dawn event for someone subscribed to civil twilight only", () => {
 });
 
 describe("iCalendar", () => {
-  it("writes timed events in UTC to the minute, instants without an end, days as dates", () => {
+  it("writes timed events in UTC to the minute, instants ending when they start, days as dates", () => {
     const blocks = vevents(ics("sun").concat(ics("moon")));
     const sunrise = blocks.find((b) => b.includes("SUMMARY:☀️ Sunrise"))!;
     assert.match(sunrise, /\r\nDTSTART:20261208T064900Z\r\n/);
-    assert.doesNotMatch(sunrise, /DTEND/, "an instant has no end");
+    assert.match(sunrise, /DTSTART:(\d{8}T\d{6}Z)\r\nDTEND:\1/, "an instant ends when it starts");
     const dusk = blocks.find((b) => b.includes("SUMMARY:🌇 Dusk"))!;
     assert.match(dusk, /DTSTART:20261208T153800Z\r\nDTEND:20261208T161200Z/);
     const progress = blocks.find((b) => b.includes("SUMMARY:W50\\, Day 343"))!;
@@ -98,7 +98,7 @@ describe("iCalendar", () => {
     const blocks = vevents(ics("alerts"));
     const dusk = blocks.find((b) => b.includes("SUMMARY:🌇 Dusk in 30 min"))!;
     assert.match(dusk, /DTSTART:20261208T150800Z/);
-    assert.doesNotMatch(dusk, /DTEND/);
+    assert.match(dusk, /DTSTART:(\d{8}T\d{6}Z)\r\nDTEND:\1/);
     assert.ok(blocks.some((b) => b.includes("SUMMARY:🌑 New Moon now")));
   });
 });

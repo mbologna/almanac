@@ -1,6 +1,6 @@
 # Events
 
-Every kind below can go in a feed's `events`, alone or through a group. Each event is an instant (a timed event with no end), a period (start to end) or a day (all day). Times are local, rounded to the minute.
+Every kind below can go in a feed's `events`, alone or through a group. Each event is an instant (a timed event that ends when it starts), a period (start to end) or a day (all day). Times are local, rounded to the minute.
 
 ## Kinds
 
