@@ -69,13 +69,13 @@ Serve it over HTTPS (behind Caddy, nginx or a tunnel): the session cookie is `Se
 
 ## Google Cloud Run
 
-almanac fits the always-free tier: one instance, 256 MiB, idle CPU between requests. A feed takes about a second to build on its first request of the day and is cached after that.
+almanac fits the always-free tier: one instance, idle CPU between requests, and memory billed only while a request runs. It needs 256 MiB; the settings volume needs the second generation environment, whose least is 512 MiB. A feed takes about a second to build on its first request of the day and is cached after that.
 
 ```sh
 printf %s "$(openssl rand -base64 24)" | gcloud secrets create almanac-token --data-file=-
 gcloud secrets create almanac-config --data-file=almanac.json
 gcloud run deploy almanac --image <region>-docker.pkg.dev/<project>/<repository>/mbologna/almanac \
-  --memory 256Mi --max-instances 1 --cpu-throttling \
+  --memory 512Mi --max-instances 1 --cpu-throttling \
   --set-secrets ALMANAC_TOKEN=almanac-token:latest,/config/almanac.json=almanac-config:latest \
   --set-env-vars ALMANAC_CONFIG_FILE=/config/almanac.json,ALMANAC_DATA=/data \
   --add-volume name=data,type=cloud-storage,bucket=<bucket>,mount-options="uid=1000;gid=1000" \
