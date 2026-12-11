@@ -1,7 +1,9 @@
 // The owner's configuration: the place, the sky, the alignments and the named feeds. One JSON
-// document from ALMANAC_CONFIG (inline) or ALMANAC_CONFIG_FILE (a mounted file or secret), checked
-// at startup; a bad field stops the server with its path.
-import { readFileSync } from "node:fs";
+// document, checked at startup (a bad field stops the server with its path): the copy the dashboard
+// saved in $ALMANAC_DATA if there is one, else ALMANAC_CONFIG (inline) or ALMANAC_CONFIG_FILE (a
+// mounted file or secret).
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { z } from "zod";
 import { ALIASES, DEFAULT_KINDS, isKind, KINDS, type Kind } from "../model/kinds.ts";
 import type { Place } from "../sky/place.ts";
@@ -180,17 +182,36 @@ export function parseConfig(input: unknown): Config {
   return { place, sky: c.sky, align: c.align, feeds };
 }
 
-/** Reads the configuration from the environment: ALMANAC_CONFIG or ALMANAC_CONFIG_FILE. */
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+/** Where the dashboard saves the configuration, if ALMANAC_DATA names a writable directory. */
+export function savedConfigFile(env: NodeJS.ProcessEnv = process.env): string | null {
+  return env.ALMANAC_DATA ? join(env.ALMANAC_DATA, "config.json") : null;
+}
+
+/** The configuration document: the dashboard's saved copy, else ALMANAC_CONFIG or ALMANAC_CONFIG_FILE. */
+export function loadRawConfig(env: NodeJS.ProcessEnv = process.env): unknown {
+  const saved = savedConfigFile(env);
   const inline = env.ALMANAC_CONFIG;
-  const file = env.ALMANAC_CONFIG_FILE;
+  const file = saved && existsSync(saved) ? saved : env.ALMANAC_CONFIG_FILE;
   if (!inline && !file)
     throw new ConfigError("set ALMANAC_CONFIG (JSON) or ALMANAC_CONFIG_FILE (a path) with at least a place");
-  let raw: unknown;
   try {
-    raw = JSON.parse(inline ?? readFileSync(file!, "utf8"));
+    return JSON.parse(file === saved || !inline ? readFileSync(file!, "utf8") : inline);
   } catch (e) {
     throw new ConfigError(`the configuration isn't valid JSON: ${(e as Error).message}`);
   }
-  return parseConfig(raw);
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  return parseConfig(loadRawConfig(env));
+}
+
+/** Checks a configuration and saves it where loadRawConfig looks first; the old copy stays until
+ * the new one is whole. */
+export function saveConfig(raw: unknown, env: NodeJS.ProcessEnv = process.env): Config {
+  const file = savedConfigFile(env);
+  if (!file) throw new ConfigError("set ALMANAC_DATA to a writable directory to save the configuration");
+  const config = parseConfig(raw);
+  writeFileSync(`${file}.tmp`, `${JSON.stringify(raw, null, 2)}\n`);
+  renameSync(`${file}.tmp`, file);
+  return config;
 }

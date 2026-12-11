@@ -1,6 +1,8 @@
 # Running almanac
 
-almanac is one container that keeps no state. It needs a secret, `ALMANAC_TOKEN`, and a configuration, `ALMANAC_CONFIG` (inline JSON) or `ALMANAC_CONFIG_FILE` (a path to it). It listens on `$PORT` (8080) and refuses to start without both.
+almanac is one container. It needs a secret, `ALMANAC_TOKEN`, and a configuration, `ALMANAC_CONFIG` (inline JSON) or `ALMANAC_CONFIG_FILE` (a path to it). It listens on `$PORT` (8080) and refuses to start without both.
+
+The dashboard edits the configuration: the place (searched on OpenStreetMap from the browser, or the browser's location, with the time zone found from the coordinates), the sky, and each calendar's kinds, as events of their own or in a daily all-day event; it adds and removes calendars too. It saves to `config.json` in `ALMANAC_DATA`, a writable directory, which almanac reads before `ALMANAC_CONFIG` from then on. Without `ALMANAC_DATA` the settings are read-only. Alignments, alarms, alerts feeds and windows are set in the JSON; saving keeps them.
 
 ## The token
 
@@ -57,8 +59,11 @@ docker run -d -p 8080:8080 \
   -e ALMANAC_TOKEN="…" \
   -e ALMANAC_CONFIG_FILE=/config/almanac.json \
   -v "$PWD/almanac.json:/config/almanac.json:ro" \
+  -e ALMANAC_DATA=/data -v almanac-data:/data \
   --read-only ghcr.io/mbologna/almanac
 ```
+
+The image's `/data` belongs to its user (uid 1000), so a named volume mounted there is writable; almanac writes nothing else.
 
 Serve it over HTTPS (behind Caddy, nginx or a tunnel): the session cookie is `Secure`, and calendar apps subscribe more readily to HTTPS URLs.
 
@@ -72,9 +77,13 @@ gcloud secrets create almanac-config --data-file=almanac.json
 gcloud run deploy almanac --image <region>-docker.pkg.dev/<project>/<repository>/mbologna/almanac \
   --memory 256Mi --max-instances 1 --cpu-throttling \
   --set-secrets ALMANAC_TOKEN=almanac-token:latest,/config/almanac.json=almanac-config:latest \
-  --set-env-vars ALMANAC_CONFIG_FILE=/config/almanac.json \
-  --allow-unauthenticated
+  --set-env-vars ALMANAC_CONFIG_FILE=/config/almanac.json,ALMANAC_DATA=/data \
+  --add-volume name=data,type=cloud-storage,bucket=<bucket>,mount-options="uid=1000;gid=1000" \
+  --add-volume-mount volume=data,mount-path=/data \
+  --execution-environment gen2 --allow-unauthenticated
 ```
+
+The bucket keeps the dashboard's settings across deploys; a few kilobytes fit Cloud Storage's free tier in `us-central1`, `us-east1` and `us-west1`.
 
 `--allow-unauthenticated` lets calendar apps fetch the feeds; almanac checks the token itself. Cloud Run deploys images from Artifact Registry and Docker Hub, not from ghcr.io: create an Artifact Registry remote repository for `https://ghcr.io` and deploy `<region>-docker.pkg.dev/<project>/<repository>/mbologna/almanac` through it.
 

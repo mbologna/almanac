@@ -51,7 +51,7 @@ docker run -p 8080:8080 \
   ghcr.io/mbologna/almanac
 ```
 
-Open <http://localhost:8080>, log in with the token, and the dashboard shows each feed with a Google Calendar link and a `webcal://` link. Feed URLs carry a key derived from the token, not the token itself, so a feed URL stored in a calendar opens nothing else. [doc/deploy.md](doc/deploy.md) covers the configuration, Cloud Run and alarms.
+Open <http://localhost:8080> and log in with the token. The dashboard sets the place and each calendar's events, and shows each calendar with a Google Calendar link and a `webcal://` link; to keep its changes, give it a directory in `ALMANAC_DATA`. Feed URLs carry a key derived from the token, not the token itself, so a feed URL stored in a calendar opens nothing else. [doc/deploy.md](doc/deploy.md) covers the configuration, Cloud Run and alarms.
 
 A configuration with named feeds:
 

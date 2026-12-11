@@ -1,6 +1,6 @@
 // The web service: /health, the feeds, the /v1 API with its Scalar reference at /docs, and the
-// owner's dashboard. Everything but /health needs the owner: a feed's own key, the token as a
-// Bearer, or a session cookie from logging in with it.
+// owner's dashboard, where the settings are changed. Everything but /health needs the owner: a
+// feed's own key, the token as a Bearer, or a session cookie from logging in with it.
 import { readFileSync } from "node:fs";
 import { Scalar } from "@scalar/hono-api-reference";
 import { Hono, type Context as HonoContext, type Next } from "hono";
@@ -9,11 +9,21 @@ import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
 import { etag } from "hono/etag";
 import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
-import type { Config } from "../config/config.ts";
+import { ConfigError, type Config } from "../config/config.ts";
 import { buildFeed } from "../model/feed.ts";
 import { createApi, feedLinks } from "./api.ts";
 import { feedKey, pause, same, SESSION_DAYS, sessionSecret } from "./auth.ts";
-import { APP_CSS, APP_JS, dayPage, feedsPage, loginPage, monthPage, type MonthDay } from "./page.ts";
+import {
+  APP_CSS,
+  APP_JS,
+  dayPage,
+  feedsPage,
+  loginPage,
+  monthPage,
+  NOMINATIM,
+  type MonthDay,
+} from "./page.ts";
+import { applySettings } from "./settings.ts";
 
 export interface AppOptions {
   /** Unix seconds now; tests pin it. */
@@ -21,6 +31,10 @@ export interface AppOptions {
   revision?: string;
   /** Log lines go here (feed keys masked). */
   log?: (line: string) => void;
+  /** The configuration document the settings form edits. */
+  raw?: unknown;
+  /** Checks and stores a changed configuration document; without it the settings are read-only. */
+  save?: (raw: unknown) => Config;
 }
 
 /** A browser file: from the image's /app/assets, or from node_modules in development (read by path:
@@ -44,7 +58,10 @@ export function publicBase(url: string, headers: Headers): string {
   return `${proto}://${host}`;
 }
 
-export function createApp(config: Config, token: string, options: AppOptions = {}) {
+export function createApp(initial: Config, token: string, options: AppOptions = {}) {
+  // The settings form replaces both at run time
+  let config = initial;
+  let raw = options.raw ?? null;
   const now = options.now ?? (() => Date.now() / 1000);
   const log = options.log ?? ((line: string) => console.log(line));
   const secret = sessionSecret(token);
@@ -65,8 +82,27 @@ export function createApp(config: Config, token: string, options: AppOptions = {
     },
     referrerPolicy: "no-referrer",
   });
+  // The dashboard looks places up on Nominatim from the browser
+  const dashboard = secureHeaders({
+    contentSecurityPolicy: {
+      defaultSrc: ["'self'"],
+      imgSrc: ["'self'", "data:"],
+      styleSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      connectSrc: ["'self'", NOMINATIM],
+      formAction: ["'self'"],
+      frameAncestors: ["'none'"],
+    },
+    referrerPolicy: "no-referrer",
+  });
   // Every page but /docs, which sets its own (a later middleware would override it)
-  app.use((c, next) => (c.req.path === "/docs" ? next() : strict(c, next)));
+  app.use((c, next) =>
+    c.req.path === "/docs"
+      ? next()
+      : c.req.path === "/" || c.req.path === "/settings"
+        ? dashboard(c, next)
+        : strict(c, next),
+  );
   app.use(compress());
 
   // --- Open
@@ -141,7 +177,14 @@ export function createApp(config: Config, token: string, options: AppOptions = {
     return c.redirect("/login");
   });
 
-  const api = createApi({ config, token, now, base: publicBase });
+  const api = createApi({
+    get config() {
+      return config;
+    },
+    token,
+    now,
+    base: publicBase,
+  });
   app.use("/v1/*", ownerOnly(false));
   app.route("/v1", api);
 
@@ -184,12 +227,33 @@ export function createApp(config: Config, token: string, options: AppOptions = {
     }),
   );
 
+  const dashboardPage = (c: HonoContext, state: { saved?: boolean; error?: string } = {}) =>
+    feedsPage(config, feedLinks({ config, token }, publicBase(c.req.url, c.req.raw.headers)), token, now(), {
+      writable: options.save !== undefined,
+      raw,
+      ...state,
+    });
   app.use("/", ownerOnly(true));
-  app.get("/", (c) =>
-    c.html(
-      feedsPage(config, feedLinks({ config, token }, publicBase(c.req.url, c.req.raw.headers)), token, now()),
-    ),
-  );
+  app.get("/", (c) => c.html(dashboardPage(c, { saved: c.req.query("saved") !== undefined })));
+  app.use("/settings", ownerOnly(true));
+  app.post("/settings", async (c) => {
+    // The session cookie is SameSite=Strict; a form the browser says came from another site is
+    // refused as well (with no-referrer, Chrome sends "Origin: null", so the origin can't tell)
+    const site = c.req.header("sec-fetch-site");
+    if (site && site !== "same-origin") return c.text("Forbidden", 403);
+    if (!options.save) return c.html(dashboardPage(c, { error: "This server can't save settings." }), 409);
+    try {
+      const next = applySettings(raw, config, await c.req.parseBody({ all: true }));
+      config = options.save(next);
+      raw = next;
+      cache.clear();
+      log("settings saved");
+      return c.redirect("/?saved");
+    } catch (e) {
+      if (!(e instanceof ConfigError)) throw e;
+      return c.html(dashboardPage(c, { error: e.message }), 400);
+    }
+  });
   app.use("/day", ownerOnly(true));
   app.get("/day", (c) => {
     const q = c.req.query("date");

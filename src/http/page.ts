@@ -1,9 +1,13 @@
 // The owner's dashboard, rendered on the server with Hono's escaping `html` templates and styled by
-// Pico CSS: the feeds with a week's preview and subscribe links, a day's timeline as SVG, a
-// month at a glance. The only script is /assets/app.js (copy buttons); the strict CSP holds.
+// Pico CSS: the settings (the place and each calendar's kinds) with each calendar's subscribe links
+// and a week's preview, a day's timeline as SVG, a month at a glance. The only script is
+// /assets/app.js (copy buttons, place search); the strict CSP holds.
 import { html, raw } from "hono/html";
 import type { HtmlEscapedString } from "hono/utils/html";
-import type { Config } from "../config/config.ts";
+import type { Config, FeedConfig } from "../config/config.ts";
+import { KINDS, type Kind } from "../model/kinds.ts";
+import { KIND_LABELS } from "../render/texts.ts";
+import { KIND_GROUPS, PRESETS } from "./settings.ts";
 import { feedEventList } from "../model/feed.ts";
 import { MOON_VISIBLE, moments } from "../model/timeline.ts";
 import { bar } from "../render/bar.ts";
@@ -38,7 +42,7 @@ export function layout(title: string, body: Html, nav = true): Html {
             ${
               nav
                 ? html`<ul>
-                    <li><a href="/">Feeds</a></li>
+                    <li><a href="/">Calendars</a></li>
                     <li><a href="/day">Day</a></li>
                     <li><a href="/month">Month</a></li>
                     <li><a href="/docs">API</a></li>
@@ -87,7 +91,149 @@ interface FeedLink {
   google: string;
 }
 
-export function feedsPage(config: Config, links: FeedLink[], token: string, now: number): Html {
+export interface SettingsState {
+  /** Whether the server can save: ALMANAC_DATA names a directory. */
+  writable: boolean;
+  /** The configuration document, shown to copy when the server can't save it. */
+  raw: unknown;
+  saved?: boolean;
+  error?: string;
+}
+
+const ZONES = Intl.supportedValuesOf("timeZone");
+
+function placeFields(config: Config): Html {
+  const p = config.place;
+  return html`<article>
+    <header><h3>Place</h3></header>
+    <fieldset role="group">
+      <input
+        id="place-search"
+        type="search"
+        placeholder="Search for a town or an address"
+        aria-label="Search"
+      />
+      <button type="button" class="secondary" data-find>Find</button>
+      <button type="button" class="outline" data-locate>My location</button>
+    </fieldset>
+    <p><small id="place-status" aria-live="polite"></small></p>
+    <div class="grid">
+      <label>Name <input name="place.name" id="place-name" value="${p.name}" required /></label>
+      <label
+        >Latitude
+        <input
+          name="place.lat"
+          id="place-lat"
+          type="number"
+          step="any"
+          min="-90"
+          max="90"
+          value="${p.lat}"
+          required
+      /></label>
+      <label
+        >Longitude
+        <input
+          name="place.lon"
+          id="place-lon"
+          type="number"
+          step="any"
+          min="-180"
+          max="180"
+          value="${p.lon}"
+          required
+      /></label>
+    </div>
+    <div class="grid">
+      <label
+        >Time zone
+        <select name="place.tz" id="place-tz">
+          <option value="auto">From the coordinates</option>
+          ${ZONES.map((z) => html`<option ${z === p.zone ? raw("selected") : ""}>${z}</option>`)}
+        </select>
+      </label>
+      <label
+        >Height above the horizon, metres
+        <input name="place.elev" type="number" min="0" max="9000" value="${p.elev}"
+      /></label>
+      <label
+        >Sky
+        <select name="sky">
+          ${(
+            [
+              ["city", "City: bright stars only"],
+              ["suburban", "Suburban"],
+              ["rural", "Rural: the Milky Way shows"],
+              ["dark", "Dark: far from any town"],
+            ] as const
+          ).map(
+            ([v, label]) =>
+              html`<option value="${v}" ${v === config.sky ? raw("selected") : ""}>${label}</option>`,
+          )}
+        </select>
+      </label>
+    </div>
+  </article>`;
+}
+
+function kindTable(name: string, feed: FeedConfig): Html {
+  const own = new Set(feed.kinds);
+  const daily = new Set(feed.daily);
+  const box = (field: "events" | "daily", kind: Kind, on: boolean) =>
+    html`<input
+      type="checkbox"
+      name="feed.${name}.${field}"
+      value="${kind}"
+      aria-label="${KIND_LABELS[kind]}: ${field === "events" ? "own events" : "daily"}"
+      ${on ? raw("checked") : ""}
+    />`;
+  return html`<details>
+    <summary>Events: ${feed.kinds.length} of their own, ${feed.daily.length} in the daily event</summary>
+    <p>
+      <small
+        >Tick <strong>Events</strong> for a calendar event of its own, <strong>Daily</strong> to have it in
+        one all-day event per date. Nothing ticked: one all-day event a day with everything.</small
+      >
+    </p>
+    <div class="overflow-auto">
+      <table class="kinds">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Events</th>
+            <th>Daily</th>
+          </tr>
+        </thead>
+        ${KIND_GROUPS.map(
+          ([group, kinds]) =>
+            html`<tbody>
+              <tr>
+                <th colspan="3">${group}</th>
+              </tr>
+              ${kinds.map(
+                (k) =>
+                  html`<tr>
+                    <td>${KIND_LABELS[k]}</td>
+                    <td>${box("events", k, own.has(k))}</td>
+                    <td>
+                      ${KINDS[k] === "day" ? html`<small>all day</small>` : box("daily", k, daily.has(k))}
+                    </td>
+                  </tr>`,
+              )}
+            </tbody>`,
+        )}
+      </table>
+    </div>
+  </details>`;
+}
+
+export function feedsPage(
+  config: Config,
+  links: FeedLink[],
+  token: string,
+  now: number,
+  state: SettingsState,
+): Html {
   const cards = links.map((link) => {
     const feed = config.feeds[link.name]!;
     const preview = feedEventList(config, { ...feed, past: 0, days: 6 }, token, now).slice(0, 40);
@@ -95,30 +241,37 @@ export function feedsPage(config: Config, links: FeedLink[], token: string, now:
     const alarms = Object.entries(feed.alarms);
     return html`<article>
       <header>
-        <h3>${link.title}</h3>
-        <p>${link.kinds.map((k) => html`<kbd>${k}</kbd> `)}</p>
+        <div class="grid">
+          <label
+            >Calendar name
+            <input name="feed.${link.name}.title" value="${link.title}" />
+          </label>
+          <label class="remove"
+            ><input type="checkbox" name="feed.${link.name}.remove" value="1" /> Remove this calendar</label
+          >
+        </div>
       </header>
-      <div class="subscribe">
-        <div>
-          <p>
-            <a role="button" href="${link.google}" target="_blank" rel="noopener noreferrer"
-              >Add to Google Calendar</a
-            >
-            <a role="button" class="secondary" href="${link.webcal}">Subscribe (Apple, Outlook)</a>
-          </p>
-          <fieldset role="group">
-            <input readonly value="${link.url}" aria-label="Feed URL" />
-            <button class="outline" data-copy="${link.url}">Copy</button>
-          </fieldset>
-          ${
-            feed.mode === "alerts"
-              ? html`<p>
-                  <small
-                    >An alerts feed: in Google Calendar, set this calendar's notification to "at time of
-                    event".</small
-                  >
-                </p>`
-              : alarms.length || feed.dayAlarm
+      <p>
+        <a role="button" href="${link.google}" target="_blank" rel="noopener noreferrer"
+          >Add to Google Calendar</a
+        >
+        <a role="button" class="secondary" href="${link.webcal}">Subscribe (Apple, Outlook)</a>
+      </p>
+      <fieldset role="group">
+        <input readonly value="${link.url}" aria-label="Feed URL" />
+        <button type="button" class="outline" data-copy="${link.url}">Copy</button>
+      </fieldset>
+      ${
+        feed.mode === "alerts"
+          ? html`<p>
+              <small
+                >An alerts feed (${Object.keys(feed.alerts).join(", ")}): in Google Calendar, set this
+                calendar's notification to "at time of event". Its reminders are set in the
+                configuration.</small
+              >
+            </p>`
+          : html`${kindTable(link.name, feed)}${
+              alarms.length || feed.dayAlarm
                 ? html`<p>
                     <small
                       >Has alarms
@@ -128,17 +281,16 @@ export function feedsPage(config: Config, links: FeedLink[], token: string, now:
                     >
                   </p>`
                 : ""
-          }
-        </div>
-      </div>
+            }`
+      }
       <details>
         <summary>The next 7 days</summary>
         ${preview.map(
           (e) =>
             html`<details class="event">
               <summary>
-                ${dayName(localDate(e.start, zone))} ${e.shape === "day" ? "" : clock(e.start, zone)}
-                ${e.title}
+                ${dayName(e.shape === "day" ? e.date : localDate(e.start, zone))}
+                ${e.shape === "day" ? "" : clock(e.start, zone)} ${e.title}
               </summary>
               <pre>${e.description}</pre>
             </details>`,
@@ -147,12 +299,55 @@ export function feedsPage(config: Config, links: FeedLink[], token: string, now:
     </article>`;
   });
   return layout(
-    "Feeds",
+    "Calendars",
     html`<hgroup>
         <h2>${config.place.name}</h2>
         <p>${config.place.lat}, ${config.place.lon} · ${config.place.zone} · ${config.sky} sky</p>
       </hgroup>
-      ${cards}`,
+      ${
+        state.saved
+          ? html`<p class="notice" role="status">
+              Saved. The calendar URLs stay the same; Google picks up the change at its next refresh, within
+              hours.
+            </p>`
+          : ""
+      }
+      ${state.error ? html`<p class="error" role="alert">${state.error}</p>` : ""}
+      <form method="post" action="/settings">
+        <fieldset ${state.writable ? "" : raw("disabled")}>
+          ${placeFields(config)}
+          <h3>Calendars</h3>
+          ${cards}
+          <article>
+            <header><h3>Add a calendar</h3></header>
+            <div class="grid">
+              <label
+                >Short name, for its URL
+                <input name="new.name" pattern="[a-z0-9]([a-z0-9]|-){0,30}" placeholder="e.g. planets" />
+              </label>
+              <label>Calendar name <input name="new.title" placeholder="Almanac · Planets" /></label>
+              <label
+                >Starts with
+                <select name="new.preset">
+                  ${Object.entries(PRESETS).map(([k, p]) => html`<option value="${k}">${p.label}</option>`)}
+                </select>
+              </label>
+            </div>
+          </article>
+          <div class="savebar"><button type="submit">Save</button></div>
+        </fieldset>
+      </form>
+      ${
+        state.writable
+          ? ""
+          : html`<article>
+              <p>
+                This server can't save settings: set <code>ALMANAC_DATA</code> to a writable directory. Until
+                then the configuration comes from <code>ALMANAC_CONFIG</code>:
+              </p>
+              <pre>${JSON.stringify(state.raw, null, 2)}</pre>
+            </article>`
+      }`,
   );
 }
 
@@ -377,12 +572,72 @@ svg.day .tick { stroke: currentColor; stroke-opacity: 0.25; } svg.day .now { str
 .subscribe { display: flex; gap: 1.5rem; align-items: flex-start; flex-wrap: wrap; }
 .subscribe > div:last-child { flex: 1; min-width: 16rem; }
 details.event pre { white-space: pre-wrap; font-size: 0.85rem; }
+table.kinds td:not(:first-child), table.kinds th:not(:first-child) { text-align: center; width: 6rem; }
+table.kinds tbody th { padding-top: 1rem; }
+label.remove { align-self: end; }
+.notice { padding: 0.75rem 1rem; border-left: 4px solid var(--pico-primary); }
+.error { padding: 0.75rem 1rem; border-left: 4px solid var(--pico-del-color); white-space: pre-wrap; }
+.savebar { position: sticky; bottom: 0; z-index: 1; padding: 0.75rem 0; background: var(--pico-background-color);
+  border-top: 1px solid var(--pico-muted-border-color); }
+.savebar button { width: auto; margin: 0; padding-inline: 3rem; }
 table.month td { vertical-align: top; min-width: 7rem; }
 table.timeline td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; width: 8rem; }
 `;
 
+// Copy buttons, and the place search: addresses go from the browser to OpenStreetMap's Nominatim
+// (https://operations.osmfoundation.org/policies/nominatim/), the only outside service the page
+// talks to; the server finds the time zone from the coordinates when it saves.
+export const NOMINATIM = "https://nominatim.openstreetmap.org/";
+
 export const APP_JS = `
+const $ = (id) => document.getElementById(id);
+function status(text) {
+  $("place-status").textContent = text;
+}
+async function nominatim(endpoint, params) {
+  const response = await fetch("${NOMINATIM}" + endpoint + "?" + new URLSearchParams({ ...params, format: "json" }));
+  if (!response.ok) throw new Error("Nominatim answered " + response.status);
+  return response.json();
+}
+function setPlace(lat, lon, name) {
+  $("place-lat").value = (+lat).toFixed(4);
+  $("place-lon").value = (+lon).toFixed(4);
+  if (name) $("place-name").value = name;
+  $("place-tz").value = "auto";
+}
+async function find() {
+  const q = $("place-search").value.trim();
+  if (!q) return status("Type a town or an address first.");
+  status("Searching…");
+  try {
+    const [place] = await nominatim("search", { q, limit: 1 });
+    if (!place) return status("Nothing found for " + q + ".");
+    setPlace(place.lat, place.lon, place.name || place.display_name.split(",")[0]);
+    status("Found " + place.display_name + ". Save to use it.");
+  } catch (e) {
+    status("The search failed: " + e.message);
+  }
+}
+function locate() {
+  if (!navigator.geolocation) return status("This browser can't tell its location.");
+  status("Asking the browser for its location…");
+  navigator.geolocation.getCurrentPosition(
+    async (position) => {
+      const { latitude, longitude } = position.coords;
+      setPlace(latitude, longitude);
+      try {
+        const a = (await nominatim("reverse", { lat: latitude, lon: longitude, zoom: 10 })).address || {};
+        const name = a.city || a.town || a.village || a.municipality;
+        if (name) $("place-name").value = name;
+      } catch {}
+      status("Location found. Save to use it.");
+    },
+    (error) => status("No location: " + error.message),
+  );
+}
 document.addEventListener("click", (event) => {
+  if (event.target.closest("[data-find]")) return find();
+  if (event.target.closest("[data-locate]")) return locate();
   const button = event.target.closest("[data-copy]");
   if (!button) return;
   event.preventDefault();
@@ -391,5 +646,11 @@ document.addEventListener("click", (event) => {
     button.textContent = "Copied";
     setTimeout(() => (button.textContent = label), 1500);
   });
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && event.target.id === "place-search") {
+    event.preventDefault();
+    find();
+  }
 });
 `;
