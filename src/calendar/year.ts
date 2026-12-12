@@ -101,7 +101,7 @@ export function nextTurn(
   return ahead ? { ...ahead, days: date.until(ahead.date).days } : null;
 }
 
-/** The date on the other side of the nearest turn whose length is the same to the minute, if any:
+/** The date on the other side of the nearest turn as long as the date, if any (the closest day):
  * Dec 12's daylight comes back around Dec 30. None within a few days of the turn, or in polar years. */
 export function mirror(place: Place, date: Temporal.PlainDate, span: Span): Temporal.PlainDate | null {
   const length = lengthOn(place, date, span);
@@ -129,7 +129,12 @@ export function mirror(place: Place, date: Temporal.PlainDate, span: Span): Temp
       bestDiff = diff;
     }
   }
-  return best && bestDiff < 30 ? best : null;
+  if (!best) return null;
+  // The closest day counts while it's within half a day's change: away from the turn daylight moves
+  // by minutes a day, so no date may match to the minute
+  const next = lengthOn(place, best.add({ days: 1 }), span);
+  const step = next === null ? 0 : Math.abs(next - lengthOn(place, best, span)!);
+  return bestDiff <= Math.max(30, step / 2 + 1) ? best : null;
 }
 
 /** "●–––––––––": the length between the year's shortest (left) and longest (right), ten cells. */
