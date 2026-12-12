@@ -47,10 +47,26 @@ A date without any of the feed's kinds gets no event. Day kinds (`facts`, `miles
 
 A description opens with a 💡 line on what the event means in practice. Timed events then carry:
 
-- `📊` and the date, then the bar: twelve 2-hour cells, 🟨 for daylight, the moon's phase emoji where it is up and at least 20% lit at night, 🟦 for a dark night;
-- the timeline of the event's half of the day, its own line marked 👉. Morning events cover solar midnight to noon and end with the day's length; evening events cover noon to the end of the dark sky and end with the night's length; Night runs to the next sunrise. Moments past midnight sit under the next date.
+- `📊` and the date, then the bar: twelve 2-hour cells, 🟨 for daylight, the moon's phase emoji where it is up and at least 20% lit at night, 🟦 for a dark night; a legend follows when the bar shows moonlit cells;
+- the timeline of the event's half of the day, its own line marked 👉, with a note under each twilight and photo line. Morning events cover solar midnight to noon, evening events noon to the end of the dark sky; Night runs to the next sunrise. Moments past midnight sit under the next date;
+- the day's or the night's numbers (below), or a one-line summary of them;
+- `ℹ️` and a paragraph on what the event is, why its times fall where they do and what it's good for. All-day facts, milestones, progress and the weekly summary have none; every other kind does.
 
-`detail: full` adds a note under each twilight and photo line and an ℹ️ About text.
+Daylight and night titles carry their share of the day: `🔆 8h 44m daylight (36%)`, `🌒 15h 16m night (64%)`.
+
+### The day's and the night's numbers
+
+```
+🔆 8h 44m daylight (36%)
+49s shorter than yesterday
+Year: 8h 41m ●––––––––– 15h 43m
+Shortest Dec 21, in 9 days: −3m 38s
+As long as Dec 31
+```
+
+The track places the length between the year's shortest (left) and longest (right). The next line looks ahead to the turn the days are heading for, with the difference while it is under an hour; on the day itself it reads `The shortest day of the year`. The last line names the date on the other side of the solstice with the same daylight, to the minute, except within three days of the turn. Polar years keep only the track. The night's block has the same lines, against last night and the year's nights, and ends with what the moon does to the dark hours (`Moon 13% lit: it barely brightens the dark hours.`).
+
+The Daylight and Night events carry these blocks. In a feed without them, the event nearest sunrise carries the day's (sunrise, else civil, golden, blue, nautical or astronomical morning twilight, else noon) and the event nearest sunset the night's; the others end with a one-line summary. Daily events carry both.
 
 ## What counts as visible
 

@@ -12,26 +12,37 @@ Each deployment belongs to one owner. You run your own, set your place once, and
 
 ## What a feed holds
 
-Every event is an instant (sunrise at 07:49), a period (evening civil twilight, 16:37–17:11) or a day (the first sunset after 17:00). A timed event carries the timeline of its half of the day, including kinds you didn't subscribe to: a morning event lists the planets still up, the twilights, golden hour, sunrise, noon and the day's length; an evening event lists the night through to the end of the dark sky, with moments after midnight under the next date.
+Every event is an instant (sunrise at 07:49), a period (evening civil twilight, 16:37–17:11) or a day (the first sunset after 17:00). A timed event carries the timeline of its half of the day, including kinds you didn't subscribe to: a morning event lists the planets still up, the twilights, golden hour, sunrise, noon and the day's length; an evening event lists the night through to the end of the dark sky, with moments after midnight under the next date. The event nearest sunrise or sunset adds the day's or the night's numbers, and every event ends with what it is and what it's good for.
 
 ```
 💡 Last light 17:11: after it you need a torch, and lights on bikes and cars.
 📊 Tue 8 Dec
 🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦
 15:48–16:58 📷 Golden hour
+  Warm, low light, long shadows
 16:37 ☀️ Sunset WSW 237°
 👉 16:37 🌇 Civil twilight
 16:58–17:11 📷 Blue hour
+  Deep, even blue sky
 17:11–17:49 ⚓ Nautical twilight
+  Horizon fades, more stars appear
 17:11–00:49 🪐 Saturn, S
 17:49–18:25 🌃 Astronomical twilight
+  The last glow fades to full dark
 18:25–06:02 ✨ Dark sky, no moon
 22:43 🪐 Jupiter, S
 23:48 🪐 Mars, S
 Wed 9 Dec
 01:52 🌑 New Moon, not visible
 04:31 🪐 Venus, SSE
-🌑 15h 13m night
+🌑 15h 13m night (63%)
+1m 05s longer than last night
+Year: 8h 18m –––––––––● 15h 20m
+Longest Dec 21, in 13 days: +6m 52s
+As long as the night of Jan 3
+No moon in the dark hours: the night gets fully dark.
+
+ℹ️ Civil twilight is the sun between the horizon and 6° below it. In the evening it runs from sunset to last light, when lamps become necessary and the first bright planets show. Good for evening walks.
 ```
 
 The 📊 bar is the date in 2-hour cells: 🟨 daylight, the moon's phase where moonlight fills the night, 🟦 where the night is dark. [doc/events.md](doc/events.md) lists every kind of event and what its description holds.

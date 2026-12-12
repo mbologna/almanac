@@ -28,7 +28,7 @@ Calendar feeds and an API for the sky and the year at one place, as seen with pl
 - Every event opens with a 💡 line on what it changes in practice. Titles use the exact name in plain words: a period is `🌅 Civil twilight`, and civil dawn and dusk are its moments, first and last light.
 - Subscribing to fewer kinds loses no facts: each timed event's timeline covers its half of the day, unsubscribed moments included. A moment on another date shows it.
 - Times are rounded to the minute, as Google and USNO round.
-- Every data line fits macOS Calendar's popover (274.4 pt of the 15 pt system font). `test/width.test.ts` measures six places, every kind, lean and full, for a year; a character missing from `test/fixtures/widths.json` fails it, and `node tools/measure-widths.ts` (macOS) measures it.
+- Every data line fits macOS Calendar's popover (274.4 pt of the 15 pt system font). `test/width.test.ts` measures six places, every kind, for a year; a character missing from `test/fixtures/widths.json` fails it, and `node tools/measure-widths.ts` (macOS) measures it.
 - Google is the only client that fetches the owner's feeds: it drops alarms and polls every few hours. Alarms reach Apple devices only from a feed subscribed in Apple Calendar.
 
 ## Versioning
