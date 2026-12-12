@@ -1,5 +1,5 @@
 // Sample feeds that exercise every kind and every kind of place, for the width and snapshot tests
-// and tools/measure-widths.ts: a year from 2026-12-09, lean and full.
+// and tools/measure-widths.ts: a year from 2026-12-09.
 import { parseConfig, type Config } from "../src/config/config.ts";
 import { ALIASES } from "../src/model/kinds.ts";
 import { feedEventList } from "../src/model/feed.ts";
@@ -16,11 +16,10 @@ export const PLACES = [
 
 export const NOW = Date.parse("2026-12-09T08:00:00Z") / 1000;
 
-export function sampleConfig(place: (typeof PLACES)[number], detail: "lean" | "full"): Config {
+export function sampleConfig(place: (typeof PLACES)[number]): Config {
   return parseConfig({
     place,
     sky: "dark",
-    detail,
     align: [{ bearing: 260, name: "Via Roma" }, { bearing: 100 }],
     past: 0,
     days: 366,
@@ -32,13 +31,12 @@ export function sampleConfig(place: (typeof PLACES)[number], detail: "lean" | "f
   });
 }
 
-/** Every event of every sample place, lean and full. */
+/** Every event of every sample place. */
 export function sampleEvents(): CalEvent[] {
   const out: CalEvent[] = [];
-  for (const place of PLACES)
-    for (const detail of ["lean", "full"] as const) {
-      const config = sampleConfig(place, detail);
-      for (const feed of Object.values(config.feeds)) out.push(...feedEventList(config, feed, "secret", NOW));
-    }
+  for (const place of PLACES) {
+    const config = sampleConfig(place);
+    for (const feed of Object.values(config.feeds)) out.push(...feedEventList(config, feed, "secret", NOW));
+  }
   return out;
 }

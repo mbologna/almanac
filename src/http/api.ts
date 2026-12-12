@@ -98,7 +98,6 @@ export function createApi(deps: ApiDeps) {
       place,
       sky: q.sky ?? deps.config.sky,
       align: deps.config.align,
-      detail: "lean",
       secret: deps.token,
     };
   }
@@ -387,7 +386,6 @@ export function createApi(deps: ApiDeps) {
                     title: z.string(),
                     kinds: z.array(z.string()),
                     daily: z.array(z.string()),
-                    detail: z.string(),
                     mode: z.string(),
                     url: z.string(),
                     webcal: z.string(),
@@ -428,7 +426,6 @@ export function feedLinks(deps: Pick<ApiDeps, "config" | "token">, base: string)
       title: f.title,
       kinds: f.kinds,
       daily: f.daily,
-      detail: f.detail,
       mode: f.mode,
       url,
       webcal,

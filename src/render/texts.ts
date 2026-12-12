@@ -123,15 +123,108 @@ export const PRACTICAL = {
 /** The safety line every solar eclipse carries, at the top. */
 export const ECLIPSE_SAFETY = `${S.safety} Never look at the sun without eclipse glasses; a pinhole or the crescent spots under trees are safe.`;
 
+/** The ℹ️ About paragraph of each kind: what it is, why its times fall where they do, and what it's
+ * good for. Prose, so it may wrap. */
 export const ABOUT = {
-  twilight:
-    "Twilight is the sky lit from below the horizon. Civil twilight runs from sunrise or sunset to the sun 6° down, nautical to 12°, astronomical to 18°, when the sky is fully dark.",
-  photo:
-    "Photographers' rules of thumb: blue hour is the sun 6° to 4° below the horizon, golden hour 4° below to 6° above, if the weather allows.",
+  sunrise:
+    "Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day.",
+  sunset:
+    "Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December.",
+  noon: "Solar noon is the sun crossing the meridian, at its highest for the day: due south north of the tropics, due north south of them. It seldom falls at 12:00, because time zones, summer time and the equation of time move it.",
   daylight:
-    "Sunrise to sunset: the top of the sun above a flat horizon, as the US Naval Observatory defines it.",
-  night: "Sunset to sunrise. The sky turns fully dark only once the sun is 18° down, after the twilights.",
-  planets: "Planets shine steadily where stars twinkle, and drift against the stars from week to week.",
+    "Daylight runs from sunrise to sunset over a flat horizon. Twilight adds usable light at both ends, from first light to last light; hills and buildings in the way take some away.",
+  daylightHeight:
+    "Daylight runs from sunrise to sunset, seen from $1 m above the land around you, which shows the sun a little earlier and keeps it a little later. Twilight adds usable light at both ends; hills and buildings in the way take some away.",
+  night:
+    "Night runs from sunset to the next sunrise, twilights included: the sky is fully dark only while the sun is more than 18° below the horizon, and on summer nights far from the equator it never is.",
+  "civil-dawn":
+    "Civil twilight is the sun between the horizon and 6° below it. In the morning it begins at first light, when a clear sky gives enough light to be outdoors without lamps, and ends at sunrise. Good for early walks and runs.",
+  "civil-dusk":
+    "Civil twilight is the sun between the horizon and 6° below it. In the evening it runs from sunset to last light, when lamps become necessary and the first bright planets show. Good for evening walks.",
+  "nautical-dawn":
+    "Nautical twilight is the sun 6° to 12° below the horizon: light enough to see the horizon while the bright stars still show, which is what sailors needed for star sights. In the morning the horizon appears as it begins. Good for silhouettes against the sky.",
+  "nautical-dusk":
+    "Nautical twilight is the sun 6° to 12° below the horizon: light enough to see the horizon while the bright stars come out, which is what sailors needed for star sights. In the evening the horizon fades as it ends. Good for bright planets, and satellites still lit by the sun high up.",
+  "astro-dawn":
+    "Astronomical twilight is the sun 12° to 18° below the horizon. Most people see night, but under a dark sky a faint glow grows where the sun will rise and the faintest stars fade. Good for the last dark-sky observing.",
+  "astro-dusk":
+    "Astronomical twilight is the sun 12° to 18° below the horizon. Most people already see night, but the last glow leaves the horizon only as it ends; then, away from town lights, the faintest stars and the Milky Way show. Good for setting up a telescope.",
+  dark: "The dark sky is the sun more than 18° below the horizon, with no sunlight left in the sky. The moon and town lights can still brighten it.",
+  moonless:
+    "The dark hours with the moon below the horizon: the darkest the sky gets from here, the best for faint stars, meteors and the Milky Way.",
+  "golden-morning":
+    "Golden hour is a photographers' rule of thumb: the sun from 4° below to 6° above the horizon gives warm, low, directional light and long, soft shadows, if the weather allows. Good for portraits and landscapes.",
+  "golden-evening":
+    "Golden hour is a photographers' rule of thumb: the sun from 6° above to 4° below the horizon gives warm, low, directional light and long, soft shadows, if the weather allows. Good for portraits and landscapes.",
+  "blue-morning":
+    "Blue hour is the sun 6° to 4° below the horizon: the sky glows an even, deep blue that balances with street lights, if the weather allows. Good for cityscapes and long exposures.",
+  "blue-evening":
+    "Blue hour is the sun 4° to 6° below the horizon: the sky glows an even, deep blue that balances with street lights, if the weather allows. Good for cityscapes and long exposures.",
+  moonrise:
+    "The moon rises about 50 minutes later each day, so it is up by day as often as by night. Above about a quarter lit, its light is enough to walk by and hides the faintest stars.",
+  moonset:
+    "The moon sets about 50 minutes later each day. Once it's down the sky gets darker, and after astronomical twilight the faint stars come out.",
+  moonup:
+    "The moon from rise to set. Above about a quarter lit it lights the ground enough to walk by in open country and hides the faintest stars; a thin crescent barely brightens the sky.",
+  crescent:
+    "The youngest crescent shows low in the west just after sunset, a day or two after new moon; the oldest low in the east before sunrise, a day or two before it. Only sightings the Yallop criterion (HM Nautical Almanac Office) rates easy by eye are listed.",
+  "solar-eclipse":
+    "A solar eclipse is the moon passing in front of the sun. Only totality, where a place gets it, is safe to watch without protection; at every other moment use eclipse glasses or a pinhole.",
+  showers:
+    "A meteor shower is the Earth crossing a comet's dust trail. The meteors seem to come from one point, the radiant, and are most numerous when it is high in a dark, moonless sky. The rate given is what you can expect by eye from your sky, well below the published peak rate.",
+  planets:
+    "Planets shine steadily where stars twinkle, and drift against the stars from week to week. Only the five seen by eye are listed, while they are high enough and the sky dark enough for their brightness.",
+  milkyway:
+    "The Milky Way's bright core lies towards Sagittarius, low in the south from mid-northern latitudes. It needs a dark, moonless sky away from towns, and eyes used to the dark for 20 minutes.",
+  align:
+    "Twice a year the rising or setting sun crosses your bearing, once on its way north and once on its way south. Its height then is how far above the skyline it stands at that moment.",
+  seasons:
+    "Equinoxes and solstices are moments, the same everywhere: the sun crossing the equator, or reaching its farthest north or south. They are named for your hemisphere's seasons.",
+  crossquarter:
+    "Cross-quarter days fall halfway between a solstice and an equinox, when the sun reaches 45°, 135°, 225° or 315° along its yearly path; many old calendars kept festivals on them.",
+  clocks:
+    "Summer time moves the clocks an hour forward in spring and back in autumn. The sun keeps its own time, so sunrise and sunset jump by an hour on the clock that day.",
+  newMoon:
+    "At new moon the moon lies between the Earth and the sun with its lit side turned away: up by day and unseen, it leaves the nights around it the darkest of the month. Phase times are the same moment everywhere, from NASA JPL's DE442 ephemeris.",
+  firstQuarter:
+    "At first quarter the moon is half lit and growing: it is up through the afternoon and evening and sets around midnight. Phase times are the same moment everywhere, from NASA JPL's DE442 ephemeris.",
+  fullMoon:
+    "At full moon the moon lies opposite the sun: it rises around sunset, sets around sunrise and lights the landscape enough to walk by. Phase times are the same moment everywhere, from NASA JPL's DE442 ephemeris.",
+  lastQuarter:
+    "At last quarter the moon is half lit and shrinking: it rises around midnight and stays up through the morning. Phase times are the same moment everywhere, from NASA JPL's DE442 ephemeris.",
+  partialLunarEclipse:
+    "In a partial lunar eclipse the full moon passes through the edge of the Earth's shadow, which takes a dark bite out of it. It is safe to watch with plain eyes, from anywhere the moon is up.",
+  totalLunarEclipse:
+    "In a total lunar eclipse the full moon passes wholly into the Earth's shadow and turns a dim copper red, lit only by sunlight bent through the Earth's air. It is safe to watch with plain eyes, from anywhere the moon is up.",
+} as const;
+
+/** The day's and the night's numbers (src/model/blocks.ts). */
+export const BLOCKS = {
+  dayHead: "$1 $2 daylight ($3%)",
+  nightHead: "$1 $2 night ($3%)",
+  yesterday: "yesterday",
+  lastNight: "last night",
+  longer: "$1 longer than $2",
+  shorter: "$1 shorter than $2",
+  same: "Same length as $1",
+  year: "Year:",
+  days: {
+    shortest: { ahead: "Shortest $1, $2", today: "The shortest day of the year" },
+    longest: { ahead: "Longest $1, $2", today: "The longest day of the year" },
+  },
+  nights: {
+    shortest: { ahead: "Shortest $1, $2", today: "The shortest night of the year" },
+    longest: { ahead: "Longest $1, $2", today: "The longest night of the year" },
+  },
+  tomorrow: "tomorrow",
+  inDays: "in $1 days",
+  mirrorDay: "As long as $1",
+  mirrorNight: "As long as the night of $1",
+  moonAbsent: "No moon in the dark hours: the night gets fully dark.",
+  moonThin: "Moon $1% lit: it barely brightens the dark hours.",
+  moonHalf: "Moon $1% lit: while it's up, the faintest stars wash out.",
+  moonBright: "Moon $1% lit: while it's up, only the brighter stars show.",
+  legend: "$1 day · $2 dark · $3 moonlit",
 } as const;
 
 /** Fill $1, $2... placeholders. */

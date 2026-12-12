@@ -4,7 +4,7 @@ import { renderFeed } from "../render/ical.ts";
 import { dailyEvents, feedEvents, type CalEvent, type Context } from "./events.ts";
 
 export function contextFor(config: Config, feed: FeedConfig, secret: string): Context {
-  return { place: config.place, sky: config.sky, align: config.align, detail: feed.detail, secret };
+  return { place: config.place, sky: config.sky, align: config.align, kinds: new Set(feed.kinds), secret };
 }
 
 /** The dates a feed covers: `past` days back to `days` days ahead of today in the place's zone. */

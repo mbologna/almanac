@@ -2,7 +2,14 @@
 
 almanac is one container. It needs a secret, `ALMANAC_TOKEN`, and a configuration, `ALMANAC_CONFIG` (inline JSON) or `ALMANAC_CONFIG_FILE` (a path to it). It listens on `$PORT` (8080) and refuses to start without both.
 
-The dashboard edits the configuration: the place (searched on OpenStreetMap from the browser, or the browser's location, with the time zone found from the coordinates), the sky, and each calendar's kinds, as events of their own or in a daily all-day event; it adds and removes calendars too. It saves to `config.json` in `ALMANAC_DATA`, a writable directory, which almanac reads before `ALMANAC_CONFIG` from then on. Without `ALMANAC_DATA` the settings are read-only. Alignments, alarms, alerts feeds and windows are set in the JSON; saving keeps them.
+The dashboard edits the configuration:
+
+- **The place:** searched on OpenStreetMap from the browser, or the browser's location at its highest accuracy. The time zone comes from the coordinates.
+- **Your height above the land around you:** typed in, plus 3 m a floor, or estimated from Open-Meteo's terrain data (the ground against the land 5–30 km to the east and west).
+- **The sky:** each option described by what you see, with a link to a light-pollution map.
+- **Each calendar's kinds:** off, events of their own, lines in a daily all-day event, or both. It adds and removes calendars too.
+
+The page talks to two outside services from the browser, Nominatim and Open-Meteo, and its CSP allows only those. It saves to `config.json` in `ALMANAC_DATA`, a writable directory, which almanac reads before `ALMANAC_CONFIG` from then on. Without `ALMANAC_DATA` the settings are read-only. Alignments, alarms, alerts feeds and windows are set in the JSON; saving keeps them.
 
 ## The token
 
@@ -22,7 +29,6 @@ Only `place` is required:
 {
   "place": { "name": "Bergamo", "lat": 45.69, "lon": 9.67, "tz": "Europe/Rome", "elev": 0 },
   "sky": "suburban",
-  "detail": "lean",
   "align": [{ "bearing": 237, "name": "Via Roma", "horizon": 0 }],
   "past": 30,
   "days": 400,
@@ -37,7 +43,6 @@ Only `place` is required:
 | `place.tz`            | An IANA time zone; descriptions use its local time                                                        |
 | `place.elev`          | Metres the observer stands above the ground they see to the horizon (a tenth floor, a cliff)              |
 | `sky`                 | `city`, `suburban`, `rural` or `dark`: decides which meteor showers count and whether the Milky Way shows |
-| `detail`              | `lean` (the default) or `full`, which adds notes, extremes and About texts; per feed too                  |
 | `align`               | Bearings for sun alignments; `horizon` is how high the skyline looks there, in degrees                    |
 | `past`, `days`        | The feed window around today; per feed too                                                                |
 | `feeds.<name>.events` | Kinds or groups (`sun`, `twilight`, `photo`, `moon`, `sky`, `year`, `all`); see `doc/events.md`           |

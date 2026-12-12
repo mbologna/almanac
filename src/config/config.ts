@@ -31,6 +31,7 @@ const feedSchema = z
     events: z.array(kindName).optional(),
     /** Kinds summed up in one all-day event per date. A feed with neither sums up every timed kind. */
     daily: z.array(kindName).optional(),
+    /** No longer used (descriptions are always complete); accepted so older configurations parse. */
     detail: z.enum(["lean", "full"]).optional(),
     /** "alerts": shifted reminder instants for Google, which ignores a feed's alarms. */
     mode: z.enum(["events", "alerts"]).default("events"),
@@ -55,7 +56,8 @@ const configSchema = z
       })
       .strict(),
     sky: z.enum(Object.keys(SKIES) as [Sky, ...Sky[]]).default("suburban"),
-    detail: z.enum(["lean", "full"]).default("lean"),
+    /** No longer used, as in a feed. */
+    detail: z.enum(["lean", "full"]).optional(),
     align: z
       .array(
         z
@@ -94,7 +96,6 @@ export interface FeedConfig {
   kinds: Kind[];
   /** Timed kinds summed up in a daily all-day event. */
   daily: Kind[];
-  detail: "lean" | "full";
   mode: "events" | "alerts";
   alarms: Partial<Record<Kind, number>>;
   dayAlarm: string | null;
@@ -170,7 +171,6 @@ export function parseConfig(input: unknown): Config {
         f.title ?? (name === "almanac" ? "Almanac" : `Almanac · ${name[0]!.toUpperCase()}${name.slice(1)}`),
       kinds: f.mode === "alerts" ? (Object.keys(alerts) as Kind[]) : [...own],
       daily: f.mode === "alerts" ? [] : [...daily],
-      detail: f.detail ?? c.detail,
       mode: f.mode,
       alarms,
       dayAlarm,

@@ -79,7 +79,20 @@ describe("a morning civil twilight event for someone subscribed to civil twiligh
       "12:13 ☀️ Noon, 22° high",
     ])
       assert.ok(d.includes(`${line}\n`), line);
-    assert.match(d, /\n🔆 8h 48m daylight, 1m 07s shorter$/);
+    assert.match(d, /\n🔆 8h 48m daylight, 1m 07s shorter\n\nℹ️ Civil twilight is the sun/);
+  });
+
+  it("leaves the day's numbers to the sunrise, the feed's event nearest sunrise", () => {
+    const sunrise = events("sun").find((e) => e.kind === "sunrise" && e.date.toString() === "2026-12-08")!;
+    const d = sunrise.description;
+    for (const line of [
+      "🔆 8h 48m daylight (37%)",
+      "1m 07s shorter than yesterday",
+      "Year: 8h 41m ●––––––––– 15h 43m",
+      "Shortest Dec 21, in 13 days: −7m 20s",
+    ])
+      assert.ok(d.includes(`\n${line}\n`), line);
+    assert.match(d, /\nAs long as Jan 4\n\nℹ️ Sunrise is the moment/);
   });
 });
 
@@ -97,7 +110,9 @@ describe("daily events", () => {
     assert.ok(d.startsWith("📊 Thu 17 Dec\n"));
     assert.ok(d.includes("\n👉 06:43 🌓 First Quarter\n"));
     assert.ok(d.includes("\n06:44–07:22 ⚓ Nautical twilight\n"), "other kinds stay, unmarked");
-    assert.ok(d.includes("\n🔆 8h 42m daylight, 24s shorter\n"));
+    assert.ok(d.includes("\n🔆 8h 42m daylight (36%)\n24s shorter than yesterday\n"), "the day's numbers");
+    assert.ok(d.includes("\n🟨 day · 🟦 dark · 🌓 moonlit\n"), "a legend under a moonlit bar");
+    assert.match(d, /\nLongest Dec 21, in 4 days: \+38s\n/, "the night's numbers");
   });
 
   it("give a feed that picks nothing one event a day with everything, nothing marked", () => {

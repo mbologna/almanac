@@ -21,6 +21,7 @@ import {
   loginPage,
   monthPage,
   NOMINATIM,
+  OPEN_METEO,
   type MonthDay,
 } from "./page.ts";
 import { applySettings } from "./settings.ts";
@@ -82,14 +83,14 @@ export function createApp(initial: Config, token: string, options: AppOptions = 
     },
     referrerPolicy: "no-referrer",
   });
-  // The dashboard looks places up on Nominatim from the browser
+  // The dashboard looks places up on Nominatim and heights on Open-Meteo from the browser
   const dashboard = secureHeaders({
     contentSecurityPolicy: {
       defaultSrc: ["'self'"],
       imgSrc: ["'self'", "data:"],
       styleSrc: ["'self'"],
       scriptSrc: ["'self'"],
-      connectSrc: ["'self'", NOMINATIM],
+      connectSrc: ["'self'", NOMINATIM, OPEN_METEO],
       formAction: ["'self'"],
       frameAncestors: ["'none'"],
     },

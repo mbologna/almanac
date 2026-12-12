@@ -6,13 +6,12 @@ import { DEFAULT_KINDS } from "../src/model/kinds.ts";
 const place = { name: "Bergamo", lat: 45.69, lon: 9.67, tz: "Europe/Rome" };
 
 describe("configuration", () => {
-  it("gives a place alone one default feed, lean, 30 days back and 400 ahead", () => {
+  it("gives a place alone one default feed, 30 days back and 400 ahead", () => {
     const c = parseConfig({ place });
     assert.deepEqual(Object.keys(c.feeds), ["almanac"]);
     const feed = c.feeds.almanac!;
     assert.deepEqual(feed.kinds, DEFAULT_KINDS);
     assert.equal(feed.title, "Almanac");
-    assert.equal(feed.detail, "lean");
     assert.equal(feed.past, 30);
     assert.equal(feed.days, 400);
     assert.equal(c.sky, "suburban");

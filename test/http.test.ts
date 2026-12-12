@@ -155,7 +155,17 @@ describe("the dashboard", () => {
     const body = await page.text();
     assert.match(body, /Almanac · Sun/);
     assert.doesNotMatch(body, /<svg/, "no QR codes");
-    assert.match(body, /calendar\.google\.com\/calendar\/r\?cid=webcal/);
+    assert.match(body, /value="http:\/\/localhost\/feeds\/[\w-]{22}\/sun\.ics"/, "the subscription URL");
+    assert.doesNotMatch(body, /calendar\.google\.com/, "no subscribe buttons");
+    assert.match(
+      body,
+      /<mark>Civil twilight, morning: first light<\/mark>/,
+      "the preview names each event's type",
+    );
+    assert.match(
+      page.headers.get("content-security-policy")!,
+      /connect-src 'self' https:\/\/nominatim\.openstreetmap\.org\/ https:\/\/api\.open-meteo\.com\//,
+    );
   });
 
   it("shows a day and a month", async () => {
