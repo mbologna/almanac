@@ -50,13 +50,6 @@ function text(form: Form, key: string): string {
   return typeof v === "string" ? v.trim() : "";
 }
 
-function list(form: Form, key: string): string[] {
-  const v = form[key];
-  return (Array.isArray(v) ? v : v === undefined ? [] : [v]).filter(
-    (s): s is string => typeof s === "string",
-  );
-}
-
 function number(form: Form, key: string): number {
   const v = text(form, key);
   return v === "" ? NaN : Number(v);
@@ -82,7 +75,8 @@ export function applySettings(raw: unknown, config: Config, form: Form): Raw {
     lat,
     lon,
     tz: auto ? zoneAt(lat, lon) : tz,
-    elev: number(form, "place.elev") || 0,
+    // The ground's height above the land around, plus about 3 m a floor
+    elev: Math.round((number(form, "place.ground") || 0) + 3 * (number(form, "place.floor") || 0)),
   };
   if (text(form, "sky")) next.sky = text(form, "sky");
   // Descriptions are always complete now: an older configuration's detail level goes
@@ -97,8 +91,12 @@ export function applySettings(raw: unknown, config: Config, form: Form): Raw {
     if (title) feed.title = title;
     else delete feed.title;
     if (feed.mode !== "alerts") {
-      const events = list(form, `feed.${name}.events`).filter((k) => Object.hasOwn(KINDS, k));
-      const daily = list(form, `feed.${name}.daily`).filter((k) => Object.hasOwn(KINDS, k));
+      // Each kind's choice: off, its own event, a line in the daily event, or both
+      const chosen = (Object.keys(KINDS) as Kind[]).map(
+        (k) => [k, text(form, `feed.${name}.kind.${k}`)] as const,
+      );
+      const events = chosen.filter(([, v]) => v === "event" || v === "both").map(([k]) => k);
+      const daily = chosen.filter(([, v]) => v === "daily" || v === "both").map(([k]) => k);
       // Nothing ticked: the feed sums up everything, which the configuration says by omission
       delete feed.events;
       delete feed.daily;

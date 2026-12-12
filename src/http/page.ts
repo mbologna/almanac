@@ -101,6 +101,14 @@ export interface SettingsState {
 
 const ZONES = Intl.supportedValuesOf("timeZone");
 
+/** The sky options, each by what you can see from there. */
+const SKY_OPTIONS = [
+  ["city", "City", "Only the brightest stars: Orion's belt, the Plough, a few planets."],
+  ["suburban", "Suburban", "The main constellations; no Milky Way."],
+  ["rural", "Rural", "The Milky Way overhead on moonless nights."],
+  ["dark", "Dark", "The Milky Way shows structure; the sky is crowded with stars."],
+] as const;
+
 function placeFields(config: Config): Html {
   const p = config.place;
   return html`<article>
@@ -143,79 +151,106 @@ function placeFields(config: Config): Html {
           required
       /></label>
     </div>
+    <label
+      >Time zone
+      <select name="place.tz" id="place-tz">
+        <option value="auto">From the coordinates</option>
+        ${ZONES.map((z) => html`<option ${z === p.zone ? raw("selected") : ""}>${z}</option>`)}
+      </select>
+    </label>
+
+    <h4>Your height above the land around you</h4>
+    <p>
+      <small
+        >The sun clears a lower horizon from higher up: every 100 m shows sunrise about 30 s earlier and keeps
+        the sun 30 s later. Use 0 at street level in a plain, about 3 m a floor in a building, and on a hill
+        its height above the plain below. Hills or mountains in the way are not counted.</small
+      >
+    </p>
     <div class="grid">
       <label
-        >Time zone
-        <select name="place.tz" id="place-tz">
-          <option value="auto">From the coordinates</option>
-          ${ZONES.map((z) => html`<option ${z === p.zone ? raw("selected") : ""}>${z}</option>`)}
-        </select>
-      </label>
-      <label
-        >Height above the horizon, metres
-        <input name="place.elev" type="number" min="0" max="9000" value="${p.elev}"
+        >Ground above the land, m
+        <input
+          name="place.ground"
+          id="place-ground"
+          type="number"
+          min="0"
+          max="9000"
+          step="1"
+          value="${p.elev}"
       /></label>
       <label
-        >Sky
-        <select name="sky">
-          ${(
-            [
-              ["city", "City: bright stars only"],
-              ["suburban", "Suburban"],
-              ["rural", "Rural: the Milky Way shows"],
-              ["dark", "Dark: far from any town"],
-            ] as const
-          ).map(
-            ([v, label]) =>
-              html`<option value="${v}" ${v === config.sky ? raw("selected") : ""}>${label}</option>`,
-          )}
-        </select>
-      </label>
+        >Floor <input name="place.floor" id="place-floor" type="number" min="0" max="300" step="1" value="0"
+      /></label>
+      <button type="button" class="outline estimate" data-estimate>Estimate from the terrain</button>
     </div>
+    <p><small id="ground-status" aria-live="polite"></small></p>
+
+    <h4>Your sky</h4>
+    <p>
+      <small
+        >How dark your sky gets decides which meteor showers are worth it and whether the Milky Way is listed.
+        <a id="sky-map" href="https://www.lightpollutionmap.info/" target="_blank" rel="noopener noreferrer"
+          >Check your place on a light-pollution map</a
+        >.</small
+      >
+    </p>
+    <fieldset class="sky">
+      ${SKY_OPTIONS.map(
+        ([v, name, what]) =>
+          html`<label
+            ><input type="radio" name="sky" value="${v}" ${v === config.sky ? raw("checked") : ""} />
+            <strong>${name}</strong>: ${what}</label
+          >`,
+      )}
+    </fieldset>
   </article>`;
 }
+
+/** Each kind's choice: "event" its own calendar events, "daily" a line in the date's all-day event. */
+const CHOICES = [
+  ["off", "Off"],
+  ["event", "Own event"],
+  ["daily", "In the daily event"],
+  ["both", "Both"],
+] as const;
 
 function kindTable(name: string, feed: FeedConfig): Html {
   const own = new Set(feed.kinds);
   const daily = new Set(feed.daily);
-  const box = (field: "events" | "daily", kind: Kind, on: boolean) =>
-    html`<input
-      type="checkbox"
-      name="feed.${name}.${field}"
-      value="${kind}"
-      aria-label="${KIND_LABELS[kind]}: ${field === "events" ? "own events" : "daily"}"
-      ${on ? raw("checked") : ""}
-    />`;
+  const choice = (k: Kind) =>
+    own.has(k) && daily.has(k) ? "both" : own.has(k) ? "event" : daily.has(k) ? "daily" : "off";
   return html`<details>
     <summary>Events: ${feed.kinds.length} of their own, ${feed.daily.length} in the daily event</summary>
     <p>
       <small
-        >Tick <strong>Events</strong> for a calendar event of its own, <strong>Daily</strong> to have it in
-        one all-day event per date. Nothing ticked: one all-day event a day with everything.</small
+        ><strong>Own event</strong>: a calendar event of its own, at its time.
+        <strong>In the daily event</strong>: a line in one all-day event per date that sums the day up.
+        <strong>Both</strong>: its own event, and also listed and marked 👉 in the daily event. With
+        everything off, the calendar gets one all-day event a day with everything.</small
       >
     </p>
     <div class="overflow-auto">
       <table class="kinds">
-        <thead>
-          <tr>
-            <th></th>
-            <th>Events</th>
-            <th>Daily</th>
-          </tr>
-        </thead>
         ${KIND_GROUPS.map(
           ([group, kinds]) =>
             html`<tbody>
               <tr>
-                <th colspan="3">${group}</th>
+                <th colspan="2">${group}</th>
               </tr>
               ${kinds.map(
                 (k) =>
                   html`<tr>
                     <td>${KIND_LABELS[k]}</td>
-                    <td>${box("events", k, own.has(k))}</td>
                     <td>
-                      ${KINDS[k] === "day" ? html`<small>all day</small>` : box("daily", k, daily.has(k))}
+                      <select name="feed.${name}.kind.${k}" aria-label="${KIND_LABELS[k]}">
+                        ${CHOICES.filter(([v]) => KINDS[k] !== "day" || v === "off" || v === "event").map(
+                          ([v, label]) =>
+                            html`<option value="${v}" ${v === choice(k) ? raw("selected") : ""}>
+                              ${KINDS[k] === "day" && v === "event" ? "All-day event" : label}
+                            </option>`,
+                        )}
+                      </select>
                     </td>
                   </tr>`,
               )}
@@ -223,6 +258,50 @@ function kindTable(name: string, feed: FeedConfig): Html {
         )}
       </table>
     </div>
+  </details>`;
+}
+
+const SHAPES = { instant: "moment", period: "period", day: "all day" } as const;
+
+/** The next week as a calendar's schedule view: dates, all-day events first, each event's type and
+ * its description as calendars show it, in a box as wide as macOS Calendar's popover. */
+function preview(config: Config, feed: FeedConfig, token: string, now: number): Html {
+  const zone = config.place.zone;
+  const events = feedEventList(config, { ...feed, past: 0, days: 6 }, token, now);
+  const byDate = new Map<string, typeof events>();
+  for (const e of events) {
+    const d = (e.shape === "day" ? e.date : localDate(e.start, zone)).toString();
+    byDate.set(d, [...(byDate.get(d) ?? []), e]);
+  }
+  return html`<details class="preview">
+    <summary>Preview: the next 7 days</summary>
+    <p><button type="button" class="outline secondary" data-expand>Show all descriptions</button></p>
+    ${[...byDate].map(
+      ([d, list]) =>
+        html`<h5>${dayName(Temporal.PlainDate.from(d))}</h5>
+          ${list
+            .sort((a, b) => Number(b.shape === "day") - Number(a.shape === "day") || a.start - b.start)
+            .map(
+              (e) =>
+                html`<details class="event">
+                  <summary>
+                    <span class="when"
+                      >${
+                        e.shape === "day"
+                          ? "all day"
+                          : `${clock(e.start, zone)}${e.end === null ? "" : `–${clock(e.end, zone)}`}`
+                      }</span
+                    >
+                    <span class="what">${e.title}</span>
+                    <span class="badges"
+                      ><mark>${e.kind === "daily" ? "Daily summary" : KIND_LABELS[e.kind]}</mark>
+                      <mark class="shape">${SHAPES[e.shape]}</mark></span
+                    >
+                  </summary>
+                  <pre class="popover">${e.description}</pre>
+                </details>`,
+            )}`,
+    )}
   </details>`;
 }
 
@@ -235,31 +314,21 @@ export function feedsPage(
 ): Html {
   const cards = links.map((link) => {
     const feed = config.feeds[link.name]!;
-    const preview = feedEventList(config, { ...feed, past: 0, days: 6 }, token, now).slice(0, 40);
-    const zone = config.place.zone;
     const alarms = Object.entries(feed.alarms);
     return html`<article>
       <header>
-        <div class="grid">
-          <label
-            >Calendar name
-            <input name="feed.${link.name}.title" value="${link.title}" />
-          </label>
-          <label class="remove"
-            ><input type="checkbox" name="feed.${link.name}.remove" value="1" /> Remove this calendar</label
-          >
-        </div>
+        <label
+          >Calendar name
+          <input name="feed.${link.name}.title" value="${link.title}" />
+        </label>
       </header>
-      <p>
-        <a role="button" href="${link.google}" target="_blank" rel="noopener noreferrer"
-          >Add to Google Calendar</a
-        >
-        <a role="button" class="secondary" href="${link.webcal}">Subscribe (Apple, Outlook)</a>
-      </p>
-      <fieldset role="group">
-        <input readonly value="${link.url}" aria-label="Feed URL" />
-        <button type="button" class="outline" data-copy="${link.url}">Copy</button>
-      </fieldset>
+      <label
+        >Subscription URL: add it in your calendar app as a calendar "from URL"
+        <fieldset role="group">
+          <input readonly value="${link.url}" aria-label="Subscription URL" />
+          <button type="button" class="outline" data-copy="${link.url}">Copy</button>
+        </fieldset>
+      </label>
       ${
         feed.mode === "alerts"
           ? html`<p>
@@ -282,19 +351,16 @@ export function feedsPage(
                 : ""
             }`
       }
-      <details>
-        <summary>The next 7 days</summary>
-        ${preview.map(
-          (e) =>
-            html`<details class="event">
-              <summary>
-                ${dayName(e.shape === "day" ? e.date : localDate(e.start, zone))}
-                ${e.shape === "day" ? "" : clock(e.start, zone)} ${e.title}
-              </summary>
-              <pre>${e.description}</pre>
-            </details>`,
-        )}
-      </details>
+      ${preview(config, feed, token, now)}
+      <footer>
+        <label class="remove"
+          ><input type="checkbox" name="feed.${link.name}.remove" value="1" data-remove /> Remove this
+          calendar when I save</label
+        >
+        <small
+          >Its URL stops working. Calendar apps keep showing the last copy until you unsubscribe there.</small
+        >
+      </footer>
     </article>`;
   });
   return layout(
@@ -312,27 +378,37 @@ export function feedsPage(
           : ""
       }
       ${state.error ? html`<p class="error" role="alert">${state.error}</p>` : ""}
-      <form method="post" action="/settings">
+      <form method="post" action="/settings" data-settings>
         <fieldset ${state.writable ? "" : raw("disabled")}>
           ${placeFields(config)}
-          <h3>Calendars</h3>
+          <div class="calendars-head">
+            <h3>Calendars</h3>
+            <details class="new">
+              <summary role="button" class="outline">+ New calendar</summary>
+              <article>
+                <p>
+                  <small
+                    >Creates a new subscription URL with its own events. It appears in the list after you
+                    save, where you can change its events.</small
+                  >
+                </p>
+                <div class="grid">
+                  <label
+                    >Short name, for its URL
+                    <input name="new.name" pattern="[a-z0-9]([a-z0-9]|-){0,30}" placeholder="e.g. planets" />
+                  </label>
+                  <label>Calendar name <input name="new.title" placeholder="Almanac · Planets" /></label>
+                  <label
+                    >Starts with
+                    <select name="new.preset">
+                      ${Object.entries(PRESETS).map(([k, p]) => html`<option value="${k}">${p.label}</option>`)}
+                    </select>
+                  </label>
+                </div>
+              </article>
+            </details>
+          </div>
           ${cards}
-          <article>
-            <header><h3>Add a calendar</h3></header>
-            <div class="grid">
-              <label
-                >Short name, for its URL
-                <input name="new.name" pattern="[a-z0-9]([a-z0-9]|-){0,30}" placeholder="e.g. planets" />
-              </label>
-              <label>Calendar name <input name="new.title" placeholder="Almanac · Planets" /></label>
-              <label
-                >Starts with
-                <select name="new.preset">
-                  ${Object.entries(PRESETS).map(([k, p]) => html`<option value="${k}">${p.label}</option>`)}
-                </select>
-              </label>
-            </div>
-          </article>
           <div class="savebar"><button type="submit">Save</button></div>
         </fieldset>
       </form>
@@ -568,12 +644,22 @@ svg.day .sun-night { fill: var(--sun-night); } svg.day .golden { fill: var(--gol
 svg.day .moon { fill: var(--moon); } svg.day .planet { fill: var(--planet); }
 svg.day text { fill: #222; } svg.day text.beside { fill: currentColor; } svg.day .hour { fill: currentColor; text-anchor: middle; }
 svg.day .tick { stroke: currentColor; stroke-opacity: 0.25; } svg.day .now { stroke: #d33; stroke-width: 2; }
-.subscribe { display: flex; gap: 1.5rem; align-items: flex-start; flex-wrap: wrap; }
-.subscribe > div:last-child { flex: 1; min-width: 16rem; }
-details.event pre { white-space: pre-wrap; font-size: 0.85rem; }
-table.kinds td:not(:first-child), table.kinds th:not(:first-child) { text-align: center; width: 6rem; }
+table.kinds td:last-child { width: 14rem; } table.kinds select { margin: 0; padding-block: 0.3rem; }
 table.kinds tbody th { padding-top: 1rem; }
-label.remove { align-self: end; }
+fieldset.sky label { margin-bottom: 0.4rem; }
+button.estimate { align-self: end; }
+.calendars-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.calendars-head details.new { flex: 1; } .calendars-head summary[role=button] { width: auto; display: inline-block; }
+details.preview h5 { margin: 1rem 0 0.3rem; }
+details.event { margin: 0; border-bottom: 1px solid var(--pico-muted-border-color); }
+details.event summary { display: flex; gap: 0.75rem; align-items: baseline; flex-wrap: wrap; padding: 0.3rem 0; }
+details.event .when { font-variant-numeric: tabular-nums; min-width: 7.5rem; color: var(--pico-muted-color); }
+details.event .what { flex: 1; min-width: 12rem; }
+details.event mark { font-size: 0.75rem; padding: 0.05rem 0.4rem; border-radius: 0.3rem; }
+details.event mark.shape { background: var(--pico-muted-border-color); color: inherit; }
+pre.popover { white-space: pre-wrap; width: 366px; max-width: 100%; font: 15px -apple-system, system-ui, sans-serif;
+  padding: 0.75rem; border-radius: 0.6rem; }
+article footer small { display: block; }
 .notice { padding: 0.75rem 1rem; border-left: 4px solid var(--pico-primary); }
 .error { padding: 0.75rem 1rem; border-left: 4px solid var(--pico-del-color); white-space: pre-wrap; }
 .savebar { position: sticky; bottom: 0; z-index: 1; padding: 0.75rem 0; background: var(--pico-background-color);
@@ -583,60 +669,113 @@ table.month td { vertical-align: top; min-width: 7rem; }
 table.timeline td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; width: 8rem; }
 `;
 
-// Copy buttons, and the place search: addresses go from the browser to OpenStreetMap's Nominatim
-// (https://operations.osmfoundation.org/policies/nominatim/), the only outside service the page
-// talks to; the server finds the time zone from the coordinates when it saves.
+// Copy buttons, the place search, the browser's location, the terrain estimate and the preview.
+// Addresses go from the browser to OpenStreetMap's Nominatim
+// (https://operations.osmfoundation.org/policies/nominatim/) and heights to Open-Meteo's elevation
+// API (https://open-meteo.com/en/docs/elevation-api), the only outside services the page talks to;
+// the server finds the time zone from the coordinates when it saves.
 export const NOMINATIM = "https://nominatim.openstreetmap.org/";
+export const OPEN_METEO = "https://api.open-meteo.com/";
 
 export const APP_JS = `
 const $ = (id) => document.getElementById(id);
-function status(text) {
-  $("place-status").textContent = text;
-}
+const say = (id, text) => ($(id).textContent = text);
 async function nominatim(endpoint, params) {
   const response = await fetch("${NOMINATIM}" + endpoint + "?" + new URLSearchParams({ ...params, format: "json" }));
   if (!response.ok) throw new Error("Nominatim answered " + response.status);
   return response.json();
 }
+function skyMap() {
+  const lat = $("place-lat").value;
+  const lon = $("place-lon").value;
+  if (lat && lon) $("sky-map").href = "https://www.lightpollutionmap.info/#zoom=10&lat=" + lat + "&lon=" + lon;
+}
+// Coordinates as precise as their source: Nominatim's as given, the browser's to 6 decimals (0.1 m)
 function setPlace(lat, lon, name) {
-  $("place-lat").value = (+lat).toFixed(4);
-  $("place-lon").value = (+lon).toFixed(4);
+  $("place-lat").value = lat;
+  $("place-lon").value = lon;
   if (name) $("place-name").value = name;
   $("place-tz").value = "auto";
+  skyMap();
 }
 async function find() {
   const q = $("place-search").value.trim();
-  if (!q) return status("Type a town or an address first.");
-  status("Searching…");
+  if (!q) return say("place-status", "Type a town or an address first.");
+  say("place-status", "Searching…");
   try {
     const [place] = await nominatim("search", { q, limit: 1 });
-    if (!place) return status("Nothing found for " + q + ".");
+    if (!place) return say("place-status", "Nothing found for " + q + ".");
     setPlace(place.lat, place.lon, place.name || place.display_name.split(",")[0]);
-    status("Found " + place.display_name + ". Save to use it.");
+    say("place-status", "Found " + place.display_name + ". Save to use it.");
   } catch (e) {
-    status("The search failed: " + e.message);
+    say("place-status", "The search failed: " + e.message);
   }
 }
 function locate() {
-  if (!navigator.geolocation) return status("This browser can't tell its location.");
-  status("Asking the browser for its location…");
+  if (!navigator.geolocation) return say("place-status", "This browser can't tell its location.");
+  say("place-status", "Asking the browser for its most precise location…");
   navigator.geolocation.getCurrentPosition(
     async (position) => {
-      const { latitude, longitude } = position.coords;
-      setPlace(latitude, longitude);
+      const { latitude, longitude, accuracy } = position.coords;
+      setPlace(latitude.toFixed(6), longitude.toFixed(6));
       try {
         const a = (await nominatim("reverse", { lat: latitude, lon: longitude, zoom: 10 })).address || {};
         const name = a.city || a.town || a.village || a.municipality;
         if (name) $("place-name").value = name;
       } catch {}
-      status("Location found. Save to use it.");
+      say("place-status", "Location found, to within " + Math.round(accuracy) + " m. Save to use it.");
     },
-    (error) => status("No location: " + error.message),
+    (error) => say("place-status", "No location: " + error.message),
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 },
   );
+}
+// A point km away on a bearing, on a sphere
+function away(lat, lon, km, bearing) {
+  const r = Math.PI / 180, d = km / 6371, b = bearing * r, p1 = lat * r;
+  const p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b));
+  const l2 = lon * r + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2));
+  return [p2 / r, l2 / r];
+}
+// The ground's height above the land to the east and west, where the sun rises and sets: the place
+// against the median of 18 points 5, 15 and 30 km away
+async function estimate() {
+  const lat = +$("place-lat").value;
+  const lon = +$("place-lon").value;
+  if (!$("place-lat").value || !$("place-lon").value) return say("ground-status", "Set the place first.");
+  say("ground-status", "Asking Open-Meteo for the terrain…");
+  const points = [[lat, lon]];
+  for (const km of [5, 15, 30]) for (const b of [60, 90, 120, 240, 270, 300]) points.push(away(lat, lon, km, b));
+  try {
+    const query = new URLSearchParams({
+      latitude: points.map((p) => p[0].toFixed(5)).join(","),
+      longitude: points.map((p) => p[1].toFixed(5)).join(","),
+    });
+    const response = await fetch("${OPEN_METEO}v1/elevation?" + query);
+    if (!response.ok) throw new Error("Open-Meteo answered " + response.status);
+    const [ground, ...around] = (await response.json()).elevation;
+    around.sort((a, b) => a - b);
+    const land = around[Math.floor(around.length / 2)];
+    const above = Math.max(0, Math.round(ground - land));
+    $("place-ground").value = above;
+    say("ground-status", "Ground " + Math.round(ground) + " m above sea level, the land to the east and west about " +
+      Math.round(land) + " m: " + above + " m above it. Add your floor, then save.");
+  } catch (e) {
+    say("ground-status", "The estimate failed: " + e.message);
+  }
 }
 document.addEventListener("click", (event) => {
   if (event.target.closest("[data-find]")) return find();
   if (event.target.closest("[data-locate]")) return locate();
+  if (event.target.closest("[data-estimate]")) return estimate();
+  const expand = event.target.closest("[data-expand]");
+  if (expand) {
+    const all = expand.closest("details.preview").querySelectorAll("details.event");
+    const open = expand.dataset.open !== "1";
+    all.forEach((d) => (d.open = open));
+    expand.dataset.open = open ? "1" : "0";
+    expand.textContent = open ? "Hide all descriptions" : "Show all descriptions";
+    return;
+  }
   const button = event.target.closest("[data-copy]");
   if (!button) return;
   event.preventDefault();
@@ -652,4 +791,14 @@ document.addEventListener("keydown", (event) => {
     find();
   }
 });
+document.addEventListener("input", (event) => {
+  if (event.target.id === "place-lat" || event.target.id === "place-lon") skyMap();
+});
+document.addEventListener("submit", (event) => {
+  const removed = event.target.querySelectorAll("[data-remove]:checked").length;
+  if (removed && !confirm("Remove " + removed + (removed > 1 ? " calendars" : " calendar") +
+      "? Their URLs stop working, and calendar apps keep the last copy until you unsubscribe there."))
+    event.preventDefault();
+});
+document.addEventListener("DOMContentLoaded", () => $("sky-map") && skyMap());
 `;

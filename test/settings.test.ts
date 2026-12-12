@@ -32,7 +32,8 @@ describe("the settings form", () => {
       "place.lat": "64.1466",
       "place.lon": "-21.9426",
       "place.tz": "auto",
-      "feed.sun.events": ["civil-dawn", "civil-dusk"],
+      "feed.sun.kind.civil-dawn": "event",
+      "feed.sun.kind.civil-dusk": "event",
     });
     assert.deepEqual(next.place, {
       name: "Reykjavik",
@@ -47,18 +48,37 @@ describe("the settings form", () => {
     const next = applySettings(raw, config, {
       ...place,
       "feed.sun.title": "Sun",
-      "feed.sun.events": ["sunrise", "sunset"],
-      "feed.sun.daily": ["phases", "not-a-kind"],
+      "feed.sun.kind.sunrise": "event",
+      "feed.sun.kind.sunset": "both",
+      "feed.sun.kind.phases": "daily",
+      "feed.sun.kind.planets": "off",
+      "feed.sun.kind.not-a-kind": "event",
     });
     assert.deepEqual(next.feeds!.sun, {
       title: "Sun",
       events: ["sunrise", "sunset"],
-      daily: ["phases"],
+      daily: ["sunset", "phases"],
       alarms: { "civil-dusk": 30 },
     });
     assert.deepEqual(next.feeds!.alerts, { mode: "alerts", alerts: { sunset: 30 } });
     assert.deepEqual(next.align, [{ bearing: 237 }]);
     parseConfig(next);
+  });
+
+  it("adds 3 m a floor to the ground's height, and drops the old detail level", () => {
+    const next = applySettings({ ...raw, detail: "lean" }, config, {
+      ...place,
+      "place.ground": "40",
+      "place.floor": "4",
+      "feed.sun.kind.sunrise": "event",
+    });
+    assert.equal(next.place!.elev, 52);
+    assert.equal(next.detail, undefined);
+    assert.equal(
+      parseConfig({ ...raw, detail: "full" }).place.name,
+      "Bergamo",
+      "older configurations still parse",
+    );
   });
 
   it("leaves a calendar with nothing ticked to sum up everything", () => {
@@ -110,7 +130,7 @@ describe("saving the settings", () => {
     const cookie = await login();
     const response = await app.request(
       "/settings",
-      form({ ...place, "place.name": "Città Alta", "feed.sun.daily": "phases" }, { cookie }),
+      form({ ...place, "place.name": "Città Alta", "feed.sun.kind.phases": "daily" }, { cookie }),
     );
     assert.equal(response.status, 302);
     assert.equal(response.headers.get("location"), "/?saved");
