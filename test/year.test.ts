@@ -31,6 +31,7 @@ describe("the year around a day", () => {
     assert.equal(mirror(bergamo, day("2026-12-12"), "day")!.toString(), "2026-12-31");
     assert.equal(mirror(bergamo, day("2027-01-04"), "day")!.toString(), "2026-12-08");
     assert.equal(mirror(bergamo, day("2026-12-20"), "day"), null);
+    assert.ok(mirror(bergamo, day("2026-11-12"), "day"), "found where daylight changes by minutes a day");
   });
 
   it("draws the length between the year's extremes", () => {
