@@ -84,7 +84,6 @@ interface FeedLink {
   name: string;
   title: string;
   kinds: string[];
-  detail: string;
   mode: string;
   url: string;
   webcal: string;

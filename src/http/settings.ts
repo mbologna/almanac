@@ -84,7 +84,10 @@ export function applySettings(raw: unknown, config: Config, form: Form): Raw {
     tz: auto ? zoneAt(lat, lon) : tz,
     elev: number(form, "place.elev") || 0,
   };
-  for (const key of ["sky", "detail"]) if (text(form, key)) next[key] = text(form, key);
+  if (text(form, "sky")) next.sky = text(form, "sky");
+  // Descriptions are always complete now: an older configuration's detail level goes
+  delete next.detail;
+  for (const feed of Object.values(next.feeds ?? {})) delete feed.detail;
 
   const feeds: Record<string, RawFeed> = {};
   for (const name of Object.keys(config.feeds)) {

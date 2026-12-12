@@ -20,6 +20,7 @@ import { SYMBOLS as S } from "../render/symbols.ts";
 import {
   ABOUT,
   BAND_NOTES,
+  BLOCKS,
   ECLIPSE_SAFETY,
   PRACTICAL,
   TITLES,
@@ -42,12 +43,15 @@ import { brightness, compass, height, type Sky } from "../sky/visibility.ts";
 import { band, BANDS, type BandKind } from "./bands.ts";
 import { KINDS, MORNING, type Kind, type Shape } from "./kinds.ts";
 import { summaryLine, timelineLines, type Half } from "./timeline.ts";
+import { dayBlock, dayShares, nightBlock } from "./blocks.ts";
+import { glyphs } from "../render/width.ts";
 
 export interface Context {
   place: Place;
   sky: Sky;
   align: Alignment[];
-  detail: "lean" | "full";
+  /** The feed's own kinds: which of them carries the day's and the night's numbers. */
+  kinds?: ReadonlySet<Kind>;
   /** Keys the event UIDs, so they don't give the place's coordinates away. */
   secret: string;
   /** Titles and times only, no timelines: the items a daily event sums up. */
@@ -91,28 +95,83 @@ function halfOf(ctx: Context, kind: Kind, start: number): { date: Temporal.Plain
   return { date, half: start < sun.day.noon ? "morning" : "evening" };
 }
 
-/** The 📊 header and bar of a date: "📊 Tue 8 Dec" (with the hours across a clock change). */
+/** The 📊 header and bar of a date: "📊 Tue 8 Dec" (with the hours across a clock change), and a
+ * legend when moonlit cells need one. */
 function barLines(ctx: Context, date: Temporal.PlainDate): string[] {
   const b = bar(ctx.place, date);
-  return [`${S.hours} ${dayName(date)}${b.hours === 24 ? "" : ` · ${b.hours} hours`}`, b.cells];
+  const moon = glyphs(b.cells).find((c) => c !== S.light && c !== S.darkCell);
+  return [
+    `${S.hours} ${dayName(date)}${b.hours === 24 ? "" : ` · ${b.hours} hours`}`,
+    b.cells,
+    ...(moon ? [fill(BLOCKS.legend, S.light, S.darkCell, moon)] : []),
+  ];
 }
 
-function bandNotes(ctx: Context): Partial<Record<Kind, string>> | undefined {
-  return ctx.detail === "full" ? BAND_NOTES : undefined;
+/** The events nearest sunrise and sunset, in order: a feed's first of them carries the day's or the
+ * night's numbers. Daylight and Night always carry them. */
+const CARRIERS: Record<"morning" | "evening", Kind[]> = {
+  morning: [
+    "daylight",
+    "sunrise",
+    "civil-dawn",
+    "golden-morning",
+    "blue-morning",
+    "nautical-dawn",
+    "astro-dawn",
+    "noon",
+  ],
+  evening: [
+    "night",
+    "sunset",
+    "civil-dusk",
+    "golden-evening",
+    "blue-evening",
+    "nautical-dusk",
+    "astro-dusk",
+    "dark",
+    "moonless",
+  ],
+};
+
+function carries(ctx: Context, kind: Kind, half: Half): boolean {
+  const list = CARRIERS[half === "morning" ? "morning" : "evening"];
+  if (kind === "daylight" || kind === "night") return true;
+  return list.find((k) => (ctx.kinds ?? new Set([kind])).has(k)) === kind;
 }
 
-/** A timed event's description: the 💡 line and any lines of its own, then the bar and the timeline. */
-function timed(ctx: Context, kind: Kind, start: number, head: string[], about?: string): string {
+/** The numbers that close a half's timeline: the full block on its carrier, else one summary line. */
+function closing(ctx: Context, date: Temporal.PlainDate, half: Half, full: boolean): string[] {
+  const block = full ? (half === "morning" ? dayBlock(ctx.place, date) : nightBlock(ctx.place, date)) : null;
+  return block ?? [summaryLine(ctx.place, date, half)];
+}
+
+function aboutLines(text: string | undefined): string[] {
+  return text ? ["", `${S.about} ${text}`] : [];
+}
+
+/** A timed event's description: the 💡 line and any lines of its own, the bar, the timeline, the
+ * day's or night's numbers, and the ℹ️ About. */
+function timed(
+  ctx: Context,
+  kind: Kind,
+  start: number,
+  head: string[],
+  about: string | undefined = (ABOUT as Partial<Record<Kind, string>>)[kind],
+): string {
   if (ctx.bare) return "";
   const { date, half } = halfOf(ctx, kind, start);
-  const lines = [
+  return [
     ...head,
     ...barLines(ctx, date),
-    ...timelineLines(ctx.place, date, half, { kind, at: start }, bandNotes(ctx)),
-    summaryLine(ctx.place, date, half),
-  ];
-  if (ctx.detail === "full" && about) lines.push("", `${S.about} ${about}`);
-  return lines.join("\n");
+    ...timelineLines(ctx.place, date, half, { kind, at: start }, BAND_NOTES),
+    ...closing(ctx, date, half, carries(ctx, kind, half)),
+    ...aboutLines(about),
+  ].join("\n");
+}
+
+/** Daylight's About, which names the observer's height when there is one. */
+function daylightAbout(ctx: Context): string {
+  return ctx.place.elev > 0 ? fill(ABOUT.daylightHeight, ctx.place.elev) : ABOUT.daylight;
 }
 
 function practical(text: string): string {
@@ -137,16 +196,10 @@ function sunEvents(ctx: Context, kinds: Set<Kind>, date: Temporal.PlainDate, out
       start: sun.sunrise,
       end: null,
       title: TITLES.sunrise,
-      description: timed(
-        ctx,
-        "sunrise",
-        sun.sunrise,
-        [
-          practical(fill(PRACTICAL.sunrise, compass(sun.sunriseAzimuth!))),
-          `Sunrise ${at(ctx, sun.sunrise)}${shift === null ? "" : `, ${shiftWords(shift)}`}`,
-        ],
-        ABOUT.daylight,
-      ),
+      description: timed(ctx, "sunrise", sun.sunrise, [
+        practical(fill(PRACTICAL.sunrise, compass(sun.sunriseAzimuth!))),
+        `Sunrise ${at(ctx, sun.sunrise)}${shift === null ? "" : `, ${shiftWords(shift)}`}`,
+      ]),
       data: { azimuth: sun.sunriseAzimuth, shift },
     });
   }
@@ -159,16 +212,10 @@ function sunEvents(ctx: Context, kinds: Set<Kind>, date: Temporal.PlainDate, out
       start: sun.sunset,
       end: null,
       title: TITLES.sunset,
-      description: timed(
-        ctx,
-        "sunset",
-        sun.sunset,
-        [
-          practical(fill(PRACTICAL.sunset, compass(sun.sunsetAzimuth!))),
-          `Sunset ${at(ctx, sun.sunset)}${shift === null ? "" : `, ${shiftWords(shift)}`}`,
-        ],
-        ABOUT.daylight,
-      ),
+      description: timed(ctx, "sunset", sun.sunset, [
+        practical(fill(PRACTICAL.sunset, compass(sun.sunsetAzimuth!))),
+        `Sunset ${at(ctx, sun.sunset)}${shift === null ? "" : `, ${shiftWords(shift)}`}`,
+      ]),
       data: { azimuth: sun.sunsetAzimuth, shift },
     });
   }
@@ -207,7 +254,7 @@ function sunEvents(ctx: Context, kinds: Set<Kind>, date: Temporal.PlainDate, out
         shape: "period",
         start: sun.sunrise,
         end: sun.sunset,
-        title: `${S.daylight} ${duration(sun.daylight)} daylight`,
+        title: `${S.daylight} ${duration(sun.daylight)} daylight (${dayShares(ctx.place, date)[0]}%)`,
         description: timed(
           ctx,
           "daylight",
@@ -215,7 +262,7 @@ function sunEvents(ctx: Context, kinds: Set<Kind>, date: Temporal.PlainDate, out
           dawn && dusk && usable
             ? [practical(fill(PRACTICAL.daylight, at(ctx, dawn.from), at(ctx, dusk.to), duration(usable)))]
             : [],
-          ABOUT.daylight,
+          daylightAbout(ctx),
         ),
         data: { seconds: sun.daylight },
       });
@@ -242,13 +289,12 @@ function sunEvents(ctx: Context, kinds: Set<Kind>, date: Temporal.PlainDate, out
         shape: "period",
         start: sun.sunset,
         end: next.sunrise,
-        title: `${emoji} ${duration(next.sunrise - sun.sunset)} night`,
+        title: `${emoji} ${duration(next.sunrise - sun.sunset)} night (${dayShares(ctx.place, date)[1]}%)`,
         description: timed(
           ctx,
           "night",
           sun.sunset,
           dusk && dawn ? [practical(fill(PRACTICAL.night, at(ctx, dusk.to), at(ctx, dawn.from)))] : [],
-          ABOUT.night,
         ),
         data: { seconds: next.sunrise - sun.sunset },
       });
@@ -265,13 +311,7 @@ function sunEvents(ctx: Context, kinds: Set<Kind>, date: Temporal.PlainDate, out
       start: span.from,
       end: span.to,
       title: TITLES[kind],
-      description: timed(
-        ctx,
-        kind,
-        span.from,
-        [practical(head)],
-        kind.includes("golden") || kind.includes("blue") ? ABOUT.photo : ABOUT.twilight,
-      ),
+      description: timed(ctx, kind, span.from, [practical(head)]),
       data: {},
     });
   }
@@ -365,24 +405,18 @@ function nightSkyEvents(ctx: Context, kinds: Set<Kind>, date: Temporal.PlainDate
         start: w.from,
         end: w.to,
         title,
-        description: timed(
-          ctx,
-          "planets",
-          w.from,
-          [
-            practical(
-              fill(
-                PRACTICAL.planet,
-                w.planet,
-                word,
-                height(w.highest.altitude),
-                compass(w.highest.azimuth),
-                at(ctx, w.highest.at),
-              ),
+        description: timed(ctx, "planets", w.from, [
+          practical(
+            fill(
+              PRACTICAL.planet,
+              w.planet,
+              word,
+              height(w.highest.altitude),
+              compass(w.highest.azimuth),
+              at(ctx, w.highest.at),
             ),
-          ],
-          ABOUT.planets,
-        ),
+          ),
+        ]),
         data: { magnitude: w.magnitude, highest: w.highest },
       });
     }
@@ -502,6 +536,7 @@ function phaseEvent(ctx: Context, t: number, quarter: Quarter, date: Temporal.Pl
     strip,
     ...riseSet.filter(Boolean),
     ...notes,
+    ...aboutLines([ABOUT.newMoon, ABOUT.firstQuarter, ABOUT.fullMoon, ABOUT.lastQuarter][quarter]),
   ];
   return {
     kind: "phases",
@@ -747,7 +782,7 @@ function rangeEvents(
         start: o.at,
         end: null,
         title: `${seasonSymbol(ctx, o.kind)} ${name}`,
-        description: practical(line),
+        description: [practical(line), ...aboutLines(ABOUT[kind])].join("\n"),
         data: { octant: o.kind },
       });
     }
@@ -780,9 +815,12 @@ function rangeEvents(
         start: c.at,
         end: null,
         title: `${forward ? TITLES.clocksForward : TITLES.clocksBack} ${amount.replace("h 00m", " h")}`,
-        description: practical(
-          fill(forward ? PRACTICAL.clocksForward : PRACTICAL.clocksBack, c.from.toString().slice(0, 5)),
-        ),
+        description: [
+          practical(
+            fill(forward ? PRACTICAL.clocksForward : PRACTICAL.clocksBack, c.from.toString().slice(0, 5)),
+          ),
+          ...aboutLines(ABOUT.clocks),
+        ].join("\n"),
         data: { before: c.before, after: c.after },
       });
     }
@@ -827,19 +865,27 @@ function rangeEvents(
         title: total
           ? `${S.totalLunarEclipse} Total lunar eclipse`
           : `${moonEmoji(e.peak, ctx.place.lat)} Partial lunar eclipse`,
-        description: timed(ctx, "lunar-eclipse", e.visibleFrom, [
-          practical(
-            fill(
-              PRACTICAL.lunarEclipse,
-              look,
-              at(ctx, e.peak),
-              height(where.altitude),
-              compass(where.azimuth),
+        description: timed(
+          ctx,
+          "lunar-eclipse",
+          e.visibleFrom,
+          [
+            practical(
+              fill(
+                PRACTICAL.lunarEclipse,
+                look,
+                at(ctx, e.peak),
+                height(where.altitude),
+                compass(where.azimuth),
+              ),
             ),
-          ),
-          `${Math.round(e.obscuration * 100)}% of the moon in the Earth's shadow at ${at(ctx, e.peak)}`,
-          ...(e.totalBegin && e.totalEnd ? [`Totality ${at(ctx, e.totalBegin)}–${at(ctx, e.totalEnd)}`] : []),
-        ]),
+            `${Math.round(e.obscuration * 100)}% of the moon in the Earth's shadow at ${at(ctx, e.peak)}`,
+            ...(e.totalBegin && e.totalEnd
+              ? [`Totality ${at(ctx, e.totalBegin)}–${at(ctx, e.totalEnd)}`]
+              : []),
+          ],
+          total ? ABOUT.totalLunarEclipse : ABOUT.partialLunarEclipse,
+        ),
         data: { ...e },
       });
     }
@@ -866,6 +912,7 @@ function rangeEvents(
                 `${name === "Total" ? "Totality" : "Ring of fire"} ${at(ctx, e.centralBegin)}–${at(ctx, e.centralEnd)}`,
               ]
             : []),
+          ...aboutLines(ABOUT["solar-eclipse"]),
         ].join("\n"),
         data: { ...e },
       });
@@ -995,7 +1042,7 @@ function dailyTitle(ctx: Context, items: CalEvent[]): string {
   else if (rise ?? set) parts.push(withTime(ctx, (rise ?? set)!));
   if (dusk) parts.push(fill(TITLES.dailyLastLight, at(ctx, dusk.end!)));
   const daylight = one("daylight");
-  if (daylight) parts.push(daylight.title.replace(/ daylight$/, ""));
+  if (daylight) parts.push(daylight.title.replace(/ daylight.*$/, ""));
   else for (const e of all("night")) parts.push(e.title);
   const planets = all("planets").map((e) => e.title.slice(S.planet.length + 1).split(",")[0]!);
   if (planets.length) parts.push(`${S.planet} ${planets.join(", ")}`);
@@ -1039,10 +1086,10 @@ export function dailyEvents(
       });
     lines.push(
       ...barLines(ctx, date),
-      ...timelineLines(ctx.place, date, "morning", undefined, bandNotes(ctx), mark),
-      summaryLine(ctx.place, date, "morning"),
-      ...timelineLines(ctx.place, date, "evening", undefined, bandNotes(ctx), mark),
-      summaryLine(ctx.place, date, "evening"),
+      ...timelineLines(ctx.place, date, "morning", undefined, BAND_NOTES, mark),
+      ...closing(ctx, date, "morning", true),
+      ...timelineLines(ctx.place, date, "evening", undefined, BAND_NOTES, mark),
+      ...closing(ctx, date, "evening", true),
     );
     out.push({
       kind: "daily",
