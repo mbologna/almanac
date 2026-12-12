@@ -23,7 +23,7 @@ jobs:
   # so lint runs inside check). npm audit covers the runtime dependencies:
   # the dev ones never ship.
   node:
-    uses: mbologna/.github/.github/workflows/node-ci.yml@354f53dd47b376dc669eec5130fc9ac55bbd2e8a # main
+    uses: mbologna/.github/.github/workflows/node-ci.yml@b17b59b250b5b13f6a681bb0b3ced319db43d201 # main
     with:
       node_version: "26"
       test_command: check
@@ -40,7 +40,7 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: mbologna/.github/.github/workflows/docker-ci.yml@354f53dd47b376dc669eec5130fc9ac55bbd2e8a # main
+    uses: mbologna/.github/.github/workflows/docker-ci.yml@b17b59b250b5b13f6a681bb0b3ced319db43d201 # main
     with:
       image_name: almanac
       # Every push to main publishes the image, tagged latest and
@@ -68,7 +68,7 @@ jobs:
     # contents: push the tag and create the Release.
     permissions:
       contents: write
-    uses: mbologna/.github/.github/workflows/auto-release.yml@354f53dd47b376dc669eec5130fc9ac55bbd2e8a # main
+    uses: mbologna/.github/.github/workflows/auto-release.yml@b17b59b250b5b13f6a681bb0b3ced319db43d201 # main
     with:
       strategy: conventional
       dockerfiles: Dockerfile

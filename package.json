@@ -22,9 +22,9 @@
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",
-    "@hono/zod-openapi": "1.6.3",
+    "@hono/zod-openapi": "1.6.4",
     "@photostructure/tz-lookup": "11.8.0",
-    "@scalar/hono-api-reference": "0.12.28",
+    "@scalar/hono-api-reference": "0.12.30",
     "astronomy-engine": "2.1.19",
     "hono": "4.13.23",
     "ical-generator": "11.1.4",
@@ -33,12 +33,12 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@picocss/pico": "2.1.1",
-    "@scalar/api-reference": "1.86.1",
+    "@scalar/api-reference": "1.86.2",
     "@types/node": "26.6.11",
     "emojibase-data": "18.0.0",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.9",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0"
   },
