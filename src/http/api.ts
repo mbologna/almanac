@@ -2,7 +2,8 @@
 // request and describe it in /v1/openapi.json, which Scalar renders at /docs.
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import type { Config } from "../config/config.ts";
-import { feedEvents, type CalEvent, type Context } from "../model/events.ts";
+import type { Forecast } from "../weather/forecast.ts";
+import { feedEvents, planetClass, type CalEvent, type Context } from "../model/events.ts";
 import { KINDS, expandKinds, type Kind } from "../model/kinds.ts";
 import { moments } from "../model/timeline.ts";
 import { bar } from "../render/bar.ts";
@@ -13,7 +14,7 @@ import { moonEmoji, moonLit } from "../sky/moon.ts";
 import { observerOf, type Place } from "../sky/place.ts";
 import { planetsTonight } from "../sky/planets.ts";
 import { sunDay } from "../sky/sun.ts";
-import { SKIES, type Sky } from "../sky/visibility.ts";
+import { clearFor, SKIES, type Sky } from "../sky/visibility.ts";
 import { feedKey } from "./auth.ts";
 
 const placeQuery = {
@@ -30,6 +31,10 @@ const placeQuery = {
     .enum(Object.keys(SKIES) as [Sky, ...Sky[]])
     .optional()
     .openapi({ description: "How dark the sky is" }),
+  weather: z
+    .enum(["true", "false"])
+    .optional()
+    .openapi({ description: "`false`: clear skies, ignoring the cloud forecast" }),
 };
 
 function realDate(s: string): boolean {
@@ -84,21 +89,32 @@ export interface ApiDeps {
   now: () => number;
   /** The public base URL of the server, from the request. */
   base: (url: string, headers: Headers) => string;
+  /** The cloud forecast for a place: undefined with weather off, null when there is none. */
+  forecast?: (place: Place) => Promise<Forecast | null | undefined>;
 }
 
 export function createApi(deps: ApiDeps) {
   const api = new OpenAPIHono();
 
-  function contextFrom(q: { lat?: number; lon?: number; tz?: string; elev?: number; sky?: Sky }): Context {
+  async function contextFrom(q: {
+    lat?: number;
+    lon?: number;
+    tz?: string;
+    elev?: number;
+    sky?: Sky;
+    weather?: "true" | "false";
+  }): Promise<Context> {
     const place: Place =
       q.lat !== undefined && q.lon !== undefined
         ? { name: `${q.lat}, ${q.lon}`, lat: q.lat, lon: q.lon, zone: q.tz ?? "UTC", elev: q.elev ?? 0 }
         : deps.config.place;
+    const forecast = q.weather === "false" ? undefined : await deps.forecast?.(place);
     return {
       place,
       sky: q.sky ?? deps.config.sky,
       align: deps.config.align,
       secret: deps.token,
+      ...(forecast === undefined ? {} : { forecast }),
     };
   }
 
@@ -143,18 +159,19 @@ export function createApi(deps: ApiDeps) {
         400: { description: "Bad parameters", content: { "application/json": { schema: errorSchema } } },
       },
     }),
-    (c) => {
+    async (c) => {
       const q = c.req.valid("query");
-      const ctx = contextFrom(q);
+      const ctx = await contextFrom(q);
       const date = q.date ? Temporal.PlainDate.from(q.date) : today(ctx.place.zone);
       const sun = sunDay(ctx.place, date);
-      const timeline = [...moments(ctx.place, date, "morning"), ...moments(ctx.place, date, "evening")].map(
-        (m) => ({
-          at: iso(m.at),
-          end: m.end === undefined ? null : iso(m.end),
-          text: m.text,
-        }),
-      );
+      const timeline = [
+        ...moments(ctx.place, date, "morning", ctx.forecast),
+        ...moments(ctx.place, date, "evening", ctx.forecast),
+      ].map((m) => ({
+        at: iso(m.at),
+        end: m.end === undefined ? null : iso(m.end),
+        text: m.text,
+      }));
       const events = feedEvents(ctx, new Set(Object.keys(KINDS) as Kind[]), date, date).map(serialise);
       return c.json(
         {
@@ -199,9 +216,9 @@ export function createApi(deps: ApiDeps) {
         400: { description: "Bad parameters", content: { "application/json": { schema: errorSchema } } },
       },
     }),
-    (c) => {
+    async (c) => {
       const q = c.req.valid("query");
-      const ctx = contextFrom(q);
+      const ctx = await contextFrom(q);
       const first = q.from ? Temporal.PlainDate.from(q.from) : today(ctx.place.zone);
       const last = q.to ? Temporal.PlainDate.from(q.to) : first.add({ days: 7 });
       if (Temporal.PlainDate.compare(last, first) < 0 || first.until(last).days > 400)
@@ -238,6 +255,18 @@ export function createApi(deps: ApiDeps) {
                     nextPhase: z.object({ name: z.string(), at: z.string() }),
                   }),
                   visible: z.array(z.string()),
+                  clouds: z
+                    .object({
+                      total: z.number(),
+                      low: z.number(),
+                      mid: z.number(),
+                      high: z.number(),
+                      visibility: z.number(),
+                    })
+                    .nullable()
+                    .openapi({
+                      description: "The cloud forecast for this hour (percent; visibility in metres)",
+                    }),
                   next: z.array(z.object({ at: z.string(), text: z.string() })),
                 })
                 .openapi("Now"),
@@ -246,23 +275,26 @@ export function createApi(deps: ApiDeps) {
         },
       },
     }),
-    (c) => {
-      const ctx = contextFrom(c.req.valid("query"));
+    async (c) => {
+      const ctx = await contextFrom(c.req.valid("query"));
       const now = deps.now();
       const o = observerOf(ctx.place);
       const sun = position(Body.Sun, o, now);
       const moon = position(Body.Moon, o, now);
       const date = today(ctx.place.zone);
+      // The forecast hour nearest now, and the planets up that it doesn't hide
+      const clouds = ctx.forecast?.hours.find((h) => Math.abs(h.at - now) <= 1800) ?? null;
       const visible = [
         ...planetsTonight(ctx.place, date.subtract({ days: 1 })),
         ...planetsTonight(ctx.place, date),
       ]
         .filter((w) => w.from <= now && now <= w.to)
+        .filter((w) => !clouds || clearFor(clouds, planetClass(w.magnitude)))
         .map((w) => w.planet);
       const next = [
-        ...moments(ctx.place, date, "morning"),
-        ...moments(ctx.place, date, "evening"),
-        ...moments(ctx.place, date.add({ days: 1 }), "morning"),
+        ...moments(ctx.place, date, "morning", ctx.forecast),
+        ...moments(ctx.place, date, "evening", ctx.forecast),
+        ...moments(ctx.place, date.add({ days: 1 }), "morning", ctx.forecast),
       ]
         .filter((m) => m.at > now && !m.ongoing)
         // The evening's and the next morning's timelines share the small hours: once each
@@ -283,6 +315,13 @@ export function createApi(deps: ApiDeps) {
             nextPhase: { name: QUARTERS[phase.kind], at: iso(phase.at) },
           },
           visible: [...new Set(visible)],
+          clouds: clouds && {
+            total: clouds.total,
+            low: clouds.low,
+            mid: clouds.mid,
+            high: clouds.high,
+            visibility: clouds.visibility,
+          },
           next,
         },
         200,
@@ -330,9 +369,9 @@ export function createApi(deps: ApiDeps) {
         },
       },
     }),
-    (c) => {
+    async (c) => {
       const q = c.req.valid("query");
-      const ctx = contextFrom(q);
+      const ctx = await contextFrom(q);
       const first = q.month
         ? Temporal.PlainDate.from(`${q.month}-01`)
         : today(ctx.place.zone).with({ day: 1 });

@@ -77,3 +77,16 @@ The rules live in `src/sky/visibility.ts`:
 - the Milky Way's core needs a rural or dark sky and moonless dark;
 - the moon is too thin to see below 5% lit;
 - a crescent needs Yallop class A ("easily visible") or B ("visible under perfect conditions").
+
+## Weather
+
+Sights need a sky clear enough to see them. With `weather` on (the default), almanac fetches Open-Meteo's hourly cloud forecast for the next three days, at most once an hour, and checks each sight against it:
+
+- **Faint sights** (meteor showers, the Milky Way, moonless hours, the crescent, planets fainter than magnitude −1) need total cloud at most 30% and 10 km of visibility.
+- **Bright sights** (Venus, Jupiter, a bright Mars, golden and blue hour) need low and mid cloud each at most 60% and 3 km of visibility: they shine through thin high cloud.
+
+A sight with no clear hour drops out of the feeds and the API. One with some clear hours says when (`☁️ Clear 23:30–00:49, cloud otherwise`), and one with all clear says `☁️ Forecast: clear sky (issued 14:00)`. Past the forecast, sights stay with `☁️ Needs a clear sky; no forecast yet`. Eclipses and moonrise, moonset and moon up are never dropped, but carry the same forecast line. Sunrise, sunset, the twilights, the dark sky, phases, seasons and facts don't change: they hold under any sky.
+
+Timelines mark a sight the forecast hides with `☁️` (`22:43 🪐 Jupiter, S ☁️`). The night's numbers end with how the night looks: clear all night, cloudy all night, or its clear spells.
+
+Google fetches a feed every few hours, so a calendar can lag the forecast by that much. The forecast's issue time on each line shows how fresh it is. The thresholds are in `src/sky/visibility.ts`; fetching and caching are in `src/weather/forecast.ts`.

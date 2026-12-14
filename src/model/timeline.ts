@@ -10,7 +10,8 @@ import { moonEvents, moonEmoji, moonLit, quarterEmoji } from "../sky/moon.ts";
 import type { Place } from "../sky/place.ts";
 import { planetsTonight, type PlanetWindow } from "../sky/planets.ts";
 import { sunDay } from "../sky/sun.ts";
-import { compass } from "../sky/visibility.ts";
+import { BRIGHT_SIGHT_MAGNITUDE, compass, type SightClass } from "../sky/visibility.ts";
+import { sightWeather, type Forecast } from "../weather/forecast.ts";
 import { darkWindow, moonlessWithin } from "../sky/darkness.ts";
 import { band, type BandKind } from "./bands.ts";
 import type { Kind } from "./kinds.ts";
@@ -23,6 +24,10 @@ export interface Moment {
   text: string;
   /** Started before the timeline: listed first, as "…, until 07:25". */
   ongoing?: boolean;
+  /** A planet's brightness, which decides how much cloud hides it. */
+  magnitude?: number;
+  /** When an ongoing moment ends. */
+  until?: number;
 }
 
 export type Half = "morning" | "evening" | "night";
@@ -39,12 +44,22 @@ function planetMoments(place: Place, windows: PlanetWindow[], from: number, to: 
       out.push({
         at: from,
         ongoing: true,
+        until: w.to,
+        magnitude: w.magnitude,
         kind: "planets",
         text: `${S.planet} ${w.planet}, ${where}, until ${clock(w.to, place.zone)}`,
       });
-    // Still visible when the timeline ends: its start only, not a window cut short
-    else if (w.to > to) out.push({ at: w.from, kind: "planets", text: `${S.planet} ${w.planet}, ${where}` });
-    else out.push({ at: w.from, end: w.to, kind: "planets", text: `${S.planet} ${w.planet}, ${where}` });
+    else
+      out.push({
+        at: w.from,
+        until: w.to,
+        magnitude: w.magnitude,
+        kind: "planets",
+        text: `${S.planet} ${w.planet}, ${where}`,
+      });
+    // Its whole window when it fits; still visible when the timeline ends, its start only, not a
+    // window cut short
+    if (w.from >= from && w.to <= to) out.at(-1)!.end = w.to;
   }
   return out;
 }
@@ -87,7 +102,34 @@ export function halfRange(place: Place, date: Temporal.PlainDate, half: Half): [
   return [sun.day.noon, dark ? dark.to : sun.day.end];
 }
 
-export function moments(place: Place, date: Temporal.PlainDate, half: Half): Moment[] {
+/** Sights in a timeline the forecast can hide, by class ("planet": by its brightness). */
+const TIMELINE_SIGHTS: Partial<Record<Kind, SightClass | "planet">> = {
+  planets: "planet",
+  moonless: "faint",
+  "golden-morning": "bright",
+  "golden-evening": "bright",
+  "blue-morning": "bright",
+  "blue-evening": "bright",
+};
+
+/** Marks ☁️ the sights the forecast says clouds will hide all through. */
+function withClouds(list: Moment[], forecast: Forecast | null | undefined): Moment[] {
+  if (!forecast) return list;
+  return list.map((m) => {
+    const sight = m.kind && TIMELINE_SIGHTS[m.kind];
+    if (!sight) return m;
+    const cls = sight === "planet" ? (m.magnitude! <= BRIGHT_SIGHT_MAGNITUDE ? "bright" : "faint") : sight;
+    const hidden = sightWeather(forecast, cls, m.at, m.end ?? m.until ?? m.at + 3600).state === "hidden";
+    return hidden ? { ...m, text: `${m.text} ${S.cloud}` } : m;
+  });
+}
+
+export function moments(
+  place: Place,
+  date: Temporal.PlainDate,
+  half: Half,
+  forecast?: Forecast | null,
+): Moment[] {
   const sun = sunDay(place, date);
   const [from, to] = halfRange(place, date, half);
   const out: Moment[] = [];
@@ -139,7 +181,7 @@ export function moments(place: Place, date: Temporal.PlainDate, half: Half): Mom
   out.push(...moonMoments(place, from, to).filter((m) => m.at >= from && m.at <= to));
   // Ongoing first; then by time, an instant before a period starting the same minute (sunset, then dusk)
   const minute = (t: number) => Math.round(t / 60);
-  return out.sort(
+  return withClouds(out, forecast).sort(
     (a, b) =>
       Number(b.ongoing ?? false) - Number(a.ongoing ?? false) ||
       minute(a.at) - minute(b.at) ||
@@ -165,10 +207,11 @@ export function timelineLines(
   notes?: Partial<Record<Kind, string>>,
   /** A daily event's kinds: their lines are marked 👉 too, with their whole span. */
   mark?: ReadonlySet<Kind>,
+  forecast?: Forecast | null,
 ): string[] {
   const lines: string[] = [];
   let current = date;
-  for (const m of moments(place, date, half)) {
+  for (const m of moments(place, date, half, forecast)) {
     const d = m.ongoing ? date : localDate(m.at, place.zone);
     if (!m.ongoing && Temporal.PlainDate.compare(d, current) > 0) {
       lines.push(dayName(d));

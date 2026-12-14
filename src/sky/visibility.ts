@@ -107,3 +107,42 @@ export function yallopClass(q: number): "A" | "B" | "C" | "D" | "E" | "F" {
   if (q > -0.293) return "E";
   return "F";
 }
+
+// Clouds. An hour of the forecast counts as clear for a sight when the cloud in the way is thin
+// enough. Faint sights (meteors, the Milky Way, faint stars and planets, a thin crescent) need a
+// mostly clear sky: thin high cloud already hides them. Bright ones (Venus, Jupiter, a bright Mars,
+// the low sun's light) shine through high cloud, so only low and mid cloud count for them.
+
+/** Faint sights: total cloud at most this share of the sky. */
+export const CLEAR_FAINT_CLOUD = 30;
+/** Faint sights: haze or mist thinner than this, metres of visibility. */
+export const CLEAR_FAINT_VISIBILITY = 10_000;
+/** Bright sights: low and mid cloud each at most this share. */
+export const CLEAR_BRIGHT_CLOUD = 60;
+/** Bright sights: no fog, metres of visibility. */
+export const CLEAR_BRIGHT_VISIBILITY = 3_000;
+/** A planet at least this bright counts as a bright sight. */
+export const BRIGHT_SIGHT_MAGNITUDE = -1;
+
+export type SightClass = "faint" | "bright";
+
+export interface CloudHour {
+  /** Unix seconds of the hour the values stand for. */
+  at: number;
+  /** Shares of the sky, percent. */
+  total: number;
+  low: number;
+  mid: number;
+  high: number;
+  /** Metres. */
+  visibility: number;
+}
+
+/** Whether an hour's clouds let a sight of that class through. */
+export function clearFor(hour: CloudHour, cls: SightClass): boolean {
+  return cls === "faint"
+    ? hour.total <= CLEAR_FAINT_CLOUD && hour.visibility >= CLEAR_FAINT_VISIBILITY
+    : hour.low <= CLEAR_BRIGHT_CLOUD &&
+        hour.mid <= CLEAR_BRIGHT_CLOUD &&
+        hour.visibility >= CLEAR_BRIGHT_VISIBILITY;
+}

@@ -4,7 +4,8 @@ Calendar feeds and an API for the sky and the year at one place, as seen with pl
 
 ## Layout
 
-- `src/sky/`: astronomy for a place, in Unix seconds and degrees. `astro.ts` is the only file that calls Astronomy Engine. `solar-day.ts` assigns crossings to dates (the transit nearest local noon); `sun.ts`, `moon.ts`, `planets.ts`, `eclipses.ts`, `darkness.ts`, `crescent.ts`, `showers.ts`, `alignments.ts`; `instants.ts` reads `tables/instants.json` (DE442 phases, seasons, cross-quarters, lunar eclipse peaks). `visibility.ts` holds every naked-eye threshold, each with its source.
+- `src/sky/`: astronomy for a place, in Unix seconds and degrees. `astro.ts` is the only file that calls Astronomy Engine. `solar-day.ts` assigns crossings to dates (the transit nearest local noon); `sun.ts`, `moon.ts`, `planets.ts`, `eclipses.ts`, `darkness.ts`, `crescent.ts`, `showers.ts`, `alignments.ts`; `instants.ts` reads `tables/instants.json` (DE442 phases, seasons, cross-quarters, lunar eclipse peaks). `visibility.ts` holds every naked-eye threshold, each with its source, cloud thresholds included.
+- `src/weather/forecast.ts`: Open-Meteo's cloud forecast, fetched and cached by the server; the only outside call it makes.
 - `src/calendar/`: date-level facts: `facts.ts` (sunsets turning, 12 h of daylight, polar periods, meteorological seasons), `milestones.ts`, `clocks.ts`, `progress.ts` (day-of-year-calendar's text).
 - `src/model/`: `kinds.ts` (the catalog and its aliases), `bands.ts` (twilight and photo bands), `timeline.ts`, `events.ts` (every kind's events, titles and descriptions), `feed.ts`.
 - `src/render/`: `texts.ts` (every user-facing string), `symbols.ts` (one meaning per emoji), `format.ts`, `bar.ts`, `width.ts`, `ical.ts`.

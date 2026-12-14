@@ -270,3 +270,14 @@ export const KIND_LABELS = {
   week: "Weekly summary",
   progress: "Day, week and year progress",
 } as const;
+
+/** The cloud forecast's lines (src/weather/forecast.ts): $1 the times, $2 when it was issued. */
+export const WEATHER = {
+  clear: "Forecast: clear sky (issued $2)",
+  spell: "Clear $1, cloud otherwise",
+  spells: "Clear $1",
+  hidden: "Forecast: likely hidden by cloud",
+  unknown: "Needs a clear sky; no forecast yet",
+  nightClear: "Clear all night (forecast $2)",
+  nightCloudy: "Cloudy all night (forecast $2)",
+} as const;

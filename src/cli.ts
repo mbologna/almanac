@@ -16,6 +16,7 @@ import { buildFeed } from "./model/feed.ts";
 import { summaryLine, timelineLines } from "./model/timeline.ts";
 import { bar } from "./render/bar.ts";
 import { day as dayName } from "./render/format.ts";
+import { weatherSource } from "./weather/forecast.ts";
 
 const HELP = `almanac: the sky and the year for one place, as seen with plain eyes
 
@@ -86,6 +87,7 @@ export async function main(
           revision: process.env.K_REVISION ?? process.env.REVISION,
           raw,
           save: savedConfigFile() ? (next) => saveConfig(next) : undefined,
+          weather: weatherSource(),
         });
         const server = serve({ fetch: app.fetch, port, hostname: "0.0.0.0" });
         console.log(
@@ -98,15 +100,16 @@ export async function main(
       }
       case "day": {
         const date = rest[0] ? Temporal.PlainDate.from(rest[0]) : today(config);
+        const forecast = config.weather ? await weatherSource().forecast(config.place) : undefined;
         const b = bar(config.place, date);
         const lines = [
           `${config.place.name}, ${dayName(date)} ${date.year}`,
           b.cells,
           "",
-          ...timelineLines(config.place, date, "morning"),
+          ...timelineLines(config.place, date, "morning", undefined, undefined, undefined, forecast),
           summaryLine(config.place, date, "morning"),
           "",
-          ...timelineLines(config.place, date, "evening"),
+          ...timelineLines(config.place, date, "evening", undefined, undefined, undefined, forecast),
           summaryLine(config.place, date, "evening"),
         ];
         out(lines.join("\n") + "\n");
@@ -142,7 +145,8 @@ export async function main(
             `no feed "${name}"; the configuration has ${Object.keys(config.feeds).join(", ")}`,
           );
         const days = values.days ? Number(values.days) : 7;
-        out(buildFeed(config, { ...feed, past: 0, days }, token(false), Date.now() / 1000));
+        const forecast = config.weather ? await weatherSource().forecast(config.place) : undefined;
+        out(buildFeed(config, { ...feed, past: 0, days }, token(false), Date.now() / 1000, forecast));
         return 0;
       }
       case "feeds": {

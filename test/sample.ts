@@ -4,6 +4,7 @@ import { parseConfig, type Config } from "../src/config/config.ts";
 import { ALIASES } from "../src/model/kinds.ts";
 import { feedEventList } from "../src/model/feed.ts";
 import type { CalEvent } from "../src/model/events.ts";
+import type { Forecast } from "../src/weather/forecast.ts";
 
 export const PLACES = [
   { name: "Bergamo", lat: 45.69, lon: 9.67, tz: "Europe/Rome", elev: 0 },
@@ -15,6 +16,23 @@ export const PLACES = [
 ];
 
 export const NOW = Date.parse("2026-12-09T08:00:00Z") / 1000;
+
+/** Three days of a sky that clears and clouds over every few hours, so that the sample has every
+ * kind of cloud line: clear, clear spells, hidden, and none past the forecast. */
+export const CLOUDS: Forecast = {
+  issued: NOW,
+  hours: Array.from({ length: 72 }, (_, i) => {
+    const cloudy = i % 5 < 2;
+    return {
+      at: NOW + i * 3600,
+      total: cloudy ? 100 : 0,
+      low: cloudy ? 100 : 0,
+      mid: 0,
+      high: 0,
+      visibility: 30_000,
+    };
+  }),
+};
 
 export function sampleConfig(place: (typeof PLACES)[number]): Config {
   return parseConfig({
@@ -36,7 +54,8 @@ export function sampleEvents(): CalEvent[] {
   const out: CalEvent[] = [];
   for (const place of PLACES) {
     const config = sampleConfig(place);
-    for (const feed of Object.values(config.feeds)) out.push(...feedEventList(config, feed, "secret", NOW));
+    for (const feed of Object.values(config.feeds))
+      out.push(...feedEventList(config, feed, "secret", NOW, CLOUDS));
   }
   return out;
 }

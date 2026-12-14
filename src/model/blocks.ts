@@ -3,9 +3,10 @@
 // change since yesterday, a track between the year's extremes, the turn ahead and the date on the
 // other side of the solstice that's as long. The night adds what the moon does to it.
 import { extremes, bounds, lengthOn, mirror, nextTurn, shares, track, type Span } from "../calendar/year.ts";
-import { duration, shortDate, signed } from "../render/format.ts";
+import { clock, duration, shortDate, signed } from "../render/format.ts";
 import { SYMBOLS as S } from "../render/symbols.ts";
-import { BLOCKS, fill } from "../render/texts.ts";
+import { BLOCKS, WEATHER, fill } from "../render/texts.ts";
+import { sightWeather, type Forecast } from "../weather/forecast.ts";
 import { darkWindow, moonlessWithin } from "../sky/darkness.ts";
 import { moonEmoji, moonLit } from "../sky/moon.ts";
 import type { Place } from "../sky/place.ts";
@@ -63,8 +64,13 @@ export function dayBlock(place: Place, date: Temporal.PlainDate): string[] | nul
   ];
 }
 
-/** The night's numbers and what the moon does to it, or null without a sunset and a sunrise. */
-export function nightBlock(place: Place, date: Temporal.PlainDate): string[] | null {
+/** The night's numbers, what the moon does to it and what the forecast expects of it, or null
+ * without a sunset and a sunrise. */
+export function nightBlock(
+  place: Place,
+  date: Temporal.PlainDate,
+  forecast?: Forecast | null,
+): string[] | null {
   const length = lengthOn(place, date, "night");
   const before = lengthOn(place, date.subtract({ days: 1 }), "night");
   if (length === null) return null;
@@ -76,7 +82,35 @@ export function nightBlock(place: Place, date: Temporal.PlainDate): string[] | n
     ...(before === null ? [] : [change(length, before, "night")]),
     ...yearLines(place, date, "night", length),
     ...moonLine(place, date),
+    ...cloudLine(place, date, forecast),
   ];
+}
+
+/** The forecast for the dark hours (sunset to sunrise in a night that never gets dark), if it
+ * reaches that far: clear all night, cloudy all night, or the clear spells. */
+export function cloudLine(place: Place, date: Temporal.PlainDate, forecast?: Forecast | null): string[] {
+  if (!forecast) return [];
+  const sun = sunDay(place, date);
+  const next = sunDay(place, date.add({ days: 1 }));
+  const dark = darkWindow(place, date);
+  const from = dark?.from ?? sun.sunset;
+  const to = dark?.to ?? next.sunrise;
+  if (from === null || to === null) return [];
+  const w = sightWeather(forecast, "faint", from, to);
+  const issued = clock(forecast.issued, place.zone);
+  const span = ([a, b]: [number, number]) => `${clock(a, place.zone)}–${clock(b, place.zone)}`;
+  switch (w.state) {
+    case "unknown":
+      return [];
+    case "clear":
+      return [`${S.cloud} ${fill(WEATHER.nightClear, "", issued)}`];
+    case "hidden":
+      return [`${S.cloud} ${fill(WEATHER.nightCloudy, "", issued)}`];
+    case "gaps": {
+      const spells = w.spells.slice(0, 2).map(span);
+      return [`${S.cloud} ${fill(spells.length > 1 ? WEATHER.spells : WEATHER.spell, spells.join(", "))}`];
+    }
+  }
 }
 
 /** What the moon does to the dark hours, in one line; none for a night that never gets dark. */
