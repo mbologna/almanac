@@ -5,6 +5,7 @@
 import { html, raw } from "hono/html";
 import type { HtmlEscapedString } from "hono/utils/html";
 import type { Config, FeedConfig } from "../config/config.ts";
+import type { Forecast } from "../weather/forecast.ts";
 import { KINDS, type Kind } from "../model/kinds.ts";
 import { KIND_LABELS } from "../render/texts.ts";
 import { KIND_GROUPS, PRESETS } from "./settings.ts";
@@ -96,6 +97,8 @@ export interface SettingsState {
   /** The configuration document, shown to copy when the server can't save it. */
   raw: unknown;
   saved?: boolean;
+  /** The cloud forecast the preview uses. */
+  forecast?: Forecast | null;
   error?: string;
 }
 
@@ -204,6 +207,20 @@ function placeFields(config: Config): Html {
           >`,
       )}
     </fieldset>
+
+    <h4>Weather</h4>
+    <label
+      ><input type="checkbox" name="weather" value="1" ${config.weather ? raw("checked") : ""} /> Leave out
+      what clouds will hide</label
+    >
+    <p>
+      <small
+        >Over the next three days, planets, meteor showers, the crescent, the Milky Way, moonless hours and
+        golden and blue hour drop out of the calendars when Open-Meteo's cloud forecast says you won't see
+        them; the rest say when the clear spells are. Further ahead they show as visible if the sky is clear.
+        Eclipses and the moon stay, with the forecast. The server sends your coordinates to Open-Meteo.</small
+      >
+    </p>
   </article>`;
 }
 
@@ -265,9 +282,15 @@ const SHAPES = { instant: "moment", period: "period", day: "all day" } as const;
 
 /** The next week as a calendar's schedule view: dates, all-day events first, each event's type and
  * its description as calendars show it, in a box as wide as macOS Calendar's popover. */
-function preview(config: Config, feed: FeedConfig, token: string, now: number): Html {
+function preview(
+  config: Config,
+  feed: FeedConfig,
+  token: string,
+  now: number,
+  forecast: Forecast | null | undefined,
+): Html {
   const zone = config.place.zone;
-  const events = feedEventList(config, { ...feed, past: 0, days: 6 }, token, now);
+  const events = feedEventList(config, { ...feed, past: 0, days: 6 }, token, now, forecast);
   const byDate = new Map<string, typeof events>();
   for (const e of events) {
     const d = (e.shape === "day" ? e.date : localDate(e.start, zone)).toString();
@@ -351,7 +374,7 @@ export function feedsPage(
                 : ""
             }`
       }
-      ${preview(config, feed, token, now)}
+      ${preview(config, feed, token, now, state.forecast)}
       <footer>
         <label class="remove"
           ><input type="checkbox" name="feed.${link.name}.remove" value="1" data-remove /> Remove this
@@ -440,7 +463,7 @@ function sunClass(altitude: number): string {
   return "sun-night";
 }
 
-function daySvg(place: Place, date: Temporal.PlainDate, now: number): string {
+function daySvg(place: Place, date: Temporal.PlainDate, now: number, forecast?: Forecast | null): string {
   const start = date.toZonedDateTime({ timeZone: place.zone }).epochMilliseconds / 1000;
   const end = date.add({ days: 1 }).toZonedDateTime({ timeZone: place.zone }).epochMilliseconds / 1000;
   const x = (t: number) => (((Math.min(Math.max(t, start), end) - start) / (end - start)) * W).toFixed(1);
@@ -509,6 +532,16 @@ function daySvg(place: Place, date: Temporal.PlainDate, now: number): string {
     rows.push(labelled("planet", w.from, w.to, w.planet));
     y += ROW;
   }
+  // The cloud forecast: an hour's cell as grey as the sky is cloudy, where it reaches
+  const hours = (forecast?.hours ?? []).filter((h) => h.at + 1800 > start && h.at - 1800 < end);
+  if (hours.length) {
+    for (const h of hours)
+      rows.push(
+        `<rect class="cloud" x="${x(h.at - 1800)}" y="${y}" width="${(+x(h.at + 1800) - +x(h.at - 1800)).toFixed(1)}" height="${ROW - 6}" fill-opacity="${(h.total / 100).toFixed(2)}"><title>${h.total}% cloud</title></rect>`,
+      );
+    rows.push(`<text class="beside" x="4" y="${y + 12}">Cloud</text>`);
+    y += ROW;
+  }
   // Hours, every 3
   const ticks: string[] = [];
   for (let h = 0; h <= 24; h += 3) {
@@ -522,10 +555,15 @@ function daySvg(place: Place, date: Temporal.PlainDate, now: number): string {
   return `<svg class="day" viewBox="0 0 ${W} ${y + 20}" role="img" aria-label="The day's light, moon and planets">${parts.join("")}${rows.join("")}${ticks.join("")}${marker}</svg>`;
 }
 
-export function dayPage(config: Config, date: Temporal.PlainDate, now: number): Html {
+export function dayPage(
+  config: Config,
+  date: Temporal.PlainDate,
+  now: number,
+  forecast?: Forecast | null,
+): Html {
   const place = config.place;
   const sun = sunDay(place, date);
-  const lines = [...moments(place, date, "morning"), ...moments(place, date, "evening")];
+  const lines = [...moments(place, date, "morning", forecast), ...moments(place, date, "evening", forecast)];
   const prev = date.subtract({ days: 1 });
   const next = date.add({ days: 1 });
   return layout(
@@ -542,7 +580,7 @@ export function dayPage(config: Config, date: Temporal.PlainDate, now: number): 
           <li><a href="/day?date=${next}">${dayName(next)} →</a></li>
         </ul>
       </nav>
-      <figure>${raw(daySvg(place, date, now))}</figure>
+      <figure>${raw(daySvg(place, date, now, forecast))}</figure>
       <table class="timeline">
         <tbody>
           ${lines.map((m, i) => {
@@ -641,7 +679,7 @@ svg.day { width: 100%; height: auto; font: 12px system-ui, sans-serif; }
 svg.day .sun-day { fill: var(--sun-day); } svg.day .sun-civil { fill: var(--sun-civil); }
 svg.day .sun-nautical { fill: var(--sun-nautical); } svg.day .sun-astro { fill: var(--sun-astro); }
 svg.day .sun-night { fill: var(--sun-night); } svg.day .golden { fill: var(--golden); } svg.day .blue { fill: var(--blue); }
-svg.day .moon { fill: var(--moon); } svg.day .planet { fill: var(--planet); }
+svg.day .moon { fill: var(--moon); } svg.day .planet { fill: var(--planet); } svg.day .cloud { fill: #8a8f99; }
 svg.day text { fill: #222; } svg.day text.beside { fill: currentColor; } svg.day .hour { fill: currentColor; text-anchor: middle; }
 svg.day .tick { stroke: currentColor; stroke-opacity: 0.25; } svg.day .now { stroke: #d33; stroke-width: 2; }
 table.kinds td:last-child { width: 14rem; } table.kinds select { margin: 0; padding-block: 0.3rem; }

@@ -4,6 +4,8 @@ import { main } from "../src/cli.ts";
 
 const config = JSON.stringify({
   place: { name: "Bergamo", lat: 45.69, lon: 9.67, tz: "Europe/Rome" },
+  // The commands would fetch a cloud forecast: tests stay offline
+  weather: false,
   feeds: {
     sun: { events: ["civil-dawn", "civil-dusk"] },
     alerts: { mode: "alerts", alerts: { sunset: 30 } },

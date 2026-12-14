@@ -56,6 +56,9 @@ const configSchema = z
       })
       .strict(),
     sky: z.enum(Object.keys(SKIES) as [Sky, ...Sky[]]).default("suburban"),
+    /** Leave out the sights Open-Meteo's cloud forecast says clouds will hide (the server sends it
+     * the place's coordinates). False: no outside calls, clear skies assumed. */
+    weather: z.boolean().default(true),
     /** No longer used, as in a feed. */
     detail: z.enum(["lean", "full"]).optional(),
     align: z
@@ -107,6 +110,7 @@ export interface FeedConfig {
 export interface Config {
   place: Place;
   sky: Sky;
+  weather: boolean;
   align: { bearing: number; name?: string; horizon: number }[];
   feeds: Record<string, FeedConfig>;
 }
@@ -179,7 +183,7 @@ export function parseConfig(input: unknown): Config {
       days: f.days ?? c.days,
     };
   }
-  return { place, sky: c.sky, align: c.align, feeds };
+  return { place, sky: c.sky, weather: c.weather, align: c.align, feeds };
 }
 
 /** Where the dashboard saves the configuration, if ALMANAC_DATA names a writable directory. */

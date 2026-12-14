@@ -10,6 +10,8 @@ import { etag } from "hono/etag";
 import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
 import { ConfigError, type Config } from "../config/config.ts";
+import type { Place } from "../sky/place.ts";
+import type { Forecast, WeatherSource } from "../weather/forecast.ts";
 import { buildFeed } from "../model/feed.ts";
 import { createApi, feedLinks } from "./api.ts";
 import { feedKey, pause, same, SESSION_DAYS, sessionSecret } from "./auth.ts";
@@ -36,6 +38,8 @@ export interface AppOptions {
   raw?: unknown;
   /** Checks and stores a changed configuration document; without it the settings are read-only. */
   save?: (raw: unknown) => Config;
+  /** The cloud forecast, when the configuration's `weather` is on; without it, clear skies. */
+  weather?: WeatherSource;
 }
 
 /** A browser file: from the image's /app/assets, or from node_modules in development (read by path:
@@ -116,6 +120,11 @@ export function createApp(initial: Config, token: string, options: AppOptions = 
   app.get("/assets/app.css", (c) => c.body(APP_CSS, 200, { "content-type": "text/css; charset=utf-8" }));
   app.get("/assets/app.js", (c) => c.body(APP_JS, 200, { "content-type": "text/javascript; charset=utf-8" }));
 
+  /** The forecast for a place: undefined with weather off (nothing changes), null when there is
+   * none to be had (sights say they need a clear sky). */
+  const forecastFor = async (place: Place): Promise<Forecast | null | undefined> =>
+    config.weather && options.weather ? options.weather.forecast(place) : undefined;
+
   // --- Feeds: the key in the path is the feed's own secret
   const cache = new Map<string, { day: string; body: string }>();
   app.get("/feeds/:key/:file", etag(), async (c) => {
@@ -126,15 +135,17 @@ export function createApp(initial: Config, token: string, options: AppOptions = 
       return c.text("Not found", 404);
     }
     log(`feed ${feed.name} fetched by ${c.req.header("user-agent") ?? "an unnamed client"}`);
-    // Built once a day: the window and DTSTAMP move with the date, not the minute
+    // Built once a day and for each new forecast: the window and DTSTAMP move with the date, the
+    // sights with the forecast (about hourly)
     const t = now();
-    const day = Temporal.Instant.fromEpochMilliseconds(Math.floor(t * 1000))
+    const forecast = await forecastFor(config.place);
+    const day = `${Temporal.Instant.fromEpochMilliseconds(Math.floor(t * 1000))
       .toZonedDateTimeISO(config.place.zone)
       .toPlainDate()
-      .toString();
+      .toString()}|${forecast?.issued ?? forecast}`;
     let hit = cache.get(feed.name);
     if (!hit || hit.day !== day) {
-      hit = { day, body: buildFeed(config, feed, token, Math.floor(t / 86400) * 86400) };
+      hit = { day, body: buildFeed(config, feed, token, Math.floor(t / 86400) * 86400, forecast) };
       cache.set(feed.name, hit);
     }
     return c.body(hit.body, 200, {
@@ -185,6 +196,7 @@ export function createApp(initial: Config, token: string, options: AppOptions = 
     token,
     now,
     base: publicBase,
+    forecast: forecastFor,
   });
   app.use("/v1/*", ownerOnly(false));
   app.route("/v1", api);
@@ -228,21 +240,23 @@ export function createApp(initial: Config, token: string, options: AppOptions = 
     }),
   );
 
-  const dashboardPage = (c: HonoContext, state: { saved?: boolean; error?: string } = {}) =>
+  const dashboardPage = async (c: HonoContext, state: { saved?: boolean; error?: string } = {}) =>
     feedsPage(config, feedLinks({ config, token }, publicBase(c.req.url, c.req.raw.headers)), token, now(), {
       writable: options.save !== undefined,
       raw,
+      forecast: await forecastFor(config.place),
       ...state,
     });
   app.use("/", ownerOnly(true));
-  app.get("/", (c) => c.html(dashboardPage(c, { saved: c.req.query("saved") !== undefined })));
+  app.get("/", async (c) => c.html(await dashboardPage(c, { saved: c.req.query("saved") !== undefined })));
   app.use("/settings", ownerOnly(true));
   app.post("/settings", async (c) => {
     // The session cookie is SameSite=Strict; a form the browser says came from another site is
     // refused as well (with no-referrer, Chrome sends "Origin: null", so the origin can't tell)
     const site = c.req.header("sec-fetch-site");
     if (site && site !== "same-origin") return c.text("Forbidden", 403);
-    if (!options.save) return c.html(dashboardPage(c, { error: "This server can't save settings." }), 409);
+    if (!options.save)
+      return c.html(await dashboardPage(c, { error: "This server can't save settings." }), 409);
     try {
       const next = applySettings(raw, config, await c.req.parseBody({ all: true }));
       config = options.save(next);
@@ -252,11 +266,11 @@ export function createApp(initial: Config, token: string, options: AppOptions = 
       return c.redirect("/?saved");
     } catch (e) {
       if (!(e instanceof ConfigError)) throw e;
-      return c.html(dashboardPage(c, { error: e.message }), 400);
+      return c.html(await dashboardPage(c, { error: e.message }), 400);
     }
   });
   app.use("/day", ownerOnly(true));
-  app.get("/day", (c) => {
+  app.get("/day", async (c) => {
     const q = c.req.query("date");
     const today = Temporal.Instant.fromEpochMilliseconds(Math.floor(now() * 1000))
       .toZonedDateTimeISO(config.place.zone)
@@ -267,7 +281,7 @@ export function createApp(initial: Config, token: string, options: AppOptions = 
     } catch {
       return c.text("date: YYYY-MM-DD", 400);
     }
-    return c.html(dayPage(config, date, now()));
+    return c.html(dayPage(config, date, now(), await forecastFor(config.place)));
   });
   app.use("/month", ownerOnly(true));
   app.get("/month", async (c) => {

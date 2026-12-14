@@ -25,8 +25,10 @@ import {
   PRACTICAL,
   TITLES,
   TWILIGHT_MOMENTS,
+  WEATHER,
   fill,
 } from "../render/texts.ts";
+import { sightWeather, type Forecast, type SightWeather } from "../weather/forecast.ts";
 import { alignmentEvents, type Alignment } from "../sky/alignments.ts";
 import { DAY, HOUR } from "../sky/astro.ts";
 import { crescents } from "../sky/crescent.ts";
@@ -39,7 +41,14 @@ import { placeKey, type Place } from "../sky/place.ts";
 import { planetsTonight } from "../sky/planets.ts";
 import { showerNights } from "../sky/showers.ts";
 import { sunDay } from "../sky/sun.ts";
-import { brightness, compass, height, type Sky } from "../sky/visibility.ts";
+import {
+  BRIGHT_SIGHT_MAGNITUDE,
+  brightness,
+  compass,
+  height,
+  type SightClass,
+  type Sky,
+} from "../sky/visibility.ts";
 import { band, BANDS, type BandKind } from "./bands.ts";
 import { KINDS, MORNING, type Kind, type Shape } from "./kinds.ts";
 import { summaryLine, timelineLines, type Half } from "./timeline.ts";
@@ -56,6 +65,8 @@ export interface Context {
   secret: string;
   /** Titles and times only, no timelines: the items a daily event sums up. */
   bare?: boolean;
+  /** The cloud forecast: sights it says clouds will hide are left out. None: clear skies assumed. */
+  forecast?: Forecast | null;
 }
 
 export interface CalEvent {
@@ -141,7 +152,11 @@ function carries(ctx: Context, kind: Kind, half: Half): boolean {
 
 /** The numbers that close a half's timeline: the full block on its carrier, else one summary line. */
 function closing(ctx: Context, date: Temporal.PlainDate, half: Half, full: boolean): string[] {
-  const block = full ? (half === "morning" ? dayBlock(ctx.place, date) : nightBlock(ctx.place, date)) : null;
+  const block = full
+    ? half === "morning"
+      ? dayBlock(ctx.place, date)
+      : nightBlock(ctx.place, date, ctx.forecast)
+    : null;
   return block ?? [summaryLine(ctx.place, date, half)];
 }
 
@@ -163,7 +178,7 @@ function timed(
   return [
     ...head,
     ...barLines(ctx, date),
-    ...timelineLines(ctx.place, date, half, { kind, at: start }, BAND_NOTES),
+    ...timelineLines(ctx.place, date, half, { kind, at: start }, BAND_NOTES, undefined, ctx.forecast),
     ...closing(ctx, date, half, carries(ctx, kind, half)),
     ...aboutLines(about),
   ].join("\n");
@@ -986,7 +1001,87 @@ export function feedEvents(
     dayEvents(ctx, kinds, d, extra, out);
   }
   rangeEvents(ctx, kinds, first, last, out);
-  return out.sort((a, b) => a.start - b.start || a.kind.localeCompare(b.kind));
+  return withWeather(ctx, out).sort((a, b) => a.start - b.start || a.kind.localeCompare(b.kind));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Weather: sights the forecast says clouds will hide are left out; the rest say what it expects
+
+/** Sights: left out when the forecast says clouds hide them. */
+const SIGHTS: Partial<Record<Kind, SightClass | "planet">> = {
+  planets: "planet",
+  showers: "faint",
+  crescent: "faint",
+  milkyway: "faint",
+  moonless: "faint",
+  "golden-morning": "bright",
+  "golden-evening": "bright",
+  "blue-morning": "bright",
+  "blue-evening": "bright",
+};
+
+/** Worth knowing under any sky, so kept, with what the forecast expects. */
+const NOTED: Partial<Record<Kind, SightClass>> = {
+  "lunar-eclipse": "bright",
+  "solar-eclipse": "bright",
+  moonrise: "bright",
+  moonset: "bright",
+  moonup: "bright",
+};
+
+/** A planet's class by its brightness. */
+export function planetClass(magnitude: number): SightClass {
+  return magnitude <= BRIGHT_SIGHT_MAGNITUDE ? "bright" : "faint";
+}
+
+/** The ☁️ line for a sight or a noted event, or null for none. */
+function cloudLine(ctx: Context, weather: SightWeather, noted: boolean): string | null {
+  const issued = ctx.forecast ? at(ctx, ctx.forecast.issued) : "";
+  const span = ([a, b]: [number, number]) => `${at(ctx, a)}–${at(ctx, b)}`;
+  switch (weather.state) {
+    case "unknown":
+      return noted ? null : `${S.cloud} ${WEATHER.unknown}`;
+    case "clear":
+      return `${S.cloud} ${fill(WEATHER.clear, "", issued)}`;
+    case "hidden":
+      return noted ? `${S.cloud} ${fill(WEATHER.hidden, "", issued)}` : null;
+    case "gaps": {
+      const spells = weather.spells.slice(0, 2).map(span);
+      return `${S.cloud} ${spells.length > 1 ? fill(WEATHER.spells, spells.join(", ")) : fill(WEATHER.spell, spells[0]!)}`;
+    }
+  }
+}
+
+/** Leaves out the sights clouds will hide, and adds the forecast's line under the 💡 line of the
+ * rest. Without a forecast at all (weather off, or none to be had), nothing changes. */
+function withWeather(ctx: Context, events: CalEvent[]): CalEvent[] {
+  if (ctx.forecast === undefined) return events;
+  const out: CalEvent[] = [];
+  for (const e of events) {
+    if (e.kind === "daily") {
+      out.push(e);
+      continue;
+    }
+    const sight = SIGHTS[e.kind];
+    const noted = NOTED[e.kind];
+    if (!sight && !noted) {
+      out.push(e);
+      continue;
+    }
+    const cls = sight === "planet" ? planetClass(e.data.magnitude as number) : (sight ?? noted)!;
+    const weather = sightWeather(ctx.forecast, cls, e.start, e.end ?? e.start + 60);
+    if (sight && weather.state === "hidden") continue;
+    const line = cloudLine(ctx, weather, !sight);
+    if (!line || !e.description) {
+      out.push(e);
+      continue;
+    }
+    const lines = e.description.split("\n");
+    const i = lines.findIndex((l) => l.startsWith(S.practical));
+    lines.splice(i + 1, 0, line);
+    out.push({ ...e, description: lines.join("\n") });
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1086,9 +1181,9 @@ export function dailyEvents(
       });
     lines.push(
       ...barLines(ctx, date),
-      ...timelineLines(ctx.place, date, "morning", undefined, BAND_NOTES, mark),
+      ...timelineLines(ctx.place, date, "morning", undefined, BAND_NOTES, mark, ctx.forecast),
       ...closing(ctx, date, "morning", true),
-      ...timelineLines(ctx.place, date, "evening", undefined, BAND_NOTES, mark),
+      ...timelineLines(ctx.place, date, "evening", undefined, BAND_NOTES, mark, ctx.forecast),
       ...closing(ctx, date, "evening", true),
     );
     out.push({

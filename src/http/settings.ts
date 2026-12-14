@@ -79,6 +79,7 @@ export function applySettings(raw: unknown, config: Config, form: Form): Raw {
     elev: Math.round((number(form, "place.ground") || 0) + 3 * (number(form, "place.floor") || 0)),
   };
   if (text(form, "sky")) next.sky = text(form, "sky");
+  next.weather = text(form, "weather") === "1";
   // Descriptions are always complete now: an older configuration's detail level goes
   delete next.detail;
   for (const feed of Object.values(next.feeds ?? {})) delete feed.detail;
