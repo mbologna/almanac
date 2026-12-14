@@ -5,7 +5,9 @@
 import { html, raw } from "hono/html";
 import type { HtmlEscapedString } from "hono/utils/html";
 import type { Config, FeedConfig } from "../config/config.ts";
-import type { Forecast } from "../weather/forecast.ts";
+import { sightWeather, type Forecast } from "../weather/forecast.ts";
+import { planetClass } from "../model/events.ts";
+import { SYMBOLS } from "../render/symbols.ts";
 import { KINDS, type Kind } from "../model/kinds.ts";
 import { KIND_LABELS } from "../render/texts.ts";
 import { KIND_GROUPS, PRESETS } from "./settings.ts";
@@ -529,7 +531,9 @@ function daySvg(place: Place, date: Temporal.PlainDate, now: number, forecast?: 
   // Planets visible tonight and this morning
   for (const w of [...planetsTonight(place, date.subtract({ days: 1 })), ...planetsTonight(place, date)]) {
     if (w.to < start || w.from > end) continue;
-    rows.push(labelled("planet", w.from, w.to, w.planet));
+    const cls = planetClass(w.magnitude);
+    const hidden = sightWeather(forecast, cls, w.from, w.to).state === "hidden";
+    rows.push(labelled("planet", w.from, w.to, hidden ? `${w.planet} ${SYMBOLS.cloud}` : w.planet));
     y += ROW;
   }
   // The cloud forecast: an hour's cell as grey as the sky is cloudy, where it reaches
@@ -679,7 +683,7 @@ svg.day { width: 100%; height: auto; font: 12px system-ui, sans-serif; }
 svg.day .sun-day { fill: var(--sun-day); } svg.day .sun-civil { fill: var(--sun-civil); }
 svg.day .sun-nautical { fill: var(--sun-nautical); } svg.day .sun-astro { fill: var(--sun-astro); }
 svg.day .sun-night { fill: var(--sun-night); } svg.day .golden { fill: var(--golden); } svg.day .blue { fill: var(--blue); }
-svg.day .moon { fill: var(--moon); } svg.day .planet { fill: var(--planet); } svg.day .cloud { fill: #8a8f99; }
+svg.day .moon { fill: var(--moon); } svg.day .planet { fill: var(--planet); } svg.day .cloud { fill: #8a8f99; stroke: currentColor; stroke-opacity: 0.15; }
 svg.day text { fill: #222; } svg.day text.beside { fill: currentColor; } svg.day .hour { fill: currentColor; text-anchor: middle; }
 svg.day .tick { stroke: currentColor; stroke-opacity: 0.25; } svg.day .now { stroke: #d33; stroke-width: 2; }
 table.kinds td:last-child { width: 14rem; } table.kinds select { margin: 0; padding-block: 0.3rem; }
