@@ -14,9 +14,10 @@ const utc = (iso: string) => Date.parse(iso) / 1000;
 const shower = (name: string): Shower => SHOWERS.find((s) => s.name === name)!;
 const year = (y: number) => [utc(`${y}-01-01T00:00Z`), utc(`${y + 1}-01-01T00:00Z`)] as const;
 
-function nights(p: typeof bergamo, y: number, sky: Sky): Map<string, ShowerNight> {
+/** A year's shower nights; `minimum` 0 keeps the weak ones, to see the rate formula at work. */
+function nights(p: typeof bergamo, y: number, sky: Sky, minimum?: number): Map<string, ShowerNight> {
   const [start, stop] = year(y);
-  return new Map(showerNights(p, start, stop, sky).map((n) => [n.name, n]));
+  return new Map(showerNights(p, start, stop, sky, minimum).map((n) => [n.name, n]));
 }
 
 const hhmm = (t: number, zone: string) =>
@@ -78,29 +79,29 @@ describe("meteor showers seen by eye", () => {
     }
   });
 
-  it("leaves out the weak showers under a city sky, which a dark sky shows", () => {
-    const city = nights(bergamo, 2026, "city");
-    assert.deepEqual([...city.keys()], ["Perseids", "Geminids"]);
-    assert.ok(!city.has("Lyrids") && !city.has("Ursids"));
-    assert.ok(nights(bergamo, 2026, "dark").has("Lyrids"));
+  it("lists only showers with 20 meteors an hour or more: none from a city, the big two from a suburb", () => {
+    assert.deepEqual([...nights(bergamo, 2026, "city").keys()], []);
+    assert.deepEqual([...nights(bergamo, 2026, "suburban").keys()], ["Perseids", "Geminids"]);
+    assert.ok(!nights(bergamo, 2026, "dark").has("Lyrids"), "the Lyrids never reach 20 an hour");
+    assert.ok(nights(bergamo, 2026, "dark", 0).has("Lyrids"), "though a dark sky shows a few");
   });
 
   it("shows a southern shower better from Sydney than from Bergamo", () => {
     // 2027 Southern Delta Aquariids under a moonless dark sky: the radiant culminates 72° up at
     // Sydney but only 28° at Bergamo
-    const south = nights(sydney, 2027, "dark").get("Southern Delta Aquariids")!;
-    const north = nights(bergamo, 2027, "dark").get("Southern Delta Aquariids")!;
+    const south = nights(sydney, 2027, "dark", 0).get("Southern Delta Aquariids")!;
+    const north = nights(bergamo, 2027, "dark", 0).get("Southern Delta Aquariids")!;
     assert.ok(south.best.radiantAltitude > 70 && north.best.radiantAltitude < 30);
     assert.ok(south.best.rate > 1.5 * north.best.rate, `${south.best.rate} vs ${north.best.rate}`);
     // The Eta Aquariids' radiant only clears 20° at Bergamo after dawn has begun
-    assert.ok(nights(sydney, 2026, "dark").has("Eta Aquariids"));
-    assert.ok(!nights(bergamo, 2026, "dark").has("Eta Aquariids"));
+    assert.ok(nights(sydney, 2026, "dark", 0).has("Eta Aquariids"));
+    assert.ok(!nights(bergamo, 2026, "dark", 0).has("Eta Aquariids"));
   });
 
   it("counts fewer meteors when a bright moon is up", () => {
     // The Geminids under a 5% moon (2028) and an almost full one up all night (2027)
-    const dark = nights(bergamo, 2028, "suburban").get("Geminids")!;
-    const moonlit = nights(bergamo, 2027, "suburban").get("Geminids")!;
+    const dark = nights(bergamo, 2028, "suburban", 0).get("Geminids")!;
+    const moonlit = nights(bergamo, 2027, "suburban", 0).get("Geminids")!;
     assert.ok(dark.moonLit < 10 && !dark.moonUp);
     assert.ok(moonlit.moonLit > 90 && moonlit.moonUp);
     assert.ok(Math.abs(dark.best.radiantAltitude - moonlit.best.radiantAltitude) < 0.5);

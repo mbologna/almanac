@@ -18,9 +18,15 @@ function isZone(name: string): boolean {
   }
 }
 
+/** Kinds almanac no longer makes (the Milky Way isn't easy to see from most places): accepted so
+ * older configurations parse, and dropped. */
+const RETIRED = new Set(["milkyway"]);
+
 const kindName = z
   .string()
-  .refine((name) => isKind(name) || Object.hasOwn(ALIASES, name), { message: "not an event kind or group" });
+  .refine((name) => isKind(name) || Object.hasOwn(ALIASES, name) || RETIRED.has(name), {
+    message: "not an event kind or group",
+  });
 
 const minutes = z.number().int().min(0).max(1440);
 

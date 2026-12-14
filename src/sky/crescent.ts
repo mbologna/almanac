@@ -20,7 +20,7 @@ export interface Crescent {
   from: number;
   to: number;
   /** The moon at Yallop's best time: q, its class, and where to look (refraction included). */
-  best: { at: number; q: number; class: "A" | "B"; altitude: number; azimuth: number };
+  best: { at: number; q: number; class: "A"; altitude: number; azimuth: number };
   /** Hours from the new moon to the best time, negative for the old crescent. */
   age: number;
   /** Percent of the disc lit at the best time. */
@@ -107,7 +107,7 @@ function sighting(
   const at = bestTime(sun, moon);
   const { q } = yallop(place, at);
   const grade = yallopClass(q);
-  if (grade !== "A" && grade !== "B") return null;
+  if (grade !== "A") return null;
   const { altitude, azimuth } = position(Body.Moon, observerOf(place), at);
   return {
     kind,

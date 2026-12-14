@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { clockChanges } from "../src/calendar/clocks.ts";
 import { milestones } from "../src/calendar/milestones.ts";
 import { alignmentEvents } from "../src/sky/alignments.ts";
-import { darkWindow, milkyWayWindows, moonlessWindows } from "../src/sky/darkness.ts";
+import { darkWindow, moonlessWindows } from "../src/sky/darkness.ts";
 import { earthApsides } from "../src/sky/earth.ts";
 import { place } from "./fixtures.ts";
 
@@ -33,12 +33,6 @@ describe("dark hours", () => {
   it("has no dark hours on Helsinki's midsummer nights", () => {
     const helsinki = place({ name: "Helsinki", lat: 60.17, lon: 24.94, zone: "Europe/Helsinki" });
     assert.equal(darkWindow(helsinki, day("2026-06-21")), null);
-  });
-
-  it("shows the Milky Way's core only from a rural or dark sky, in summer, not December", () => {
-    assert.deepEqual(milkyWayWindows(bergamo, day("2026-07-15"), "suburban"), []);
-    assert.ok(milkyWayWindows(bergamo, day("2026-07-15"), "dark").length > 0);
-    assert.deepEqual(milkyWayWindows(bergamo, day("2026-12-08"), "dark"), []);
   });
 });
 

@@ -13,21 +13,29 @@ const hhmm = (t: number) =>
     .slice(0, 5);
 
 describe("planets visible to the naked eye", () => {
-  it("finds Saturn in the evening and Jupiter, Mars and Venus before dawn on Dec 8-9 2026", () => {
+  it("lists only the unmistakable ones: Jupiter and Venus on Dec 8-9 2026, not Saturn or Mars", () => {
     const windows = planetsTonight(bergamo, Temporal.PlainDate.from("2026-12-08"));
+    // Saturn (+0.6) and Mars (+0.3) are up too, but no brighter than many stars
     assert.deepEqual(
       windows.map((w) => [w.planet, hhmm(w.from), hhmm(w.to)]),
       [
-        ["Saturn", "17:11", "00:49"],
         ["Jupiter", "22:43", "07:29"],
-        ["Mars", "23:48", "07:16"],
         ["Venus", "04:31", "07:35"],
       ],
     );
-    const saturn = windows[0]!;
-    assert.equal(hhmm(saturn.highest.at), "19:44");
-    assert.equal(compass(saturn.highest.azimuth), "S");
-    assert.equal(brightness(windows[3]!.magnitude), "brilliant");
+    const jupiter = windows[0]!;
+    assert.equal(hhmm(jupiter.highest.at), "05:08");
+    assert.equal(compass(jupiter.highest.azimuth), "S");
+    assert.equal(brightness(jupiter.magnitude), "very bright");
+    assert.equal(brightness(windows[1]!.magnitude), "brilliant");
+  });
+
+  it("brings Mars back near its opposition, brighter than magnitude 0", () => {
+    const mars = planetsTonight(bergamo, Temporal.PlainDate.from("2027-02-19")).find(
+      (w) => w.planet === "Mars",
+    )!;
+    assert.ok(mars.magnitude < -1, String(mars.magnitude));
+    assert.equal(hhmm(mars.highest.at), "00:40");
   });
 
   it("leaves out Mercury while it stands too close to the sun", () => {

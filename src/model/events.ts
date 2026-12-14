@@ -32,7 +32,7 @@ import { sightWeather, type Forecast, type SightWeather } from "../weather/forec
 import { alignmentEvents, type Alignment } from "../sky/alignments.ts";
 import { DAY, HOUR } from "../sky/astro.ts";
 import { crescents } from "../sky/crescent.ts";
-import { darkWindow, milkyWayCore, milkyWayWindows, moonlessWithin } from "../sky/darkness.ts";
+import { darkWindow, moonlessWithin } from "../sky/darkness.ts";
 import { earthApsides } from "../sky/earth.ts";
 import { lunarEclipses, solarEclipses } from "../sky/eclipses.ts";
 import { octantsBetween, phasesBetween, QUARTERS, type Octant, type Quarter } from "../sky/instants.ts";
@@ -393,22 +393,6 @@ function nightSkyEvents(ctx: Context, kinds: Set<Kind>, date: Temporal.PlainDate
         );
     }
   }
-  if (kinds.has("milkyway"))
-    milkyWayWindows(ctx.place, date, ctx.sky).forEach((w, i) => {
-      const core = milkyWayCore(ctx.place, (w.from + w.to) / 2);
-      add({
-        kind: "milkyway",
-        key: i ? String(i + 1) : "",
-        shape: "period",
-        start: w.from,
-        end: w.to,
-        title: TITLES.milkyway,
-        description: timed(ctx, "milkyway", w.from, [
-          practical(fill(PRACTICAL.milkyway, compass(core.azimuth))),
-        ]),
-        data: { azimuth: core.azimuth },
-      });
-    });
   if (kinds.has("planets"))
     for (const w of planetsTonight(ctx.place, date)) {
       const word = brightness(w.magnitude);
@@ -1012,7 +996,6 @@ const SIGHTS: Partial<Record<Kind, SightClass | "planet">> = {
   planets: "planet",
   showers: "faint",
   crescent: "faint",
-  milkyway: "faint",
   moonless: "faint",
   "golden-morning": "bright",
   "golden-evening": "bright",
@@ -1115,7 +1098,6 @@ const HEADLINE: Kind[] = [
   "clocks",
   "align",
   "crescent",
-  "milkyway",
 ];
 
 function withTime(ctx: Context, e: CalEvent): string {

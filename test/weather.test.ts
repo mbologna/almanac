@@ -101,26 +101,24 @@ describe("feeds under clouds", () => {
     );
   });
 
-  it("let thin high cloud hide Saturn but not Jupiter", () => {
-    const planets = sky(cirrus)
-      .filter((e) => e.kind === "planets")
-      .map((e) => e.key);
-    assert.ok(planets.includes("jupiter") && planets.includes("venus"));
-    assert.ok(!planets.includes("saturn"));
+  it("let thin high cloud hide the moonless hours but not Jupiter", () => {
+    const kinds = sky(cirrus).map((e) => (e.kind === "planets" ? e.key : e.kind));
+    assert.ok(kinds.includes("jupiter") && kinds.includes("venus"));
+    assert.ok(!kinds.includes("moonless"));
   });
 
   it("say what the forecast expects, under the 💡 line", () => {
-    const saturn = sky(clear).find((e) => e.kind === "planets" && e.key === "saturn")!;
-    assert.equal(saturn.description.split("\n")[1], "☁️ Forecast: clear sky (issued 14:00)");
-    const later = sky(clearing).find((e) => e.kind === "planets" && e.key === "saturn")!;
-    assert.match(later.description.split("\n")[1]!, /^☁️ Clear 23:30–00:49, cloud otherwise$/);
+    const jupiter = sky(clear).find((e) => e.kind === "planets" && e.key === "jupiter")!;
+    assert.equal(jupiter.description.split("\n")[1], "☁️ Forecast: clear sky (issued 14:00)");
+    const later = sky(clearing).find((e) => e.kind === "planets" && e.key === "jupiter")!;
+    assert.match(later.description.split("\n")[1]!, /^☁️ Clear 23:30–07:29, cloud otherwise$/);
     const unknown = sky(null).find((e) => e.kind === "planets")!;
     assert.equal(unknown.description.split("\n")[1], "☁️ Needs a clear sky; no forecast yet");
   });
 
   it("mark hidden sights ☁️ in timelines, and say how the night looks", () => {
     const dusk = sky(overcast).find((e) => e.kind === "civil-dusk")!.description;
-    assert.match(dusk, /\n17:\d\d–00:\d\d 🪐 Saturn, S ☁️\n/);
+    assert.match(dusk, /\n22:43 🪐 Jupiter, S ☁️\n/);
     const sunset = sky(overcast).find((e) => e.kind === "sunset")!.description;
     assert.match(sunset, /\n☁️ Cloudy all night \(forecast 14:00\)\n/);
     assert.match(
@@ -132,7 +130,7 @@ describe("feeds under clouds", () => {
   it("leave hidden planets out of the daily title", () => {
     const daily = (f: Forecast) =>
       feedEventList(config, config.feeds.daily!, "s", now, f).find((e) => e.kind === "daily")!.title;
-    assert.match(daily(clear), /🪐 Saturn, Jupiter, Mars, Venus/);
+    assert.match(daily(clear), /🪐 Jupiter, Venus/);
     assert.doesNotMatch(daily(overcast), /🪐/);
   });
 
@@ -188,7 +186,7 @@ describe("the forecast source", () => {
 describe("the API under clouds", () => {
   const token = "a-test-token-that-is-long-enough";
   const app = createApp(config, token, {
-    now: () => utc("2026-12-08T21:00:00Z"),
+    now: () => utc("2026-12-08T23:30:00Z"),
     log: () => {},
     weather: { forecast: async () => overcast },
   });

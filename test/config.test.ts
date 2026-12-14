@@ -33,6 +33,11 @@ describe("configuration", () => {
     assert.equal(c.feeds.sun!.title, "Almanac · Sun");
   });
 
+  it("accepts the retired Milky Way kind in older configurations, and ignores it", () => {
+    const c = parseConfig({ place, feeds: { sky: { events: ["planets", "milkyway"] } } });
+    assert.deepEqual(c.feeds.sky!.kinds, ["planets"]);
+  });
+
   it("sums up every timed kind in daily events when a feed picks nothing", () => {
     const c = parseConfig({ place, feeds: { one: {} } });
     assert.deepEqual(c.feeds.one!.kinds, []);

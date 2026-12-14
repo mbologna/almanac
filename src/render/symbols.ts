@@ -24,7 +24,6 @@ export const SYMBOLS = {
   // Sky
   planet: "🪐",
   meteor: "🌠",
-  milkyway: "🌌",
   // Weather
   cloud: "☁️",
   // Year

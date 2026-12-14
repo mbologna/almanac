@@ -14,7 +14,7 @@ export const KIND_GROUPS: [string, Kind[]][] = [
   ],
   ["Photography", ["golden-morning", "golden-evening", "blue-morning", "blue-evening"]],
   ["Moon", ["phases", "lunar-eclipse", "moonrise", "moonset", "moonup", "crescent"]],
-  ["Night sky", ["solar-eclipse", "showers", "planets", "moonless", "milkyway"]],
+  ["Night sky", ["solar-eclipse", "showers", "planets", "moonless"]],
   ["Year", ["seasons", "crossquarter", "align", "clocks", "facts", "milestones", "week", "progress"]],
 ];
 

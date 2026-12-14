@@ -20,12 +20,11 @@ Every kind below can go in a feed's `events`, alone or through a group, to get e
 |            | `lunar-eclipse`                    | period  | `🔴 Total lunar eclipse` / `🌘 Partial lunar eclipse` while the moon is up; penumbral eclipses are left out                                                                                                                |
 |            | `moonrise`, `moonset`              | instant | how much of the moon is lit and how much light it gives                                                                                                                                                                    |
 |            | `moonup`                           | period  | `🌔 Moon up, 78%`, moonrise to moonset                                                                                                                                                                                     |
-|            | `crescent`                         | period  | `🌒 First crescent` / `🌘 Last crescent`: the first evening and last morning a crescent can be seen (Yallop classes A and B)                                                                                               |
+|            | `crescent`                         | period  | `🌒 First crescent` / `🌘 Last crescent`: the first evening and last morning a crescent is easy to see (Yallop class A)                                                                                                    |
 | `sky`      | `solar-eclipse`                    | period  | `🕶️ Partial solar eclipse, 38%`, with the eye-safety line first; under 10% covered is left out                                                                                                                             |
-|            | `showers`                          | period  | `🌠 Geminids, ~30 an hour`: a peak night when at least 5 meteors an hour can be seen from the place's sky                                                                                                                  |
-|            | `planets`                          | period  | `🪐 Jupiter`: each night Mercury, Venus, Mars, Jupiter or Saturn can be seen                                                                                                                                               |
+|            | `showers`                          | period  | `🌠 Geminids, ~30 an hour`: a peak night when at least 20 meteors an hour can be seen from the place's sky                                                                                                                 |
+|            | `planets`                          | period  | `🪐 Jupiter`: each night a planet brighter than magnitude 0 can be seen: Venus and Jupiter, Mars near its best, Saturn and Mercury rarely                                                                                  |
 |            | `moonless`                         | period  | `✨ Dark, no moon`: the dark hours with the moon down                                                                                                                                                                      |
-|            | `milkyway`                         | period  | `🌌 Milky Way core`: its bright core 10° up in moonless dark, only for `rural` and `dark` skies                                                                                                                            |
 | `year`     | `seasons`                          | instant | equinoxes and solstices named by the local season; perihelion and aphelion                                                                                                                                                 |
 |            | `crossquarter`                     | instant | `🌱 Halfway through spring` and the other midpoints between them                                                                                                                                                           |
 |            | `clocks`                           | instant | `🕐 Clocks go back 1 h`, at the change                                                                                                                                                                                     |
@@ -39,7 +38,7 @@ Every kind below can go in a feed's `events`, alone or through a group, to get e
 
 ## Daily events
 
-A feed's `daily` kinds share one all-day event per date. Its title lists what the date holds, rarest first, with times: `🌓 First Quarter 06:43`, `🌠 Geminids, ~32 an hour · 🌅 First light 07:20 · ☀️ 07:54–16:37 · 🌇 Last light 17:12 · 🔆 8h 43m · 🪐 Saturn, Jupiter, Mars, Venus`. Its description holds what the timeline doesn't show (eclipses, showers, seasons, clock changes, crescents, the Milky Way, alignments), then the 📊 bar and the whole day's timeline, morning and evening, with the feed's kinds marked 👉. A feed that sums up everything marks nothing.
+A feed's `daily` kinds share one all-day event per date. Its title lists what the date holds, rarest first, with times: `🌓 First Quarter 06:43`, `🌠 Geminids, ~32 an hour · 🌅 First light 07:20 · ☀️ 07:54–16:37 · 🌇 Last light 17:12 · 🔆 8h 43m · 🪐 Jupiter, Venus`. Its description holds what the timeline doesn't show (eclipses, showers, seasons, clock changes, crescents, alignments), then the 📊 bar and the whole day's timeline, morning and evening, with the feed's kinds marked 👉. A feed that sums up everything marks nothing.
 
 A date without any of the feed's kinds gets no event. Day kinds (`facts`, `milestones`, `week`, `progress`) are all-day events already: listed under `daily`, they stay events of their own. A feed with neither `events` nor `daily` sums up every timed kind.
 
@@ -70,19 +69,20 @@ The Daylight and Night events carry these blocks. In a feed without them, the ev
 
 ## What counts as visible
 
-The rules live in `src/sky/visibility.ts`:
+almanac lists only what anyone sees easily, without equipment and without knowing where to look. The rules live in `src/sky/visibility.ts`:
 
-- a planet needs to stand 5° up if brilliant (Venus, Jupiter at their brightest), 10° otherwise, with the sun 3° to 8° down depending on its brightness;
-- a meteor shower counts at 5 meteors an hour or more, from the IMO rate formula with the sky's limiting magnitude, lowered by moonlight, and the radiant at least 20° up;
-- the Milky Way's core needs a rural or dark sky and moonless dark;
+- a planet must be brighter than magnitude 0, brighter than all but a handful of stars: Venus and Jupiter always qualify, Mars near its best, Saturn and Mercury seldom. It must stand 5° up if brilliant (Venus, Jupiter), 10° otherwise, with the sun 3° to 8° down depending on its brightness;
+- a meteor shower counts at 20 meteors an hour or more (one every three minutes), from the IMO rate formula with the sky's limiting magnitude, lowered by moonlight, and the radiant at least 20° up. From a suburb that leaves the Perseids, the Geminids and the Quadrantids in a good year;
 - the moon is too thin to see below 5% lit;
-- a crescent needs Yallop class A ("easily visible") or B ("visible under perfect conditions").
+- a crescent needs Yallop class A, "easily visible"; class B, "visible under perfect conditions", is left out.
+
+The Milky Way isn't listed: from most places it isn't easy to see. A configuration that still names `milkyway` loads, and the name is ignored.
 
 ## Weather
 
 Sights need a sky clear enough to see them. With `weather` on (the default), almanac fetches Open-Meteo's hourly cloud forecast for the next three days, at most once an hour, and checks each sight against it:
 
-- **Faint sights** (meteor showers, the Milky Way, moonless hours, the crescent, planets fainter than magnitude −1) need total cloud at most 30% and 10 km of visibility.
+- **Faint sights** (meteor showers, moonless hours, the crescent, planets fainter than magnitude −1) need total cloud at most 30% and 10 km of visibility.
 - **Bright sights** (Venus, Jupiter, a bright Mars, golden and blue hour) need low and mid cloud each at most 60% and 3 km of visibility: they shine through thin high cloud.
 
 A sight with no clear hour drops out of the feeds and the API. One with some clear hours says when (`☁️ Clear 23:30–00:49, cloud otherwise`), and one with all clear says `☁️ Forecast: clear sky (issued 14:00)`. Past the forecast, sights stay with `☁️ Needs a clear sky; no forecast yet`. Eclipses and moonrise, moonset and moon up are never dropped, but carry the same forecast line. Sunrise, sunset, the twilights, the dark sky, phases, seasons and facts don't change: they hold under any sky.

@@ -248,7 +248,7 @@ describe("young crescents against HM Nautical Almanac Office's 2026 predictions"
   ];
 
   for (const [month, source, first, expected] of months) {
-    it(`gives HMNAO's classes and first naked-eye evening for ${month} 2026 (${source})`, () => {
+    it(`gives HMNAO's classes and first easy evening for ${month} 2026 (${source})`, () => {
       for (const [city, classes] of Object.entries(expected) as [City, string][]) {
         const p = cities[city];
         const start = Temporal.PlainDate.from(first);
@@ -261,10 +261,15 @@ describe("young crescents against HM Nautical Almanac Office's 2026 predictions"
             `${city} ${date}: ${ours}`,
           );
         });
+        // almanac lists only class A, "easily visible": the first evening HMNAO rates A
         const [young] = youngIn(p, `${first}T00:00:00Z`, `${start.add({ days: 6 })}T00:00:00Z`);
-        const sighted = start.add({ days: classes.search(/[AB]/) });
-        assert.equal(young?.date.toString(), sighted.toString(), city);
-        assert.equal(young.best.class, classes[classes.search(/[AB]/)], city);
+        const easy = classes.search(/A/);
+        assert.equal(
+          young?.date.toString() ?? null,
+          easy < 0 ? null : start.add({ days: easy }).toString(),
+          city,
+        );
+        if (young) assert.equal(young.best.class, "A", city);
       }
     });
   }
@@ -276,15 +281,16 @@ describe("crescents in Bergamo around the 2026-12-09 new moon", () => {
   const old = found.find((c) => c.kind === "old")!;
   const young = found.find((c) => c.kind === "young")!;
 
-  it("finds the old crescent on Dec 7 and the young one on Dec 10, class B at q ≈ +0.01", () => {
+  it("finds the old crescent on Dec 7 and the young one on Dec 11, both easily visible (class A)", () => {
     assert.deepEqual(
       found.map((c) => [c.kind, c.date.toString(), c.best.class]),
       [
         ["old", "2026-12-07", "A"],
-        ["young", "2026-12-10", "B"],
+        ["young", "2026-12-11", "A"],
       ],
     );
-    near(young.best.q, 0.01, 0.01, "young q");
+    // Dec 10's young crescent is class B, visible only in perfect conditions: left out
+    assert.equal(evening(bergamo, "2026-12-10"), "B");
     for (const c of found) assert.equal(c.newMoon, newMoon!.at);
   });
 
