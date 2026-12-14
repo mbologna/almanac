@@ -119,7 +119,7 @@ describe("daily events", () => {
     const [today] = events("everything");
     assert.equal(
       today!.title,
-      "🌑 New Moon 01:52 · 🌅 First light 07:16 · ☀️ 07:50–16:37 · 🌇 Last light 17:11 · 🔆 8h 47m · 🪐 Saturn, Jupiter, Mars, Venus",
+      "🌑 New Moon 01:52 · 🌅 First light 07:16 · ☀️ 07:50–16:37 · 🌇 Last light 17:11 · 🔆 8h 47m · 🪐 Jupiter, Venus",
     );
     assert.doesNotMatch(today!.description, /👉/);
     assert.match(vevents(ics("everything"))[0]!, /DTSTART;VALUE=DATE:20261209\r\nDTEND;VALUE=DATE:20261210/);

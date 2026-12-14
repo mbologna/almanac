@@ -1,10 +1,9 @@
-// The dark hours of a night: when the sky is fully dark (the sun more than 18° down), the moonless
-// part of them, and when the Milky Way's bright core stands high enough to see from a dark site.
-import { Body, DAY, MINUTE, crossing, engine, position } from "./astro.ts";
+// The dark hours of a night: when the sky is fully dark (the sun more than 18° down), and the
+// moonless part of them.
+import { Body, position } from "./astro.ts";
 import { moonEvents } from "./moon.ts";
 import { observerOf, placeKey, type Place } from "./place.ts";
 import { sunDay } from "./sun.ts";
-import { MILKY_WAY_MINIMUM_ALTITUDE, MILKY_WAY_SKIES, type Sky } from "./visibility.ts";
 
 export interface Window {
   from: number;
@@ -69,41 +68,4 @@ export function moonlessWindows(place: Place, date: Temporal.PlainDate): Window[
     moonless.set(key, hit);
   }
   return hit;
-}
-
-// The galactic centre, Sagittarius A* (J2000): RA 17h 45m 40s, Dec -29° 00′ 28″
-engine.DefineStar(engine.Body.Star1, 17 + 45 / 60 + 40 / 3600, -(29 + 0 / 60 + 28 / 3600), 26000);
-
-/** When the Milky Way's bright core is up in moonless dark, from a sky dark enough to show it. */
-export function milkyWayWindows(place: Place, date: Temporal.PlainDate, sky: Sky): Window[] {
-  if (!MILKY_WAY_SKIES.includes(sky)) return [];
-  const o = observerOf(place);
-  const out: Window[] = [];
-  for (const w of moonlessWindows(place, date)) {
-    let t = w.from;
-    let up = position(engine.Body.Star1, o, t, null).altitude >= MILKY_WAY_MINIMUM_ALTITUDE;
-    let start = up ? t : null;
-    while (t < w.to) {
-      const next = crossing(
-        engine.Body.Star1,
-        o,
-        up ? -1 : 1,
-        t,
-        (w.to - t) / DAY,
-        MILKY_WAY_MINIMUM_ALTITUDE,
-      );
-      if (next === null || next >= w.to) break;
-      if (up && start !== null) out.push({ from: start, to: next });
-      start = up ? null : next;
-      up = !up;
-      t = next + MINUTE;
-    }
-    if (up && start !== null && w.to - start > 15 * MINUTE) out.push({ from: start, to: w.to });
-  }
-  return out.filter((w) => w.to - w.from >= 15 * MINUTE);
-}
-
-/** Where the Milky Way's core stands at a moment. */
-export function milkyWayCore(place: Place, at: number) {
-  return position(engine.Body.Star1, observerOf(place), at);
 }

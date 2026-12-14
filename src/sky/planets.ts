@@ -3,7 +3,7 @@
 import { Body, DAY, HOUR, MINUTE, crossing, illumination, position, transit } from "./astro.ts";
 import { observerOf, placeKey, type Place } from "./place.ts";
 import { sunDay } from "./sun.ts";
-import { planetMinimumAltitude, planetSunLimit } from "./visibility.ts";
+import { PLANET_MAXIMUM_MAGNITUDE, planetMinimumAltitude, planetSunLimit } from "./visibility.ts";
 
 export const PLANETS = [Body.Mercury, Body.Venus, Body.Mars, Body.Jupiter, Body.Saturn] as const;
 export type Planet = (typeof PLANETS)[number];
@@ -73,6 +73,7 @@ export function planetsTonight(place: Place, date: Temporal.PlainDate): PlanetWi
   const noon = sunDay(place, date).day.noon;
   for (const planet of PLANETS) {
     const magnitude = illumination(planet, noon + 12 * HOUR).magnitude;
+    if (magnitude > PLANET_MAXIMUM_MAGNITUDE) continue;
     const night = darkEnough(place, date, planetSunLimit(magnitude));
     if (!night) continue;
     for (const [from, to] of above(place, planet, planetMinimumAltitude(magnitude), night[0], night[1])) {

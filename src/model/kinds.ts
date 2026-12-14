@@ -33,7 +33,6 @@ export const KINDS = {
   showers: "period",
   planets: "period",
   moonless: "period",
-  milkyway: "period",
   // Year
   seasons: "instant",
   crossquarter: "instant",
@@ -53,7 +52,7 @@ export const ALIASES: Record<string, Kind[]> = {
   twilight: ["civil-dawn", "civil-dusk", "nautical-dawn", "nautical-dusk", "astro-dawn", "astro-dusk"],
   photo: ["golden-morning", "golden-evening", "blue-morning", "blue-evening"],
   moon: ["phases", "lunar-eclipse"],
-  sky: ["solar-eclipse", "showers", "planets", "moonless", "milkyway"],
+  sky: ["solar-eclipse", "showers", "planets", "moonless"],
   year: ["seasons", "crossquarter", "clocks", "facts", "milestones"],
   all: Object.keys(KINDS) as Kind[],
 };

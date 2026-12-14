@@ -15,7 +15,6 @@ export const SKIES = {
 export type Sky = keyof typeof SKIES;
 
 /** Skies where the Milky Way's bright core can be seen at all. */
-export const MILKY_WAY_SKIES: readonly Sky[] = ["rural", "dark"];
 
 /** How high a planet must stand to clear the haze near the horizon: brilliant ones show lower. */
 export function planetMinimumAltitude(magnitude: number): number {
@@ -86,19 +85,22 @@ export function meteorRate(
   return zhr * populationIndex ** (limit - 6.5) * Math.sin((radiantAltitude * Math.PI) / 180);
 }
 
-/** Below this many meteors an hour a shower isn't worth going out for. */
-export const METEOR_RATE_MINIMUM = 5;
+/** Below this many meteors an hour by eye (one every three minutes) a shower isn't unmistakable:
+ * almanac lists only what anyone sees easily. */
+export const METEOR_RATE_MINIMUM = 20;
+
+/** A planet must be at least this bright (magnitude 0, brighter than all but a handful of stars)
+ * to stand out to anyone without knowing where to look. */
+export const PLANET_MAXIMUM_MAGNITUDE = 0;
 
 /** A shower's radiant must be this high for the rate to count. */
 export const RADIANT_MINIMUM_ALTITUDE = 20;
 
-/** The Milky Way's core must be this high above the horizon. */
-export const MILKY_WAY_MINIMUM_ALTITUDE = 10;
-
 /** The moon starts to light a night noticeably at about this share lit (below it, it "barely lights the ground"). */
 export const MOONLIGHT_MINIMUM = 20;
 
-/** Yallop's crescent visibility classes (NAO Technical Note 69, 1997): A and B are naked-eye sightings. */
+/** Yallop's crescent visibility classes (NAO Technical Note 69, 1997): only A, "easily visible",
+ * counts; B needs perfect conditions. */
 export function yallopClass(q: number): "A" | "B" | "C" | "D" | "E" | "F" {
   if (q > 0.216) return "A";
   if (q > -0.014) return "B";

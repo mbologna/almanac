@@ -337,7 +337,14 @@ function sightingsOf(place: Place, year: number): Sighting[] {
 }
 
 /** The peak nights in [start, stop) of the showers a place can see at least the naked-eye minimum of, by peak. */
-export function showerNights(place: Place, start: number, stop: number, sky: Sky): ShowerNight[] {
+export function showerNights(
+  place: Place,
+  start: number,
+  stop: number,
+  sky: Sky,
+  /** Meteors an hour below which a night is left out; tests lower it to see the formula at work. */
+  minimum = METEOR_RATE_MINIMUM,
+): ShowerNight[] {
   const out: ShowerNight[] = [];
   const first = new Date(start * 1000).getUTCFullYear();
   const last = new Date(stop * 1000).getUTCFullYear();
@@ -345,7 +352,7 @@ export function showerNights(place: Place, start: number, stop: number, sky: Sky
     for (const s of sightingsOf(place, year)) {
       if (s.peak < start || s.peak >= stop) continue;
       const r = rate(s, sky);
-      if (r < METEOR_RATE_MINIMUM) continue;
+      if (r < minimum) continue;
       out.push({
         name: s.shower.name,
         peak: s.peak,

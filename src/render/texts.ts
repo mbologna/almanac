@@ -21,7 +21,6 @@ export const TITLES = {
   "golden-evening": `${S.photo} Golden hour`,
   "blue-morning": `${S.photo} Blue hour`,
   "blue-evening": `${S.photo} Blue hour`,
-  milkyway: `${S.milkyway} Milky Way core`,
   clocksForward: `${S.clock} Clocks go forward`,
   clocksBack: `${S.clock} Clocks go back`,
 } as const;
@@ -111,8 +110,6 @@ export const PRACTICAL = {
   showers:
     "About $1 meteors an hour around $2: lie back somewhere dark, look $3 in the $4, give your eyes 20 minutes.",
   planet: "$1: the $2, steady (not twinkling) point $3 in the $4 at $5.",
-  milkyway:
-    "The Milky Way's bright core is up in the $1: only from a dark place, after 20 minutes of dark-adapted eyes.",
   align: "$1: the $2 sun lines up with $3, a photo moment; it dazzles anyone facing that way.",
   clocksForward:
     "Clocks go forward at $1: an hour less sleep; sunrise and sunset come an hour later on the clock.",
@@ -174,8 +171,6 @@ export const ABOUT = {
     "A meteor shower is the Earth crossing a comet's dust trail. The meteors seem to come from one point, the radiant, and are most numerous when it is high in a dark, moonless sky. The rate given is what you can expect by eye from your sky, well below the published peak rate.",
   planets:
     "Planets shine steadily where stars twinkle, and drift against the stars from week to week. Only the five seen by eye are listed, while they are high enough and the sky dark enough for their brightness.",
-  milkyway:
-    "The Milky Way's bright core lies towards Sagittarius, low in the south from mid-northern latitudes. It needs a dark, moonless sky away from towns, and eyes used to the dark for 20 minutes.",
   align:
     "Twice a year the rising or setting sun crosses your bearing, once on its way north and once on its way south. Its height then is how far above the skyline it stands at that moment.",
   seasons:
@@ -260,7 +255,6 @@ export const KIND_LABELS = {
   showers: "Meteor showers",
   planets: "Planets you can see",
   moonless: "Dark sky with no moon",
-  milkyway: "Milky Way core (rural and dark skies)",
   seasons: "Equinoxes, solstices, Earth nearest and farthest",
   crossquarter: "Midpoints between the seasons",
   align: "Sun along your bearings",

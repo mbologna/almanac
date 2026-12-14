@@ -194,7 +194,7 @@ function placeFields(config: Config): Html {
     <h4>Your sky</h4>
     <p>
       <small
-        >How dark your sky gets decides which meteor showers are worth it and whether the Milky Way is listed.
+        >How dark your sky gets decides which meteor showers are worth going out for.
         <a id="sky-map" href="https://www.lightpollutionmap.info/" target="_blank" rel="noopener noreferrer"
           >Check your place on a light-pollution map</a
         >.</small
@@ -217,10 +217,10 @@ function placeFields(config: Config): Html {
     >
     <p>
       <small
-        >Over the next three days, planets, meteor showers, the crescent, the Milky Way, moonless hours and
-        golden and blue hour drop out of the calendars when Open-Meteo's cloud forecast says you won't see
-        them; the rest say when the clear spells are. Further ahead they show as visible if the sky is clear.
-        Eclipses and the moon stay, with the forecast. The server sends your coordinates to Open-Meteo.</small
+        >Over the next three days, planets, meteor showers, the crescent, moonless hours and golden and blue
+        hour drop out of the calendars when Open-Meteo's cloud forecast says you won't see them; the rest say
+        when the clear spells are. Further ahead they show as visible if the sky is clear. Eclipses and the
+        moon stay, with the forecast. The server sends your coordinates to Open-Meteo.</small
       >
     </p>
   </article>`;
