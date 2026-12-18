@@ -272,6 +272,11 @@ export const WEATHER = {
   spells: "Clear $1",
   hidden: "Forecast: likely hidden by cloud",
   unknown: "Needs a clear sky; no forecast yet",
+  noGlare: "Forecast: behind cloud, no glare",
+  noShadows: "Forecast: overcast, soft shadows",
+  darkerDawn: "Forecast: overcast, brightens later",
+  darkerDusk: "Forecast: overcast, darkens sooner",
+  noStars: "Forecast: cloudy, no stars to see",
   nightClear: "Clear all night (forecast $2)",
   nightCloudy: "Cloudy all night (forecast $2)",
 } as const;
