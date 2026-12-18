@@ -484,6 +484,8 @@ function daySvg(place: Place, date: Temporal.PlainDate, now: number, forecast?: 
       runClass = cls;
     }
   }
+  // A thin frame, so the day's yellow doesn't run into a white page
+  parts.push(`<rect class="frame" x="0.5" y="0.5" width="${W - 1}" height="${ROW * 2 - 1}"/>`);
   const rows: string[] = [];
   let y = ROW * 2 + 6;
   // Golden and blue hours
@@ -504,7 +506,7 @@ function daySvg(place: Place, date: Temporal.PlainDate, now: number, forecast?: 
     const room = label.length * 7 + 8;
     const text =
       right - left >= room
-        ? `<text x="${(left + 4).toFixed(1)}" y="${y + 12}">${label}</text>`
+        ? `<text ${cls === "planet" ? 'class="on-planet" ' : ""}x="${(left + 4).toFixed(1)}" y="${y + 12}">${label}</text>`
         : left >= room
           ? `<text class="beside" x="${(left - 4).toFixed(1)}" y="${y + 12}" text-anchor="end">${label}</text>`
           : `<text class="beside" x="${(right + 4).toFixed(1)}" y="${y + 12}">${label}</text>`;
@@ -677,13 +679,19 @@ export function monthPage(place: Place, days: MonthDay[]): Html {
 }
 
 export const APP_CSS = `
+/* Checked with the dataviz validator (2026-12-18): rows in their order (golden, blue, moon, planet,
+   cloud) clear the colour-blind and normal-vision separation floors on both themes; moon and golden
+   sit under 3:1 on white, so their bars are labelled and the timeline lists them. Moon and cloud
+   are neutral on purpose. */
 :root { --sun-day: #f5c542; --sun-civil: #e8a35a; --sun-nautical: #6c7fb8; --sun-astro: #3a4a80; --sun-night: #1c2546;
-  --golden: #f0a030; --blue: #4a78c9; --moon: #c9cdd6; --planet: #b48ead; }
+  --golden: #d98a00; --blue: #4a78c9; --moon: #939aa4; --planet: #a65a17; --cloud: #565d6b; }
+@media (prefers-color-scheme: dark) { :root { --golden: #f0a030; --moon: #c9cdd6; --cloud: #7b8291; } }
 svg.day { width: 100%; height: auto; font: 12px system-ui, sans-serif; }
 svg.day .sun-day { fill: var(--sun-day); } svg.day .sun-civil { fill: var(--sun-civil); }
 svg.day .sun-nautical { fill: var(--sun-nautical); } svg.day .sun-astro { fill: var(--sun-astro); }
 svg.day .sun-night { fill: var(--sun-night); } svg.day .golden { fill: var(--golden); } svg.day .blue { fill: var(--blue); }
-svg.day .moon { fill: var(--moon); } svg.day .planet { fill: var(--planet); } svg.day .cloud { fill: #8a8f99; stroke: currentColor; stroke-opacity: 0.15; }
+svg.day .moon { fill: var(--moon); } svg.day .planet { fill: var(--planet); } svg.day .cloud { fill: var(--cloud); stroke: currentColor; stroke-opacity: 0.15; }
+svg.day .frame { fill: none; stroke: currentColor; stroke-opacity: 0.3; } svg.day text.on-planet { fill: #fff; }
 svg.day text { fill: #222; } svg.day text.beside { fill: currentColor; } svg.day .hour { fill: currentColor; text-anchor: middle; }
 svg.day .tick { stroke: currentColor; stroke-opacity: 0.25; } svg.day .now { stroke: #d33; stroke-width: 2; }
 table.kinds td:last-child { width: 14rem; } table.kinds select { margin: 0; padding-block: 0.3rem; }
