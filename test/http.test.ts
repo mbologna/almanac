@@ -81,6 +81,29 @@ describe("the API", () => {
     assert.equal((await app.request("/v1/now", { headers: bearer })).status, 200);
   });
 
+  it("sums a date up for a morning briefing", async () => {
+    const brief = (await (await app.request("/v1/brief?date=2026-12-12", { headers: bearer })).json()) as {
+      light: { firstLight: string; sunrise: string; lastLight: string; dark: { from: string } };
+      daylight: {
+        seconds: number;
+        vsYesterday: number;
+        shortest: string;
+        turn: { kind: string; date: string; days: number };
+      };
+      moon: { phase: string; lit: number; nextPhase: { name: string } };
+      tonight: { clouds: string | null; planets: string[] };
+    };
+    assert.equal(brief.light.firstLight, "2026-12-12T06:18:00.000Z");
+    assert.equal(brief.light.sunrise, "2026-12-12T06:53:00.000Z");
+    assert.equal(brief.light.lastLight, "2026-12-12T16:11:00.000Z");
+    assert.ok(brief.daylight.vsYesterday < 0 && brief.daylight.vsYesterday > -60);
+    assert.equal(brief.daylight.shortest, "2026-12-21");
+    assert.deepEqual(brief.daylight.turn, { kind: "shortest", date: "2026-12-21", days: 9 });
+    assert.equal(brief.moon.phase, "Waxing Crescent");
+    assert.equal(brief.moon.nextPhase.name, "First Quarter");
+    assert.deepEqual(brief.tonight, { clouds: null, planets: ["Jupiter", "Venus"], showers: [] });
+  });
+
   it("describes a day: bar, timeline and events", async () => {
     const day = (await (await app.request("/v1/day?date=2026-12-08", { headers: bearer })).json()) as {
       bar: string;
@@ -136,7 +159,14 @@ describe("the API", () => {
     };
     assert.equal(doc.openapi, "3.1.0");
     assert.deepEqual(doc.servers, [{ url: "/v1" }]);
-    assert.deepEqual(Object.keys(doc.paths).sort(), ["/day", "/events", "/feeds", "/month", "/now"]);
+    assert.deepEqual(Object.keys(doc.paths).sort(), [
+      "/brief",
+      "/day",
+      "/events",
+      "/feeds",
+      "/month",
+      "/now",
+    ]);
   });
 });
 

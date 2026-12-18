@@ -10,11 +10,17 @@ import { bar } from "../render/bar.ts";
 import { clock, duration } from "../render/format.ts";
 import { Body, position } from "../sky/astro.ts";
 import { phaseAround, QUARTERS } from "../sky/instants.ts";
-import { moonEmoji, moonLit } from "../sky/moon.ts";
+import { moonEmoji, moonLit, moonPhaseName } from "../sky/moon.ts";
+import { band } from "../model/bands.ts";
+import { cloudLine } from "../model/blocks.ts";
+import { extremes, nextTurn } from "../calendar/year.ts";
+import { darkWindow } from "../sky/darkness.ts";
+import { showerNights } from "../sky/showers.ts";
+import { sightWeather } from "../weather/forecast.ts";
 import { observerOf, type Place } from "../sky/place.ts";
 import { planetsTonight } from "../sky/planets.ts";
 import { sunDay } from "../sky/sun.ts";
-import { clearFor, SKIES, type Sky } from "../sky/visibility.ts";
+import { clearFor, SKIES, type SightClass, type Sky } from "../sky/visibility.ts";
 import { feedKey } from "./auth.ts";
 
 const placeQuery = {
@@ -323,6 +329,118 @@ export function createApi(deps: ApiDeps) {
             visibility: clouds.visibility,
           },
           next,
+        },
+        200,
+      );
+    },
+  );
+
+  api.openapi(
+    createRoute({
+      method: "get",
+      path: "/brief",
+      summary: "A date in brief, for a morning briefing: light, daylight, the moon and tonight's sky",
+      request: { query: z.object({ date: isoDate.optional(), ...placeQuery }) },
+      responses: {
+        200: {
+          description: "The brief",
+          content: {
+            "application/json": {
+              schema: z
+                .object({
+                  date: z.string(),
+                  light: z.object({
+                    firstLight: z.string().nullable(),
+                    sunrise: z.string().nullable(),
+                    sunset: z.string().nullable(),
+                    lastLight: z.string().nullable(),
+                    dark: z.object({ from: z.string(), to: z.string() }).nullable(),
+                  }),
+                  daylight: z.object({
+                    seconds: z.number(),
+                    vsYesterday: z.number().openapi({ description: "Seconds, negative when shorter" }),
+                    shortest: z.string().nullable(),
+                    longest: z.string().nullable(),
+                    turn: z
+                      .object({ kind: z.enum(["shortest", "longest"]), date: z.string(), days: z.number() })
+                      .nullable()
+                      .openapi({ description: "The next shortest or longest day, and how many days away" }),
+                  }),
+                  moon: z.object({
+                    emoji: z.string(),
+                    phase: z.string(),
+                    lit: z.number(),
+                    nextPhase: z.object({ name: z.string(), at: z.string() }),
+                  }),
+                  tonight: z.object({
+                    clouds: z.string().nullable().openapi({
+                      description: "How the dark hours look in the cloud forecast, if it reaches them",
+                    }),
+                    planets: z
+                      .array(z.string())
+                      .openapi({ description: "Planets you can see, clouds allowing" }),
+                    showers: z.array(z.string()),
+                  }),
+                })
+                .openapi("Brief"),
+            },
+          },
+        },
+      },
+    }),
+    async (c) => {
+      const q = c.req.valid("query");
+      const ctx = await contextFrom(q);
+      const place = ctx.place;
+      const date = q.date ? Temporal.PlainDate.from(q.date) : today(place.zone);
+      const sun = sunDay(place, date);
+      const dawn = band(place, sun, "civil-dawn");
+      const dusk = band(place, sun, "civil-dusk");
+      const dark = darkWindow(place, date);
+      const at = (t: number | null | undefined) => (t === null || t === undefined ? null : iso(t));
+      const year = extremes(place, date.year, "day");
+      const turn = nextTurn(place, date, "day");
+      const noon = sun.day.noon;
+      const { next: phase } = phaseAround(noon);
+      // Tonight's sights the forecast doesn't hide (all of them when it doesn't reach tonight)
+      const seen = (cls: SightClass, from: number, to: number) =>
+        sightWeather(ctx.forecast, cls, from, to).state !== "hidden";
+      const planets = planetsTonight(place, date)
+        .filter((w) => seen(planetClass(w.magnitude), w.from, w.to))
+        .map((w) => w.planet);
+      const midnight = date.toZonedDateTime({ timeZone: place.zone }).epochMilliseconds / 1000;
+      const showers = showerNights(place, midnight, midnight + 86400, ctx.sky)
+        .filter((n) => seen("faint", n.from, n.to))
+        .map((n) => n.name);
+      const clouds = cloudLine(place, date, ctx.forecast)[0];
+      return c.json(
+        {
+          date: date.toString(),
+          light: {
+            firstLight: at(dawn?.from),
+            sunrise: at(sun.sunrise),
+            sunset: at(sun.sunset),
+            lastLight: at(dusk?.to),
+            dark: dark && { from: iso(dark.from), to: iso(dark.to) },
+          },
+          daylight: {
+            seconds: Math.round(sun.daylight),
+            vsYesterday: Math.round(sun.daylight - sunDay(place, date.subtract({ days: 1 })).daylight),
+            shortest: year?.min.date.toString() ?? null,
+            longest: year?.max.date.toString() ?? null,
+            turn: turn && { kind: turn.kind, date: turn.date.toString(), days: turn.days },
+          },
+          moon: {
+            emoji: moonEmoji(noon, place.lat),
+            phase: moonPhaseName(noon),
+            lit: Math.round(moonLit(noon)),
+            nextPhase: { name: QUARTERS[phase.kind], at: iso(phase.at) },
+          },
+          tonight: {
+            clouds: clouds ? clouds.replace(/^\S+ /, "") : null,
+            planets: [...new Set(planets)],
+            showers,
+          },
         },
         200,
       );
