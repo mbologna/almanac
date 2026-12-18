@@ -117,10 +117,7 @@ describe("daily events", () => {
 
   it("give a feed that picks nothing one event a day with everything, nothing marked", () => {
     const [today] = events("everything");
-    assert.equal(
-      today!.title,
-      "🌑 New Moon 01:52 · 🌅 First light 07:16 · ☀️ 07:50–16:37 · 🌇 Last light 17:11 · 🔆 8h 47m · 🪐 Jupiter, Venus",
-    );
+    assert.equal(today!.title, "🌑 New Moon 01:52 · ☀️ 07:50–16:37");
     assert.doesNotMatch(today!.description, /👉/);
     assert.match(vevents(ics("everything"))[0]!, /DTSTART;VALUE=DATE:20261209\r\nDTEND;VALUE=DATE:20261210/);
   });

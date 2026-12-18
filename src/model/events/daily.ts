@@ -41,29 +41,45 @@ function withTime(ctx: Context, e: CalEvent): string {
   return e.shape === "instant" ? `${e.title} ${at(ctx, e.start)}` : e.title;
 }
 
-/** "🌓 First Quarter 23:56 · ☀️ 07:52–16:38 · 🪐 Saturn, Jupiter": what the date holds, rarest first. */
+/** Room in a daily title, counting an emoji as two characters: about what a month view shows. */
+const TITLE_ROOM = 40;
+
+/** A title's length as it takes room on screen, an emoji counting as two. */
+function room(text: string): number {
+  return [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text)].reduce(
+    (n, { segment }) => n + (/\p{Extended_Pictographic}/u.test(segment) ? 2 : 1),
+    0,
+  );
+}
+
+/** "🌓 First Quarter 06:43 · ☀️ 07:57–16:38": what the date holds, rarest first, as much as fits a
+ * month view. The rest is in the description. */
 function dailyTitle(ctx: Context, items: CalEvent[]): string {
   const all = (k: Kind) => items.filter((e) => e.kind === k);
   const one = (k: Kind) => items.find((e) => e.kind === k);
   const parts = HEADLINE.flatMap((k) => all(k).map((e) => withTime(ctx, e)));
-  // The day in time order: first light, the sun's span, last light, then its length
-  const dawn = one("civil-dawn");
+  // The day: the sun's span, or first to last light when that's what the feed sums up
   const rise = one("sunrise");
   const set = one("sunset");
+  const dawn = one("civil-dawn");
   const dusk = one("civil-dusk");
-  if (dawn) parts.push(fill(TITLES.dailyFirstLight, at(ctx, dawn.start)));
   if (rise && set) parts.push(`${S.sun} ${at(ctx, rise.start)}–${at(ctx, set.start)}`);
   else if (rise ?? set) parts.push(withTime(ctx, (rise ?? set)!));
-  if (dusk) parts.push(fill(TITLES.dailyLastLight, at(ctx, dusk.end!)));
-  const daylight = one("daylight");
-  if (daylight) parts.push(daylight.title.replace(/ daylight.*$/, ""));
-  else for (const e of all("night")) parts.push(e.title);
+  else if (dawn && dusk) parts.push(`${S.dawn} ${at(ctx, dawn.start)}–${at(ctx, dusk.end!)}`);
+  else if (dawn) parts.push(fill(TITLES.dailyFirstLight, at(ctx, dawn.start)));
+  else if (dusk) parts.push(fill(TITLES.dailyLastLight, at(ctx, dusk.end!)));
   const planets = all("planets").map((e) => e.title.slice(S.planet.length + 1).split(",")[0]!);
   if (planets.length) parts.push(`${S.planet} ${planets.join(", ")}`);
   const moon = one("moonup");
   if (moon && !one("phases")) parts.push(moon.title);
+  const daylight = one("daylight");
+  if (daylight) parts.push(daylight.title.replace(/ daylight.*$/, ""));
+  else for (const e of all("night")) parts.push(e.title);
   if (!parts.length) parts.push(withTime(ctx, items[0]!));
-  return parts.join(" · ");
+  // The first part always; the rest while they fit
+  const title = [parts[0]!];
+  for (const part of parts.slice(1)) if (room([...title, part].join(" · ")) <= TITLE_ROOM) title.push(part);
+  return title.join(" · ");
 }
 
 /** A date's daily event: what the timeline doesn't show (its name, then its time and any detail

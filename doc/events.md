@@ -38,7 +38,7 @@ Every kind below can go in a feed's `events`, alone or through a group, to get e
 
 ## Daily events
 
-A feed's `daily` kinds share one all-day event per date. Its title lists what the date holds, rarest first, with times: `🌓 First Quarter 06:43`, `🌠 Geminids, ~32 an hour · 🌅 First light 07:20 · ☀️ 07:54–16:37 · 🌇 Last light 17:12 · 🔆 8h 43m · 🪐 Jupiter, Venus`. Its description holds what the timeline doesn't show (eclipses, showers, seasons, clock changes, crescents, alignments), then the 📊 bar and the whole day's timeline, morning and evening, with the feed's kinds marked 👉. A feed that sums up everything marks nothing.
+A feed's `daily` kinds share one all-day event per date. Its title lists what the date holds, rarest first, with times, as much as a month view shows (about 40 characters, an emoji counting as two): `🌓 First Quarter 06:43 · ☀️ 07:57–16:38`, `☀️ 07:52–16:37 · 🪐 Jupiter, Venus`. After the rare events come the sun's span (or first to last light), the planets, the moon and the day's length, each only if it fits. Its description holds what the timeline doesn't show (eclipses, showers, seasons, clock changes, crescents, alignments), then the 📊 bar and the whole day's timeline, morning and evening, with the feed's kinds marked 👉. A feed that sums up everything marks nothing.
 
 A date without any of the feed's kinds gets no event. Day kinds (`facts`, `milestones`, `week`, `progress`) are all-day events already: listed under `daily`, they stay events of their own. A feed with neither `events` nor `daily` sums up every timed kind.
 

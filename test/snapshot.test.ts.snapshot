@@ -3855,7 +3855,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
 `;
 
 exports[`golden feeds > Bergamo, daily events summing up the sun, the moon and the planets 1`] = `
-2026-12-09 all day | daily | 🌑 New Moon 01:52 · 🌅 First light 07:16 · ☀️ 07:50–16:37 · 🌇 Last light 17:11 · 🪐 Jupiter, Venus
+2026-12-09 all day | daily | 🌑 New Moon 01:52 · ☀️ 07:50–16:37
     📊 Wed 9 Dec
     🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦
     👉 🪐 Jupiter, S, until 07:29 ☁️
@@ -3901,7 +3901,7 @@ exports[`golden feeds > Bergamo, daily events summing up the sun, the moon and t
     No moon in the dark hours: the night gets fully dark.
     ☁️ Cloudy all night (forecast 08:00)
 
-2026-12-10 all day | daily | 🌅 First light 07:17 · ☀️ 07:51–16:37 · 🌇 Last light 17:11 · 🪐 Jupiter, Venus
+2026-12-10 all day | daily | ☀️ 07:51–16:37 · 🪐 Jupiter, Venus
     📊 Thu 10 Dec
     🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦
     👉 🪐 Jupiter, S, until 07:30
@@ -3946,7 +3946,7 @@ exports[`golden feeds > Bergamo, daily events summing up the sun, the moon and t
     No moon in the dark hours: the night gets fully dark.
     ☁️ Clear all night (forecast 08:00)
 
-2026-12-11 all day | daily | 🌅 First light 07:18 · ☀️ 07:52–16:37 · 🌇 Last light 17:11 · 🪐 Jupiter, Venus
+2026-12-11 all day | daily | ☀️ 07:52–16:37 · 🪐 Jupiter, Venus
     📊 Fri 11 Dec
     🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦
     👉 🪐 Jupiter, S, until 07:31
