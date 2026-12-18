@@ -18,14 +18,33 @@ const PRINCIPAL = 7.5;
 /** The emoji that shows how the moon looks at a moment, from the place's hemisphere: a principal
  * phase near its moment, a crescent or gibbous moon between them. */
 export function moonEmoji(at: number, lat: number): string {
+  return (lat < 0 ? EMOJI_SOUTH : EMOJI_NORTH)[phaseIndex(at)]!;
+}
+
+/** Which of the eight looks the moon has: 0 new, 1 waxing crescent … 7 waning crescent. */
+function phaseIndex(at: number): number {
   const angle = moonPhaseAngle(at);
   const nearest = Math.round(angle / 90) % 4;
   const fromPrincipal = Math.abs(angle - nearest * 90);
-  const index =
-    Math.min(fromPrincipal, 360 - fromPrincipal) <= PRINCIPAL
-      ? nearest * 2
-      : (Math.floor(angle / 90) * 2 + 1) % 8;
-  return (lat < 0 ? EMOJI_SOUTH : EMOJI_NORTH)[index]!;
+  return Math.min(fromPrincipal, 360 - fromPrincipal) <= PRINCIPAL
+    ? nearest * 2
+    : (Math.floor(angle / 90) * 2 + 1) % 8;
+}
+
+const PHASE_NAMES = [
+  "New Moon",
+  "Waxing Crescent",
+  "First Quarter",
+  "Waxing Gibbous",
+  "Full Moon",
+  "Waning Gibbous",
+  "Last Quarter",
+  "Waning Crescent",
+] as const;
+
+/** The name of how the moon looks: "Waxing Crescent", "Full Moon". */
+export function moonPhaseName(at: number): string {
+  return PHASE_NAMES[phaseIndex(at)]!;
 }
 
 /** The emoji of a principal phase (0 new … 3 last quarter). */

@@ -86,7 +86,7 @@ Changing a feed's events and redeploying keeps its URL, so the calendar picks up
 
 ## API and command line
 
-The owner's API lives under `/v1`: `/v1/day`, `/v1/events`, `/v1/now`, `/v1/month` and `/v1/feeds`, with a Bearer token. `/docs` is an interactive reference generated from the same schemas that validate the requests, and `/v1/openapi.json` is the OpenAPI 3.1 document.
+The owner's API lives under `/v1`: `/v1/day`, `/v1/events`, `/v1/now`, `/v1/brief` (a date in brief, for a morning briefing), `/v1/month` and `/v1/feeds`, with a Bearer token. `/docs` is an interactive reference generated from the same schemas that validate the requests, and `/v1/openapi.json` is the OpenAPI 3.1 document.
 
 The image's command line works without the server:
 
