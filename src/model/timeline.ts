@@ -199,15 +199,22 @@ const TWILIGHTS: ReadonlySet<Kind> = new Set<Kind>([
 ]);
 
 /** The timeline's lines: date headers, times, the own moment (or a daily event's kinds) marked 👉. */
+export interface TimelineOptions {
+  /** The event the timeline sits in: its line is marked 👉 and gives its start only. */
+  own?: { kind: Kind; at: number };
+  /** A note under each line of these kinds. */
+  notes?: Partial<Record<Kind, string>>;
+  /** A daily event's kinds: their lines are marked 👉 too, with their whole span. */
+  mark?: ReadonlySet<Kind>;
+  /** The cloud forecast: sights it hides are marked ☁️. */
+  forecast?: Forecast | null;
+}
+
 export function timelineLines(
   place: Place,
   date: Temporal.PlainDate,
   half: Half,
-  own?: { kind: Kind; at: number },
-  notes?: Partial<Record<Kind, string>>,
-  /** A daily event's kinds: their lines are marked 👉 too, with their whole span. */
-  mark?: ReadonlySet<Kind>,
-  forecast?: Forecast | null,
+  { own, notes, mark, forecast }: TimelineOptions = {},
 ): string[] {
   const lines: string[] = [];
   let current = date;

@@ -106,10 +106,10 @@ export async function main(
           `${config.place.name}, ${dayName(date)} ${date.year}`,
           b.cells,
           "",
-          ...timelineLines(config.place, date, "morning", undefined, undefined, undefined, forecast),
+          ...timelineLines(config.place, date, "morning", { forecast }),
           summaryLine(config.place, date, "morning"),
           "",
-          ...timelineLines(config.place, date, "evening", undefined, undefined, undefined, forecast),
+          ...timelineLines(config.place, date, "evening", { forecast }),
           summaryLine(config.place, date, "evening"),
         ];
         out(lines.join("\n") + "\n");
