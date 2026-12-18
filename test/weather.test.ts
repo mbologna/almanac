@@ -151,6 +151,63 @@ describe("feeds under clouds", () => {
   });
 });
 
+describe("times that hold under any sky", () => {
+  const all = parseConfig({
+    place: { name: "Bergamo", lat: 45.69, lon: 9.67, tz: "Europe/Rome" },
+    align: [{ bearing: 237, name: "the street" }, { bearing: 123 }],
+    feeds: {
+      t: {
+        events: ["sunrise", "sunset", "noon", "civil-dawn", "civil-dusk", "astro-dusk", "dark", "align"],
+        past: 0,
+        days: 30,
+      },
+    },
+  });
+  const day = (f: Forecast) =>
+    feedEventList(all, all.feeds.t!, "s", now, f).filter((e) => e.date.toString() === "2026-12-08");
+  const head = (f: Forecast, kind: string) => {
+    const lines = day(f)
+      .find((e) => e.kind === kind)!
+      .description.split("\n");
+    return lines.slice(0, 2).join(" | ");
+  };
+
+  it("stay in the calendar under cloud, saying what you get instead of what a clear sky gives", () => {
+    assert.match(
+      head(overcast, "sunrise"),
+      /^💡 The sun is low in the ESE: .* \| ☁️ Forecast: behind cloud, no glare$/,
+    );
+    assert.match(head(overcast, "sunset"), / \| ☁️ Forecast: behind cloud, no glare$/);
+    assert.match(head(overcast, "noon"), / \| ☁️ Forecast: overcast, soft shadows$/);
+    assert.match(head(overcast, "civil-dusk"), / \| ☁️ Forecast: overcast, darkens sooner$/);
+    assert.match(head(overcast, "civil-dawn"), / \| ☁️ Forecast: overcast, brightens later$/);
+    assert.match(head(overcast, "astro-dusk"), / \| ☁️ Forecast: cloudy, no stars to see$/);
+    assert.match(head(overcast, "dark"), / \| ☁️ Forecast: cloudy, no stars to see$/);
+  });
+
+  it("read as before under a clear sky, and past the forecast", () => {
+    assert.match(head(clear, "sunrise"), /^💡 The sun is low in the ESE: it dazzles/);
+    assert.doesNotMatch(head(clear, "civil-dusk"), /☁️/);
+    const later = feedEventList(all, all.feeds.t!, "s", now, overcast).find(
+      (e) => e.kind === "sunrise" && e.date.toString() === "2026-12-20",
+    )!;
+    assert.match(later.description, /^💡 The sun is low in the ESE: it dazzles/);
+  });
+
+  it("let a cloud-hidden sun drop its alignments, a sight", () => {
+    const aligned = (f: Forecast) =>
+      feedEventList(all, all.feeds.t!, "s", now, f).filter(
+        (e) => e.kind === "align" && e.start < clear.hours.at(-1)!.at,
+      );
+    const forecastRange = feedEventList(all, all.feeds.t!, "s", now, null).filter(
+      (e) => e.kind === "align" && e.start < clear.hours.at(-1)!.at,
+    );
+    assert.ok(forecastRange.length > 0, "alignments fall inside the forecast");
+    assert.equal(aligned(overcast).length, 0);
+    assert.equal(aligned(clear).length, forecastRange.length);
+  });
+});
+
 describe("the forecast source", () => {
   const place = config.place;
   const answer = { hourly: { time: [utc("2026-12-08T13:00:00Z")], cloud_cover: [50] } };

@@ -85,7 +85,16 @@ Sights need a sky clear enough to see them. With `weather` on (the default), alm
 - **Faint sights** (meteor showers, moonless hours, the crescent, planets fainter than magnitude −1) need total cloud at most 30% and 10 km of visibility.
 - **Bright sights** (Venus, Jupiter, a bright Mars, golden and blue hour) need low and mid cloud each at most 60% and 3 km of visibility: they shine through thin high cloud.
 
-A sight with no clear hour drops out of the feeds and the API. One with some clear hours says when (`☁️ Clear 23:30–00:49, cloud otherwise`), and one with all clear says `☁️ Forecast: clear sky (issued 14:00)`. Past the forecast, sights stay with `☁️ Needs a clear sky; no forecast yet`. Eclipses and moonrise, moonset and moon up are never dropped, but carry the same forecast line. Sunrise, sunset, the twilights, the dark sky, phases, seasons and facts don't change: they hold under any sky.
+A sight with no clear hour drops out of the feeds and the API. One with some clear hours says when (`☁️ Clear 23:30–00:49, cloud otherwise`), and one with all clear says `☁️ Forecast: clear sky (issued 14:00)`. Past the forecast, sights stay with `☁️ Needs a clear sky; no forecast yet`. Sun alignments are sights too, dropped when cloud hides the sun. Eclipses and moonrise, moonset and moon up are never dropped, but carry the same forecast line.
+
+Sunrise, sunset, noon, the twilights and the dark sky keep their events, because their times hold under any sky. Their 💡 line still says what the event normally means; when the forecast says cloud will hide the sun or the stars (judged over the half hour either side of an instant), a ☁️ line under it says what changes:
+
+- sunrise and sunset: `☁️ Forecast: behind cloud, no glare`;
+- noon: `☁️ Forecast: overcast, soft shadows`;
+- civil twilight: `☁️ Forecast: overcast, brightens later` in the morning, `☁️ Forecast: overcast, darkens sooner` in the evening;
+- nautical and astronomical twilight and the dark sky: `☁️ Forecast: cloudy, no stars to see`.
+
+Phases, seasons, clock changes, facts, milestones and progress don't change: they are dates and moments, not sights.
 
 Timelines mark a sight the forecast hides with `☁️` (`22:43 🪐 Jupiter, S ☁️`). The night's numbers end with how the night looks: clear all night, cloudy all night, or its clear spells.
 

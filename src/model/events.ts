@@ -1001,6 +1001,23 @@ const SIGHTS: Partial<Record<Kind, SightClass | "planet">> = {
   "golden-evening": "bright",
   "blue-morning": "bright",
   "blue-evening": "bright",
+  align: "bright",
+};
+
+/** Times that hold under any sky, but whose 💡 line describes a clear one: when the forecast says
+ * clouds will hide the sun or the stars, a ☁️ line under it says what changes. An instant is judged
+ * over the half hour either side of it. */
+const UNDER_CLOUD: Partial<Record<Kind, { cls: SightClass; line: string }>> = {
+  sunrise: { cls: "bright", line: WEATHER.noGlare },
+  sunset: { cls: "bright", line: WEATHER.noGlare },
+  noon: { cls: "bright", line: WEATHER.noShadows },
+  "civil-dawn": { cls: "bright", line: WEATHER.darkerDawn },
+  "civil-dusk": { cls: "bright", line: WEATHER.darkerDusk },
+  "nautical-dawn": { cls: "faint", line: WEATHER.noStars },
+  "nautical-dusk": { cls: "faint", line: WEATHER.noStars },
+  "astro-dawn": { cls: "faint", line: WEATHER.noStars },
+  "astro-dusk": { cls: "faint", line: WEATHER.noStars },
+  dark: { cls: "faint", line: WEATHER.noStars },
 };
 
 /** Worth knowing under any sky, so kept, with what the forecast expects. */
@@ -1035,6 +1052,19 @@ function cloudLine(ctx: Context, weather: SightWeather, noted: boolean): string 
   }
 }
 
+/** The span the forecast is judged over: a period's own, the half hour either side of an instant. */
+function spanOf(e: CalEvent): [number, number] {
+  return e.end === null ? [e.start - 1800, e.start + 1800] : [e.start, e.end];
+}
+
+/** A time that holds under any sky, told what the clouds will do to it. */
+function underCloud(ctx: Context, e: CalEvent, rule: { cls: SightClass; line: string }): CalEvent {
+  if (!e.description || sightWeather(ctx.forecast, rule.cls, ...spanOf(e)).state !== "hidden") return e;
+  const lines = e.description.split("\n");
+  lines.splice(lines.findIndex((l) => l.startsWith(S.practical)) + 1, 0, `${S.cloud} ${rule.line}`);
+  return { ...e, description: lines.join("\n") };
+}
+
 /** Leaves out the sights clouds will hide, and adds the forecast's line under the 💡 line of the
  * rest. Without a forecast at all (weather off, or none to be had), nothing changes. */
 function withWeather(ctx: Context, events: CalEvent[]): CalEvent[] {
@@ -1047,12 +1077,17 @@ function withWeather(ctx: Context, events: CalEvent[]): CalEvent[] {
     }
     const sight = SIGHTS[e.kind];
     const noted = NOTED[e.kind];
+    const dimmed = UNDER_CLOUD[e.kind];
+    if (dimmed) {
+      out.push(underCloud(ctx, e, dimmed));
+      continue;
+    }
     if (!sight && !noted) {
       out.push(e);
       continue;
     }
     const cls = sight === "planet" ? planetClass(e.data.magnitude as number) : (sight ?? noted)!;
-    const weather = sightWeather(ctx.forecast, cls, e.start, e.end ?? e.start + 60);
+    const weather = sightWeather(ctx.forecast, cls, ...spanOf(e));
     if (sight && weather.state === "hidden") continue;
     const line = cloudLine(ctx, weather, !sight);
     if (!line || !e.description) {
