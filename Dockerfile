@@ -6,7 +6,7 @@
 # The dashboard's two browser files: Scalar's API reference and Pico's
 # stylesheet are dev dependencies, so Scalar's thousand packages stay out of
 # the image; only these files ship, served from /assets instead of a CDN.
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS assets
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS assets
 WORKDIR /build
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund \
@@ -15,12 +15,12 @@ RUN npm ci --ignore-scripts --no-audit --no-fund \
     && cp node_modules/@picocss/pico/css/pico.min.css /assets/pico.min.css
 
 # Exactly the runtime dependencies package-lock.json pins
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS build
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb
 # The CI pipeline adds org.opencontainers.image.source and .revision; the
 # release tags are a changelog and build nothing, so no .version.
 LABEL org.opencontainers.image.title="almanac" \
