@@ -26,7 +26,7 @@
     "@photostructure/tz-lookup": "11.8.0",
     "@scalar/hono-api-reference": "0.12.31",
     "astronomy-engine": "2.1.19",
-    "hono": "4.13.24",
+    "hono": "4.13.26",
     "ical-generator": "11.1.4",
     "zod": "4.6.7"
   },
