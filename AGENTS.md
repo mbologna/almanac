@@ -8,7 +8,7 @@ Calendar feeds and an API for the sky and the year at one place, as seen with pl
 - `src/weather/forecast.ts`: Open-Meteo's cloud forecast, fetched and cached by the server; the only outside call it makes.
 - `src/calendar/`: date-level facts: `facts.ts` (sunsets turning, 12 h of daylight, polar periods, meteorological seasons), `milestones.ts`, `clocks.ts`, `progress.ts` (day-of-year-calendar's text).
 - `src/model/`: `kinds.ts` (the catalog and its aliases), `bands.ts` (twilight and photo bands), `timeline.ts`, `blocks.ts` (the day's and night's numbers), `events.ts` (`feedEvents` and UIDs) with `events/` holding each family's events, titles and descriptions (`sun.ts`, `sky.ts`, `moon.ts`, `days.ts`, `range.ts`, `daily.ts`, `weather.ts`, and `common.ts` for what they share), `feed.ts`.
-- `src/render/`: `texts.ts` (every user-facing string), `symbols.ts` (one meaning per emoji), `format.ts`, `bar.ts`, `width.ts`, `ical.ts`.
+- `src/render/`: `texts.ts` (every user-facing string), `symbols.ts` (one meaning per emoji, each written in `SYMBOL_MEANINGS` for the dashboard's Symbols page), `format.ts`, `bar.ts`, `width.ts`, `ical.ts`.
 - `src/http/`: `app.ts` (Hono: routes, auth, headers), `api.ts` (`@hono/zod-openapi`), `page.ts` (the dashboard), `auth.ts`.
 - `src/cli.ts`, `src/main.ts` (the entry point), `src/smoke.ts` (the image's smoke test).
 - `test/`: `node:test`. `fixtures/` holds reference values: the old projects' recorded events and facts, USNO times, Google's and USNO's phase minutes, the width table, day-of-year-calendar's texts. `sample.ts` builds the feeds the width test measures.
@@ -26,7 +26,7 @@ Calendar feeds and an API for the sky and the year at one place, as seen with pl
 ## Events and text
 
 - Naked eye only: an object appears only while someone without equipment can see it. The rules are in `src/sky/visibility.ts`.
-- Every event opens with a 💡 line on what it changes in practice. Titles use the exact name in plain words: a period is `🌅 Civil twilight`, and civil dawn and dusk are its moments, first and last light.
+- Every event opens with a 💡 line on what it changes in practice. Titles use the exact name in plain words: a period is `🏙️ Civil twilight`, and civil dawn and dusk are its moments, first and last light.
 - Subscribing to fewer kinds loses no facts: each timed event's timeline covers its half of the day, unsubscribed moments included. A moment on another date shows it.
 - Times are rounded to the minute, as Google and USNO round.
 - Every data line fits macOS Calendar's popover (274.4 pt of the 15 pt system font). `test/width.test.ts` measures six places, every kind, for a year; a character missing from `test/fixtures/widths.json` fails it, and `node tools/measure-widths.ts` (macOS) measures it.

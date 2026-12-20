@@ -1,5 +1,6 @@
 // The moon's events for a date: its rises and sets, the hours it's up and its phases.
 import { day as dayName, localDate, thousands } from "../../render/format.ts";
+import { SYMBOLS as S } from "../../render/symbols.ts";
 import { ABOUT, PRACTICAL, fill } from "../../render/texts.ts";
 import { DAY, HOUR } from "../../sky/astro.ts";
 import { phasesBetween, QUARTERS, type Quarter } from "../../sky/instants.ts";
@@ -21,7 +22,6 @@ export function moonEventsOf(
   events.forEach((e, i) => {
     if (e.at >= to) return;
     const lit = moonLit(e.at);
-    const emoji = moonEmoji(e.at, ctx.place.lat);
     const set = events.slice(i + 1).find((x) => x.kind === "set");
     const until = set ? untilText(ctx, set.at, date) : "it sets";
     const head =
@@ -39,7 +39,7 @@ export function moonEventsOf(
         shape: "instant",
         start: e.at,
         end: null,
-        title: `${emoji} ${e.kind === "rise" ? "Moonrise" : "Moonset"}`,
+        title: `${e.kind === "rise" ? `${S.moonrise} Moonrise` : `${S.moonset} Moonset`}`,
         description: timed(ctx, kind, e.at, [
           practical(
             e.kind === "rise"
@@ -53,7 +53,8 @@ export function moonEventsOf(
       });
     }
     if (kinds.has("moonup") && e.kind === "rise" && set && lit >= 5) {
-      const middle = (e.at + set.at) / 2;
+      // The title and the 💡 line give the same share: the one halfway through, not the one at rise
+      const midLit = moonLit((e.at + set.at) / 2);
       out.push({
         kind: "moonup",
         key: String(i),
@@ -62,9 +63,11 @@ export function moonEventsOf(
         shape: "period",
         start: e.at,
         end: set.at,
-        title: `${moonEmoji(middle, ctx.place.lat)} Moon up, ${Math.round(moonLit(middle))}%`,
-        description: timed(ctx, "moonup", e.at, [practical(head)]),
-        data: { lit: moonLit(middle) },
+        title: `${S.moonUp} Moon up, ${Math.round(midLit)}%`,
+        description: timed(ctx, "moonup", e.at, [
+          practical(fill(midLit >= 50 ? PRACTICAL.moonBright : PRACTICAL.moonDim, Math.round(midLit), until)),
+        ]),
+        data: { lit: midLit },
       });
     }
   });

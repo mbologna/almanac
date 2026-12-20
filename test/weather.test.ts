@@ -110,21 +110,21 @@ describe("feeds under clouds", () => {
 
   it("say what the forecast expects, under the 💡 line", () => {
     const jupiter = sky(clear).find((e) => e.kind === "planets" && e.key === "jupiter")!;
-    assert.equal(jupiter.description.split("\n")[1], "☁️ Forecast: clear sky (issued 14:00)");
+    assert.equal(jupiter.description.split("\n")[1], "📡 Forecast: clear sky (issued 14:00)");
     const later = sky(clearing).find((e) => e.kind === "planets" && e.key === "jupiter")!;
-    assert.match(later.description.split("\n")[1]!, /^☁️ Clear 23:30–07:29, cloud otherwise$/);
+    assert.match(later.description.split("\n")[1]!, /^📡 Clear 23:30–07:29, cloud otherwise$/);
     const unknown = sky(null).find((e) => e.kind === "planets")!;
-    assert.equal(unknown.description.split("\n")[1], "☁️ Needs a clear sky; no forecast yet");
+    assert.equal(unknown.description.split("\n")[1], "📡 Needs a clear sky; no forecast yet");
   });
 
   it("mark hidden sights ☁️ in timelines, and say how the night looks", () => {
     const dusk = sky(overcast).find((e) => e.kind === "sunset")!.description;
     assert.match(dusk, /\n22:43 🪐 Jupiter, S ☁️\n/);
     const sunset = sky(overcast).find((e) => e.kind === "sunset")!.description;
-    assert.match(sunset, /\n☁️ Cloudy all night \(forecast 14:00\)\n/);
+    assert.match(sunset, /\n📡 Cloudy all night \(forecast 14:00\)\n/);
     assert.match(
       sky(clearing).find((e) => e.kind === "sunset")!.description,
-      /\n☁️ Clear 23:30–06:02, cloud otherwise\n/,
+      /\n📡 Clear 23:30–06:02, cloud otherwise\n/,
     );
   });
 
@@ -148,7 +148,7 @@ describe("feeds under clouds", () => {
     );
     const events = feedEventList({ ...config, weather: false }, config.feeds.sky!, "s", now, overcast);
     assert.ok(events.some((e) => e.kind === "planets"));
-    assert.ok(!events.some((e) => e.description.includes("☁️")));
+    assert.ok(!events.some((e) => e.description.includes("☁️") || e.description.includes("📡")));
   });
 });
 
@@ -176,13 +176,13 @@ describe("times that hold under any sky", () => {
   it("hand twilight over to sunrise and sunset under cloud, saying when it's light and dark", () => {
     assert.match(
       head(overcast, "sunrise"),
-      /^💡 The sun is low in the ESE: .* \| ☁️ Overcast: no glare, light from 07:2\d$/,
+      /^💡 The sun is low in the ESE: .* \| 📡 Overcast: no glare, light from 07:2\d$/,
     );
-    assert.match(head(overcast, "sunset"), / \| ☁️ Overcast: no glare, dark by 16:58$/);
-    assert.match(head(overcast, "noon"), / \| ☁️ Forecast: overcast, soft shadows$/);
+    assert.match(head(overcast, "sunset"), / \| 📡 Overcast: no glare, dark by 16:58$/);
+    assert.match(head(overcast, "noon"), / \| 📡 Forecast: overcast, soft shadows$/);
     const kinds = new Set(day(overcast).map((e) => e.kind));
     for (const k of ["civil-dawn", "civil-dusk", "astro-dusk"]) assert.ok(!kinds.has(k as never), k);
-    assert.match(head(overcast, "dark"), / \| ☁️ Forecast: cloudy, no stars to see$/);
+    assert.match(head(overcast, "dark"), / \| 📡 Forecast: cloudy, no stars to see$/);
   });
 
   it("keep a twilight under cloud when the calendar has no sunset to say it", () => {
@@ -193,12 +193,12 @@ describe("times that hold under any sky", () => {
     const dusk = feedEventList(twilight, twilight.feeds.t!, "s", now, overcast).find(
       (e) => e.kind === "civil-dusk" && e.date.toString() === "2026-12-08",
     )!;
-    assert.match(dusk.description.split("\n")[1]!, /^☁️ Forecast: overcast, darkens sooner$/);
+    assert.match(dusk.description.split("\n")[1]!, /^📡 Forecast: overcast, darkens sooner$/);
   });
 
   it("read as before under a clear sky, and past the forecast", () => {
     assert.match(head(clear, "sunrise"), /^💡 The sun is low in the ESE: it dazzles/);
-    assert.doesNotMatch(head(clear, "civil-dusk"), /☁️/);
+    assert.doesNotMatch(head(clear, "civil-dusk"), /📡/);
     const later = feedEventList(all, all.feeds.t!, "s", now, overcast).find(
       (e) => e.kind === "sunrise" && e.date.toString() === "2026-12-20",
     )!;

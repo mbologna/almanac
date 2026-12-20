@@ -20,20 +20,20 @@ import {
 } from "./common.ts";
 
 const FACT_TITLES: Record<Fact["kind"], string> = {
-  sunrise_earliest: `${S.dawn} Sunrises start getting later`,
-  sunrise_latest: `${S.dawn} Sunrises start getting earlier`,
-  sunset_earliest: `${S.dusk} Sunsets start getting later`,
-  sunset_latest: `${S.dusk} Sunsets start getting earlier`,
+  sunrise_earliest: `${S.sunrise} Sunrises start getting later`,
+  sunrise_latest: `${S.sunrise} Sunrises start getting earlier`,
+  sunset_earliest: `${S.sunset} Sunsets start getting later`,
+  sunset_latest: `${S.sunset} Sunsets start getting earlier`,
   twelve_hours_rising: `${S.balance} 12 hours of daylight`,
   twelve_hours_falling: `${S.balance} 12 hours of daylight`,
-  midnight_sun_begins: `${S.sun} Midnight sun begins`,
-  midnight_sun_ends: `${S.dusk} The sun sets again`,
-  polar_night_begins: `${S.dark} Polar night begins`,
-  polar_night_ends: `${S.dawn} The sun rises again`,
+  midnight_sun_begins: `${S.midnightSun} Midnight sun begins`,
+  midnight_sun_ends: `${S.sunset} The sun sets again`,
+  polar_night_begins: `${S.polarNight} Polar night begins`,
+  polar_night_ends: `${S.sunrise} The sun rises again`,
   white_nights_begins: `${S.dark} Nights stop getting fully dark`,
   white_nights_ends: `${S.dark} Fully dark nights return`,
-  twilight_all_night_begins: `${S.dusk} Twilight lasts all night`,
-  twilight_all_night_ends: `${S.dusk} Nights get darker again`,
+  twilight_all_night_begins: `${S.civil} Twilight lasts all night`,
+  twilight_all_night_ends: `${S.civil} Nights get darker again`,
   daylight_grows_fastest: `${S.daylight} Daylight grows fastest`,
   daylight_shrinks_fastest: `${S.daylight} Daylight shrinks fastest`,
   meteorological_spring: `${S.meteorological} Meteorological spring begins`,
@@ -98,10 +98,10 @@ function factPractical(ctx: Context, f: Fact): string {
 }
 
 const MILESTONE_TITLES: Record<Milestone["kind"], (h: number) => string> = {
-  sunset_after: (h) => `${S.dusk} First sunset after ${h}:00`,
-  sunset_before: (h) => `${S.dusk} First sunset before ${h}:00`,
-  sunrise_before: (h) => `${S.dawn} First sunrise before ${String(h).padStart(2, "0")}:00`,
-  sunrise_after: (h) => `${S.dawn} First sunrise after ${String(h).padStart(2, "0")}:00`,
+  sunset_after: (h) => `${S.sunset} First sunset after ${h}:00`,
+  sunset_before: (h) => `${S.sunset} First sunset before ${h}:00`,
+  sunrise_before: (h) => `${S.sunrise} First sunrise before ${String(h).padStart(2, "0")}:00`,
+  sunrise_after: (h) => `${S.sunrise} First sunrise after ${String(h).padStart(2, "0")}:00`,
   daylight_over: (h) => `${S.daylight} Over ${h} hours of daylight`,
   daylight_under: (h) => `${S.daylight} Under ${h} hours of daylight`,
 };

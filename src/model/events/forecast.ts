@@ -74,7 +74,7 @@ export function weatherEvents(
     ...parts,
     w.rain >= 0.2 ? fill(FORECAST.totals, w.rain, w.gusts) : fill(FORECAST.gusts, w.gusts),
     ...cloudLine(ctx.place, date, ctx.forecast),
-    `${S.cloud} ${fill(FORECAST.issued, clock(ctx.forecast!.issued, zoneOf(ctx)))}`,
+    `${S.forecast} ${fill(FORECAST.issued, clock(ctx.forecast!.issued, zoneOf(ctx)))}`,
     ...aboutLines(ABOUT.weather),
   ];
   out.push({

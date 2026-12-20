@@ -6,7 +6,7 @@ import { day as dayName, clock, duration, localDate } from "../render/format.ts"
 import { SYMBOLS as S } from "../render/symbols.ts";
 import { NAMES, SYMBOL_OF } from "../render/texts.ts";
 import { phasesBetween, QUARTERS } from "../sky/instants.ts";
-import { moonEvents, moonEmoji, moonLit, quarterEmoji } from "../sky/moon.ts";
+import { moonEvents, moonLit, quarterEmoji } from "../sky/moon.ts";
 import type { Place } from "../sky/place.ts";
 import { planetsTonight, type PlanetWindow } from "../sky/planets.ts";
 import { sunDay } from "../sky/sun.ts";
@@ -69,11 +69,10 @@ function moonMoments(place: Place, from: number, to: number): Moment[] {
   for (const e of moonEvents(place, from, to)) {
     const lit = moonLit(e.at);
     if (lit < MOON_VISIBLE) continue;
-    const emoji = moonEmoji(e.at, place.lat);
     out.push({
       at: e.at,
       kind: e.kind === "rise" ? "moonrise" : "moonset",
-      text: `${emoji} Moon${e.kind}, ${Math.round(lit)}% lit`,
+      text: `${e.kind === "rise" ? `${S.moonrise} Moonrise` : `${S.moonset} Moonset`}, ${Math.round(lit)}% lit`,
     });
   }
   for (const p of phasesBetween(from, to)) {
@@ -143,9 +142,9 @@ export function moments(
       push({
         at: sun.sunrise,
         kind: "sunrise",
-        text: `${S.sun} Sunrise ${compass(sun.sunriseAzimuth!)} ${Math.round(sun.sunriseAzimuth!)}°`,
+        text: `${S.sunrise} Sunrise ${compass(sun.sunriseAzimuth!)} ${Math.round(sun.sunriseAzimuth!)}°`,
       });
-    push({ at: sun.day.noon, kind: "noon", text: `${S.sun} Noon, ${Math.round(sun.noonAltitude)}° high` });
+    push({ at: sun.day.noon, kind: "noon", text: `${S.noon} Noon, ${Math.round(sun.noonAltitude)}° high` });
     out.push(...planetMoments(place, planetsTonight(place, date.subtract({ days: 1 })), from, to));
   } else {
     for (const k of ["golden-evening", "blue-evening", "civil-dusk", "nautical-dusk", "astro-dusk"] as const)
@@ -154,13 +153,13 @@ export function moments(
       push({
         at: sun.sunset,
         kind: "sunset",
-        text: `${S.sun} Sunset ${compass(sun.sunsetAzimuth!)} ${Math.round(sun.sunsetAzimuth!)}°`,
+        text: `${S.sunset} Sunset ${compass(sun.sunsetAzimuth!)} ${Math.round(sun.sunsetAzimuth!)}°`,
       });
     const dark = darkWindow(place, date);
     if (dark) {
       const free = moonlessWithin(place, dark);
       const whole = free.length === 1 && free[0]!.from === dark.from && free[0]!.to === dark.to;
-      if (whole) push({ at: dark.from, end: dark.to, kind: "dark", text: `${S.dark} Dark sky, no moon` });
+      if (whole) push({ at: dark.from, end: dark.to, kind: "dark", text: `${S.moonless} Dark sky, no moon` });
       else {
         push({
           at: dark.from,
@@ -168,7 +167,8 @@ export function moments(
           kind: "dark",
           text: `${S.dark} Dark sky${free.length ? "" : ", moonlit"}`,
         });
-        for (const w of free) push({ at: w.from, end: w.to, kind: "moonless", text: `${S.dark} No moon` });
+        for (const w of free)
+          push({ at: w.from, end: w.to, kind: "moonless", text: `${S.moonless} No moon` });
       }
     }
     out.push(...planetMoments(place, planetsTonight(place, date), from, to));
@@ -253,5 +253,5 @@ export function summaryLine(place: Place, date: Temporal.PlainDate, half: Half):
   }
   const next = sunDay(place, date.add({ days: 1 }));
   const night = (next.sunrise ?? next.day.noon) - (sun.sunset ?? sun.day.noon);
-  return `${moonEmoji(sun.day.end, place.lat)} ${duration(night)} night`;
+  return `${S.night} ${duration(night)} night`;
 }

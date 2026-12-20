@@ -8,7 +8,7 @@ import { SYMBOLS as S } from "../render/symbols.ts";
 import { BLOCKS, WEATHER, fill } from "../render/texts.ts";
 import { sightWeather, type Forecast } from "../weather/forecast.ts";
 import { darkWindow, moonlessWithin } from "../sky/darkness.ts";
-import { moonEmoji, moonLit } from "../sky/moon.ts";
+import { moonLit } from "../sky/moon.ts";
 import type { Place } from "../sky/place.ts";
 import { sunDay } from "../sky/sun.ts";
 
@@ -74,11 +74,9 @@ export function nightBlock(
   const length = lengthOn(place, date, "night");
   const before = lengthOn(place, date.subtract({ days: 1 }), "night");
   if (length === null) return null;
-  const sun = sunDay(place, date);
   const [, share] = dayShares(place, date);
-  const emoji = moonEmoji(sun.day.end, place.lat);
   return [
-    fill(BLOCKS.nightHead, emoji, duration(length), share),
+    fill(BLOCKS.nightHead, S.night, duration(length), share),
     ...(before === null ? [] : [change(length, before, "night")]),
     ...yearLines(place, date, "night", length),
     ...moonLine(place, date),
@@ -103,12 +101,12 @@ export function cloudLine(place: Place, date: Temporal.PlainDate, forecast?: For
     case "unknown":
       return [];
     case "clear":
-      return [`${S.cloud} ${fill(WEATHER.nightClear, "", issued)}`];
+      return [`${S.forecast} ${fill(WEATHER.nightClear, "", issued)}`];
     case "hidden":
-      return [`${S.cloud} ${fill(WEATHER.nightCloudy, "", issued)}`];
+      return [`${S.forecast} ${fill(WEATHER.nightCloudy, "", issued)}`];
     case "gaps": {
       const spells = w.spells.slice(0, 2).map(span);
-      return [`${S.cloud} ${fill(spells.length > 1 ? WEATHER.spells : WEATHER.spell, spells.join(", "))}`];
+      return [`${S.forecast} ${fill(spells.length > 1 ? WEATHER.spells : WEATHER.spell, spells.join(", "))}`];
     }
   }
 }

@@ -58,14 +58,14 @@ function cloudLine(ctx: Context, weather: SightWeather, noted: boolean): string 
   const span = ([a, b]: [number, number]) => `${at(ctx, a)}–${at(ctx, b)}`;
   switch (weather.state) {
     case "unknown":
-      return noted ? null : `${S.cloud} ${WEATHER.unknown}`;
+      return noted ? null : `${S.forecast} ${WEATHER.unknown}`;
     case "clear":
-      return `${S.cloud} ${fill(WEATHER.clear, "", issued)}`;
+      return `${S.forecast} ${fill(WEATHER.clear, "", issued)}`;
     case "hidden":
-      return noted ? `${S.cloud} ${fill(WEATHER.hidden, "", issued)}` : null;
+      return noted ? `${S.forecast} ${fill(WEATHER.hidden, "", issued)}` : null;
     case "gaps": {
       const spells = weather.spells.slice(0, 2).map(span);
-      return `${S.cloud} ${spells.length > 1 ? fill(WEATHER.spells, spells.join(", ")) : fill(WEATHER.spell, spells[0]!)}`;
+      return `${S.forecast} ${spells.length > 1 ? fill(WEATHER.spells, spells.join(", ")) : fill(WEATHER.spell, spells[0]!)}`;
     }
   }
 }
@@ -105,7 +105,7 @@ function underCloud(ctx: Context, e: CalEvent, rule: { cls: SightClass; line: st
   if (sun && ctx.kinds?.has(sun)) return null;
   const line = e.kind === "sunrise" || e.kind === "sunset" ? (cloudyLight(ctx, e) ?? rule.line) : rule.line;
   const lines = e.description.split("\n");
-  lines.splice(lines.findIndex((l) => l.startsWith(S.practical)) + 1, 0, `${S.cloud} ${line}`);
+  lines.splice(lines.findIndex((l) => l.startsWith(S.practical)) + 1, 0, `${S.forecast} ${line}`);
   return { ...e, description: lines.join("\n") };
 }
 

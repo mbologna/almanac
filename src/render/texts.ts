@@ -1,26 +1,26 @@
 // Every user-facing word: titles, the 💡 practical lines, the notes under timeline lines and the
 // About texts. Plain language for someone who isn't an astronomer; each data line fits the macOS
 // Calendar popover (test/width.test.ts), prose may wrap.
-import { SYMBOLS as S } from "./symbols.ts";
+import { MOON_PHASES, SYMBOLS as S } from "./symbols.ts";
 
 export const TITLES = {
-  sunrise: `${S.sun} Sunrise`,
-  sunset: `${S.sun} Sunset`,
-  noon: `${S.sun} Solar noon`,
-  "civil-dawn": `${S.dawn} Civil twilight`,
-  "civil-dusk": `${S.dusk} Civil twilight`,
-  dailyFirstLight: `${S.dawn} First light $1`,
-  dailyLastLight: `${S.dusk} Last light $1`,
+  sunrise: `${S.sunrise} Sunrise`,
+  sunset: `${S.sunset} Sunset`,
+  noon: `${S.noon} Solar noon`,
+  "civil-dawn": `${S.civil} Civil twilight`,
+  "civil-dusk": `${S.civil} Civil twilight`,
+  dailyFirstLight: `${S.civil} First light $1`,
+  dailyLastLight: `${S.civil} Last light $1`,
   "nautical-dawn": `${S.nautical} Nautical twilight`,
   "nautical-dusk": `${S.nautical} Nautical twilight`,
   "astro-dawn": `${S.astro} Astronomical twilight`,
   "astro-dusk": `${S.astro} Astronomical twilight`,
   dark: `${S.dark} Dark sky`,
-  moonless: `${S.dark} Dark, no moon`,
-  "golden-morning": `${S.photo} Golden hour`,
-  "golden-evening": `${S.photo} Golden hour`,
-  "blue-morning": `${S.photo} Blue hour`,
-  "blue-evening": `${S.photo} Blue hour`,
+  moonless: `${S.moonless} Dark sky, no moon`,
+  "golden-morning": `${S.golden} Golden hour`,
+  "golden-evening": `${S.golden} Golden hour`,
+  "blue-morning": `${S.blue} Blue hour`,
+  "blue-evening": `${S.blue} Blue hour`,
   clocksForward: `${S.clock} Clocks go forward`,
   clocksBack: `${S.clock} Clocks go back`,
 } as const;
@@ -53,12 +53,12 @@ export const NAMES = {
 export const SYMBOL_OF = {
   "astro-dawn": S.astro,
   "nautical-dawn": S.nautical,
-  "civil-dawn": S.dawn,
-  "blue-morning": S.photo,
-  "golden-morning": S.photo,
-  "golden-evening": S.photo,
-  "blue-evening": S.photo,
-  "civil-dusk": S.dusk,
+  "civil-dawn": S.civil,
+  "blue-morning": S.blue,
+  "golden-morning": S.golden,
+  "golden-evening": S.golden,
+  "blue-evening": S.blue,
+  "civil-dusk": S.civil,
   "nautical-dusk": S.nautical,
   "astro-dusk": S.astro,
 } as const;
@@ -287,6 +287,45 @@ export const KIND_LABELS = {
   progress: "Day, week and year progress",
   weather: "Weather forecast, the next 7 days",
 } as const;
+
+/** Each kind's symbols, beside its name on the dashboard: those its events' titles open with. */
+export const KIND_SYMBOLS: Record<keyof typeof KIND_LABELS, string> = {
+  sunrise: S.sunrise,
+  sunset: S.sunset,
+  noon: S.noon,
+  daylight: S.daylight,
+  night: S.night,
+  "civil-dawn": S.civil,
+  "civil-dusk": S.civil,
+  "nautical-dawn": S.nautical,
+  "nautical-dusk": S.nautical,
+  "astro-dawn": S.astro,
+  "astro-dusk": S.astro,
+  dark: S.dark,
+  "golden-morning": S.golden,
+  "golden-evening": S.golden,
+  "blue-morning": S.blue,
+  "blue-evening": S.blue,
+  phases: [0, 2, 4, 6].map((i) => MOON_PHASES[i]).join(""),
+  "lunar-eclipse": S.lunarEclipse,
+  moonrise: S.moonrise,
+  moonset: S.moonset,
+  moonup: S.moonUp,
+  crescent: S.crescent,
+  "solar-eclipse": S.solarEclipse,
+  showers: S.meteor,
+  planets: S.planet,
+  moonless: S.moonless,
+  seasons: `${S.spring}${S.summer}${S.autumn}${S.winter}${S.earth}`,
+  crossquarter: S.crossQuarter,
+  align: S.align,
+  clocks: S.clock,
+  facts: `${S.sunrise}${S.sunset}${S.balance}${S.meteorological}`,
+  milestones: `${S.sunrise}${S.sunset}`,
+  week: `${S.rising}${S.falling}`,
+  progress: S.progress,
+  weather: S.forecast,
+};
 
 /** The cloud forecast's lines (src/weather/forecast.ts): $1 the times, $2 when it was issued. */
 export const WEATHER = {

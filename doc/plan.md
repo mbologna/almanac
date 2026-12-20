@@ -215,18 +215,20 @@ Every event says what it changes in practice, not only when it happens.
 
 One set of symbols, colours and graphs, each with one meaning everywhere:
 titles, timelines, descriptions, the page and the API's `icon` field. It's
-defined once in `render/symbols.ts`; a test fails if a symbol is used with two
-meanings or a kind has none.
+defined once in `render/symbols.ts` with each symbol's meaning; a test fails if a
+symbol is used with two meanings or lacks one. The dashboard's Symbols page
+lists them all.
 
 ### Symbols
 
 | Family | Symbol → meaning |
 |---|---|
-| **Structure** | 💡 what it means for you · ⚠️ safety · 👉 this event's own line in a timeline · 📊 the date's 24 hours · ℹ️ About (full only) |
-| **Sun** | ☀️ the sun itself (sunrise, sunset, noon) · 🔆 daylight · 🌅 civil dawn · 🌇 civil dusk · ⚓ nautical twilight · 🌃 astronomical twilight (was 🌌, now kept for the Milky Way) · ✨ dark sky · 📷 golden or blue hour (was 🟠/🔵, now kept for progress) · 🧭 sun on your bearing · 🕶️ solar eclipse (the glasses are the safety cue) |
-| **Moon** | The phase emoji shows **how the moon looks** tonight, mirrored in the southern hemisphere: phases, moonrise, moonset, moon up, crescents (🌒 young, 🌘 old), Night's title · 🔴 total lunar eclipse (the red moon) · 🌘 partial lunar eclipse |
-| **Sky** | 🪐 a planet (named in text) · 🌠 meteor shower · 🌌 Milky Way |
-| **Year** | season emoji 🌱 spring · 🌻 summer · 🍂 autumn · ❄️ winter (equinoxes, solstices, cross-quarters, meteorological seasons) · 🌍 perihelion/aphelion · 🕐 clock change · 📈/📉 weekly summary (daylight trend) · ⚖️ 12 hours of daylight · 🌡️ meteorological season · facts and milestones reuse the emoji of what changes (🌅 sunrise turning, 🌇 sunset turning, 🔆 daylight, ☀️ midnight sun, 🌑 polar night, ✨ fully dark nights: was 🌌, now kept for the Milky Way) |
+| **Structure** | 💡 what it means for you · ⚠️ safety · 📡 the forecast · 👉 this event's own line in a timeline · 📊 the date's 24 hours · ℹ️ About |
+| **Sun** | 🌅 sunrise · 🕛 solar noon · 🌇 sunset · 🔆 daylight · 🌉 night · 🏙️ civil twilight · ⚓ nautical twilight · 🔭 astronomical twilight · 🌃 dark sky · 🌌 dark sky with no moon · ✨ golden hour · 💠 blue hour · 🌞 midnight sun · 🌚 polar night · 🧭 sun on your bearing · 🕶️ solar eclipse (the glasses are the safety cue) |
+| **Moon** | The phase emoji show **how the moon looks**, mirrored in the southern hemisphere: phase events, moonlit cells in the 📊 bar, the week's moon strip · 🌛 moonrise · 🌜 moonset · 🌝 moon up · 🌙 crescent · 🔴 lunar eclipse |
+| **Sky** | 🪐 a planet (named in text) · 🌠 meteor shower |
+| **Year** | 🌱 spring · 🌻 summer · 🍂 autumn · ❄️ winter (equinoxes and solstices) · 🌡️ meteorological season · ⏳ cross-quarter · 🌍 perihelion/aphelion · ⏰ clock change · 📈/📉 weekly summary · ⚖️ 12 hours of daylight · 🗓️ progress; facts and milestones use the symbol of what changes (🌅 sunrise turning, 🌇 sunset turning, 🔆 daylight, 🌞 midnight sun, 🌚 polar night, 🌃 fully dark nights, 🏙️ twilight all night) |
+| **Weather** | ☀️ clear · 🌤️ mostly clear · ⛅ partly cloudy · ☁️ overcast, and a sight cloud hides · 🌫️ fog · 💧 drizzle · 🌧️ rain · 🌦️ showers · ⛈️ thunder · 🌨️ snow |
 | **Progress** | 🔵 done · 🟠 today or this week · 🔘 to come (from day-of-year-calendar, unchanged) |
 | **Graphs** | 🟨 light · 🟦 dark in the 📊 bar · `–●–` year track (en dashes, one marker) · week moon strip: seven phase emoji, Monday→Sunday, in the weekly summary and moon events (`🌘🌘🌑🌒🌒🌒🌒`) |
 
@@ -909,3 +911,4 @@ the time)
 - **Daily titles fit a month view** (2026-12-18): about 40 characters, rarest first, then the sun's span, planets, moon and day length while they fit; the description keeps everything.
 - **Weather forecast events** (2026-12-20): a `weather` kind gives one all-day event per day for the next seven days from the same Open-Meteo call: temperatures, the weather that marks the day, when rain becomes likely, its morning, afternoon and evening, and a 💡 line. Clouds still decide the sights over three days only. `/v1/brief` has the day's weather.
 - **Twilight under cloud** (2026-12-20): a twilight the forecast says cloud will hide drops out when the calendar has the matching sunrise or sunset, which then says when it gets light or dark under the cloud (the sun 4° down, a rule of thumb). Prompted by a rainy evening when civil dusk couldn't be seen.
+- **One emoji, one concept** (2026-12-20): every emoji now stands for one thing. Before, ☀️ meant sunrise, sunset and noon; 🌅/🌇 meant both civil twilight and sunrise or sunset facts; ✨ meant the dark sky, the moonless hours and polar night; 📷 meant golden and blue hour; ☁️ meant overcast and the forecast; the season emoji marked cross-quarters; and the moon's look stood for moonrise, moonset, moon up, crescents and the night. Each now has its own (`src/render/symbols.ts`), the forecast lines open with 📡, and the dashboard gains a Symbols page and each kind's symbol in its settings.
