@@ -17,6 +17,8 @@ import { extremes, nextTurn } from "../calendar/year.ts";
 import { darkWindow } from "../sky/darkness.ts";
 import { showerNights } from "../sky/showers.ts";
 import { sightWeather } from "../weather/forecast.ts";
+import { dayWeather } from "../weather/day.ts";
+import { weatherAdvice, weatherTitle } from "../model/events/forecast.ts";
 import { observerOf, type Place } from "../sky/place.ts";
 import { planetsTonight } from "../sky/planets.ts";
 import { sunDay } from "../sky/sun.ts";
@@ -372,6 +374,21 @@ export function createApi(deps: ApiDeps) {
                     lit: z.number(),
                     nextPhase: z.object({ name: z.string(), at: z.string() }),
                   }),
+                  weather: z
+                    .object({
+                      summary: z.string().openapi({ description: "As the weather event's title" }),
+                      advice: z.string(),
+                      max: z.number(),
+                      min: z.number(),
+                      rainChance: z.number(),
+                      rainFrom: z.string().nullable(),
+                      rain: z.number().openapi({ description: "Millimetres" }),
+                      gusts: z.number().openapi({ description: "km/h" }),
+                    })
+                    .nullable()
+                    .openapi({
+                      description: "The day's weather, when the forecast covers it (the next 7 days)",
+                    }),
                   tonight: z.object({
                     clouds: z.string().nullable().openapi({
                       description: "How the dark hours look in the cloud forecast, if it reaches them",
@@ -413,6 +430,7 @@ export function createApi(deps: ApiDeps) {
         .filter((n) => seen("faint", n.from, n.to))
         .map((n) => n.name);
       const clouds = cloudLine(place, date, ctx.forecast)[0];
+      const w = dayWeather(ctx.forecast, place, date);
       return c.json(
         {
           date: date.toString(),
@@ -435,6 +453,16 @@ export function createApi(deps: ApiDeps) {
             phase: moonPhaseName(noon),
             lit: Math.round(moonLit(noon)),
             nextPhase: { name: QUARTERS[phase.kind], at: iso(phase.at) },
+          },
+          weather: w && {
+            summary: weatherTitle(ctx, w, date),
+            advice: weatherAdvice(ctx, w, date),
+            max: w.max,
+            min: w.min,
+            rainChance: w.rainChance,
+            rainFrom: w.rainFrom === null ? null : iso(w.rainFrom),
+            rain: w.rain,
+            gusts: w.gusts,
           },
           tonight: {
             clouds: clouds ? clouds.replace(/^\S+ /, "") : null,

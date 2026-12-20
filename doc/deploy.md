@@ -9,7 +9,7 @@ The dashboard edits the configuration:
 - **The sky:** each option described by what you see, with a link to a light-pollution map.
 - **Each calendar's kinds:** off, events of their own, lines in a daily all-day event, or both. It adds and removes calendars too.
 
-- **Weather:** leaves out the sights clouds will hide over the next three days ([doc/events.md](events.md#weather)). The server fetches Open-Meteo's cloud forecast for the place, sending it the coordinates, at most once an hour. `"weather": false` turns this off and makes almanac assume clear skies.
+- **Weather:** leaves out the sights clouds will hide over the next three days, and makes the `weather` kind's daily forecast events for the next seven ([doc/events.md](events.md#weather)). The server fetches Open-Meteo's forecast for the place, sending it the coordinates, at most once an hour. `"weather": false` turns this off and makes almanac assume clear skies.
 
 The page talks to two outside services from the browser, Nominatim and Open-Meteo, and its CSP allows only those. The server talks only to Open-Meteo, and only with weather on. It saves to `config.json` in `ALMANAC_DATA`, a writable directory, which almanac reads before `ALMANAC_CONFIG` from then on. Without `ALMANAC_DATA` the settings are read-only. Alignments, alarms, alerts feeds and windows are set in the JSON; saving keeps them.
 

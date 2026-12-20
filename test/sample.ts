@@ -17,12 +17,15 @@ export const PLACES = [
 
 export const NOW = Date.parse("2026-12-09T08:00:00Z") / 1000;
 
-/** Three days of a sky that clears and clouds over every few hours, so that the sample has every
- * kind of cloud line: clear, clear spells, hidden, and none past the forecast. */
+/** Seven days of a sky that clears and clouds over every few hours, so that the sample has every
+ * kind of cloud and weather line: clear, clear spells, hidden, none past the forecast, every kind of
+ * weather. */
 export const CLOUDS: Forecast = {
   issued: NOW,
-  hours: Array.from({ length: 72 }, (_, i) => {
+  hours: Array.from({ length: 7 * 24 }, (_, i) => {
     const cloudy = i % 5 < 2;
+    // Weather too, at its widest: storms, snow and rain, gusts, two-digit temperatures either side of 0
+    const codes = [95, 73, 63, 81, 53, 45, 3, 2, 1, 0];
     return {
       at: NOW + i * 3600,
       total: cloudy ? 100 : 0,
@@ -30,6 +33,11 @@ export const CLOUDS: Forecast = {
       mid: 0,
       high: 0,
       visibility: 30_000,
+      temperature: (i % 48) - 18,
+      rainChance: cloudy ? 100 : 30,
+      rain: cloudy ? 12.5 : 0,
+      code: codes[Math.floor(i / 6) % codes.length]!,
+      gusts: cloudy ? 110 : 20,
     };
   }),
 };

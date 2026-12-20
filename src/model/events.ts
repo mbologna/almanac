@@ -9,6 +9,7 @@ import { milestones } from "../calendar/milestones.ts";
 import { placeKey } from "../sky/place.ts";
 import { type CalEvent, type Context } from "./events/common.ts";
 import { dayEvents } from "./events/days.ts";
+import { weatherEvents } from "./events/forecast.ts";
 import { moonEventsOf } from "./events/moon.ts";
 import { rangeEvents } from "./events/range.ts";
 import { nightSkyEvents } from "./events/sky.ts";
@@ -36,6 +37,7 @@ export function feedEvents(
     nightSkyEvents(ctx, kinds, d, out);
     moonEventsOf(ctx, kinds, d, out);
     dayEvents(ctx, kinds, d, extra, out);
+    weatherEvents(ctx, kinds, d, out);
   }
   rangeEvents(ctx, kinds, first, last, out);
   return withWeather(ctx, out).sort((a, b) => a.start - b.start || a.kind.localeCompare(b.kind));

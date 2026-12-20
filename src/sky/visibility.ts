@@ -138,6 +138,12 @@ export interface CloudHour {
   high: number;
   /** Metres. */
   visibility: number;
+  /** The weather itself, for the weather events: °C, percent, mm, the WMO weather code, km/h. */
+  temperature?: number;
+  rainChance?: number;
+  rain?: number;
+  code?: number;
+  gusts?: number;
 }
 
 /** Whether an hour's clouds let a sight of that class through. */

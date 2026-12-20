@@ -16,6 +16,7 @@ export const KIND_GROUPS: [string, Kind[]][] = [
   ["Moon", ["phases", "lunar-eclipse", "moonrise", "moonset", "moonup", "crescent"]],
   ["Night sky", ["solar-eclipse", "showers", "planets", "moonless"]],
   ["Year", ["seasons", "crossquarter", "align", "clocks", "facts", "milestones", "week", "progress"]],
+  ["Weather", ["weather"]],
 ];
 
 /** What a new calendar starts with. */

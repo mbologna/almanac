@@ -33,6 +33,7 @@ Every kind below can go in a feed's `events`, alone or through a group, to get e
 | —          | `align`                            | instant | `🧭 Sunset along Via Roma`: the sun on a configured bearing, half its disc on the skyline                                                                                                                                  |
 | —          | `week`                             | day (7) | `📉 6m less daylight this week`, Sunday to Saturday                                                                                                                                                                        |
 | —          | `progress`                         | day     | `W50, Day 343, 93%`: day-of-year-calendar's week, month, quarter and year, with the days to the next solstice or equinox                                                                                                   |
+| `weather`  | `weather`                          | day     | `🌧️ 12° / 4°, rain 80% from 14:00`: the forecast for each of the next 7 days, its morning, afternoon and evening, and what it means (umbrella, frost, wind, heat)                                                          |
 
 `all` takes every kind.
 
@@ -80,7 +81,11 @@ The Milky Way isn't listed: from most places it isn't easy to see. A configurati
 
 ## Weather
 
-Sights need a sky clear enough to see them. With `weather` on (the default), almanac fetches Open-Meteo's hourly cloud forecast for the next three days, at most once an hour, and checks each sight against it:
+With `weather` on (the default), almanac fetches Open-Meteo's hourly forecast for the next seven days, at most once an hour. It serves two purposes.
+
+**Weather events** (the `weather` kind, one all-day event per day for the next seven days): the title gives the day's highest and lowest temperatures, the weather that marks it (the worst that lasts two hours of the daytime) and when rain becomes likely (50% or more). The description gives the 💡 line (thunderstorms, snow, an umbrella, heat over 32°, gusts over 60 km/h, frost, fog, or the warmest hour of a dry day), then the morning, afternoon and evening, the day's rain and gusts, and how the night sky looks. Units are °C, km/h and mm.
+
+**Sights** need a sky clear enough to see them, and the cloud forecast decides that over the next three days, after which cloud forecasts are worth little:
 
 - **Faint sights** (meteor showers, moonless hours, the crescent, planets fainter than magnitude −1) need total cloud at most 30% and 10 km of visibility.
 - **Bright sights** (Venus, Jupiter, a bright Mars, golden and blue hour) need low and mid cloud each at most 60% and 3 km of visibility: they shine through thin high cloud.

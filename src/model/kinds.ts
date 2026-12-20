@@ -42,6 +42,8 @@ export const KINDS = {
   milestones: "day",
   week: "day",
   progress: "day",
+  // Weather
+  weather: "day",
 } as const;
 
 export type Kind = keyof typeof KINDS;

@@ -24,8 +24,16 @@ export const SYMBOLS = {
   // Sky
   planet: "🪐",
   meteor: "🌠",
-  // Weather
+  // Weather: ☁️ is the forecast itself and an overcast day
   cloud: "☁️",
+  clear: "🌞",
+  mostlyClear: "🌤️",
+  partlyCloudy: "⛅",
+  fog: "🌫️",
+  rain: "🌧️",
+  showers: "🌦️",
+  thunder: "⛈️",
+  snow: "🌨️",
   // Year
   spring: "🌱",
   summer: "🌻",
