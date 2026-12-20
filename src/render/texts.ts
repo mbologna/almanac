@@ -124,9 +124,9 @@ export const ECLIPSE_SAFETY = `${S.safety} Never look at the sun without eclipse
  * good for. Prose, so it may wrap. */
 export const ABOUT = {
   sunrise:
-    "Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day.",
+    "Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down, a rule of thumb.",
   sunset:
-    "Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December.",
+    "Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December. Under thick cloud it gets dark sooner than last light: the forecast line gives the sun 4° down, a rule of thumb.",
   noon: "Solar noon is the sun crossing the meridian, at its highest for the day: due south north of the tropics, due north south of them. It seldom falls at 12:00, because time zones, summer time and the equation of time move it.",
   daylight:
     "Daylight runs from sunrise to sunset over a flat horizon. Twilight adds usable light at both ends, from first light to last light; hills and buildings in the way take some away.",
@@ -296,6 +296,8 @@ export const WEATHER = {
   hidden: "Forecast: likely hidden by cloud",
   unknown: "Needs a clear sky; no forecast yet",
   noGlare: "Forecast: behind cloud, no glare",
+  lightFrom: "Overcast: no glare, light from $1",
+  darkBy: "Overcast: no glare, dark by $1",
   noShadows: "Forecast: overcast, soft shadows",
   darkerDawn: "Forecast: overcast, brightens later",
   darkerDusk: "Forecast: overcast, darkens sooner",

@@ -92,12 +92,9 @@ With `weather` on (the default), almanac fetches Open-Meteo's hourly forecast fo
 
 A sight with no clear hour drops out of the feeds and the API. One with some clear hours says when (`☁️ Clear 23:30–00:49, cloud otherwise`), and one with all clear says `☁️ Forecast: clear sky (issued 14:00)`. Past the forecast, sights stay with `☁️ Needs a clear sky; no forecast yet`. Sun alignments are sights too, dropped when cloud hides the sun. Eclipses and moonrise, moonset and moon up are never dropped, but carry the same forecast line.
 
-Sunrise, sunset, noon, the twilights and the dark sky keep their events, because their times hold under any sky. Their 💡 line still says what the event normally means; when the forecast says cloud will hide the sun or the stars (judged over the half hour either side of an instant), a ☁️ line under it says what changes:
+Twilights are transitions in the light, and under thick cloud nobody sees them: a twilight the forecast says cloud will hide drops out, and the calendar's sunrise or sunset says it instead. Under cloud the light comes later and goes sooner than first and last light. Sunrise and sunset give the time the sun is 4° down, a rule of thumb: `☁️ Overcast: no glare, dark by 16:58`. A calendar with a twilight but no sunrise or sunset keeps the twilight, with a ☁️ line (`☁️ Forecast: overcast, darkens sooner`), so it doesn't lose the day's end.
 
-- sunrise and sunset: `☁️ Forecast: behind cloud, no glare`;
-- noon: `☁️ Forecast: overcast, soft shadows`;
-- civil twilight: `☁️ Forecast: overcast, brightens later` in the morning, `☁️ Forecast: overcast, darkens sooner` in the evening;
-- nautical and astronomical twilight and the dark sky: `☁️ Forecast: cloudy, no stars to see`.
+Noon and the dark sky keep their events, with a ☁️ line under their 💡 line: `☁️ Forecast: overcast, soft shadows` and `☁️ Forecast: cloudy, no stars to see`.
 
 Phases, seasons, clock changes, facts, milestones and progress don't change: they are dates and moments, not sights.
 
