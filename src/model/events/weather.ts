@@ -4,7 +4,9 @@ import { SYMBOLS as S } from "../../render/symbols.ts";
 import { WEATHER, fill } from "../../render/texts.ts";
 import { sightWeather, type SightWeather } from "../../weather/forecast.ts";
 import { BRIGHT_SIGHT_MAGNITUDE, type SightClass } from "../../sky/visibility.ts";
+import { band } from "../bands.ts";
 import { type Kind } from "../kinds.ts";
+import { sunDay } from "../../sky/sun.ts";
 import { type Context, type CalEvent, at } from "./common.ts";
 
 /** Sights: left out when the forecast says clouds hide them. */
@@ -74,10 +76,36 @@ function spanOf(e: CalEvent): [number, number] {
 }
 
 /** A time that holds under any sky, told what the clouds will do to it. */
-function underCloud(ctx: Context, e: CalEvent, rule: { cls: SightClass; line: string }): CalEvent {
+/** The sun event a twilight hands over to under cloud. */
+const SUN_OF: Partial<Record<Kind, Kind>> = {
+  "astro-dawn": "sunrise",
+  "nautical-dawn": "sunrise",
+  "civil-dawn": "sunrise",
+  "civil-dusk": "sunset",
+  "nautical-dusk": "sunset",
+  "astro-dusk": "sunset",
+};
+
+/** Under thick cloud the light comes later and goes sooner: about when the sun is 4° down (the
+ * blue hour's edge) instead of 6° (civil twilight's), a rule of thumb the About text owns up to. */
+function cloudyLight(ctx: Context, e: CalEvent): string | null {
+  const sun = sunDay(ctx.place, e.date);
+  const span = band(ctx.place, sun, e.kind === "sunrise" ? "blue-morning" : "blue-evening");
+  if (!span) return null;
+  return e.kind === "sunrise"
+    ? fill(WEATHER.lightFrom, at(ctx, span.to))
+    : fill(WEATHER.darkBy, at(ctx, span.from));
+}
+
+/** A time that holds under any sky, told what the clouds will do to it; null for a twilight whose
+ * passing nobody can see under cloud, when the feed's sunrise or sunset says it instead. */
+function underCloud(ctx: Context, e: CalEvent, rule: { cls: SightClass; line: string }): CalEvent | null {
   if (!e.description || sightWeather(ctx.forecast, rule.cls, ...spanOf(e)).state !== "hidden") return e;
+  const sun = SUN_OF[e.kind as Kind];
+  if (sun && ctx.kinds?.has(sun)) return null;
+  const line = e.kind === "sunrise" || e.kind === "sunset" ? (cloudyLight(ctx, e) ?? rule.line) : rule.line;
   const lines = e.description.split("\n");
-  lines.splice(lines.findIndex((l) => l.startsWith(S.practical)) + 1, 0, `${S.cloud} ${rule.line}`);
+  lines.splice(lines.findIndex((l) => l.startsWith(S.practical)) + 1, 0, `${S.cloud} ${line}`);
   return { ...e, description: lines.join("\n") };
 }
 
@@ -95,7 +123,8 @@ export function withWeather(ctx: Context, events: CalEvent[]): CalEvent[] {
     const noted = NOTED[e.kind];
     const dimmed = UNDER_CLOUD[e.kind];
     if (dimmed) {
-      out.push(underCloud(ctx, e, dimmed));
+      const under = underCloud(ctx, e, dimmed);
+      if (under) out.push(under);
       continue;
     }
     if (!sight && !noted) {

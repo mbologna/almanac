@@ -94,7 +94,8 @@ describe("feeds under clouds", () => {
     const kinds = new Set(sky(overcast).map((e) => e.kind));
     for (const k of ["planets", "showers", "golden-evening", "moonless"])
       assert.ok(!kinds.has(k as never), k);
-    assert.ok(kinds.has("sunset") && kinds.has("civil-dusk"), "sunset and twilight stay");
+    assert.ok(kinds.has("sunset"), "sunset stays");
+    assert.ok(!kinds.has("civil-dusk"), "a twilight nobody can see under cloud leaves it to the sunset");
     assert.ok(
       sky(clear).some((e) => e.kind === "planets"),
       "a clear night keeps them",
@@ -117,7 +118,7 @@ describe("feeds under clouds", () => {
   });
 
   it("mark hidden sights ☁️ in timelines, and say how the night looks", () => {
-    const dusk = sky(overcast).find((e) => e.kind === "civil-dusk")!.description;
+    const dusk = sky(overcast).find((e) => e.kind === "sunset")!.description;
     assert.match(dusk, /\n22:43 🪐 Jupiter, S ☁️\n/);
     const sunset = sky(overcast).find((e) => e.kind === "sunset")!.description;
     assert.match(sunset, /\n☁️ Cloudy all night \(forecast 14:00\)\n/);
@@ -172,17 +173,27 @@ describe("times that hold under any sky", () => {
     return lines.slice(0, 2).join(" | ");
   };
 
-  it("stay in the calendar under cloud, saying what you get instead of what a clear sky gives", () => {
+  it("hand twilight over to sunrise and sunset under cloud, saying when it's light and dark", () => {
     assert.match(
       head(overcast, "sunrise"),
-      /^💡 The sun is low in the ESE: .* \| ☁️ Forecast: behind cloud, no glare$/,
+      /^💡 The sun is low in the ESE: .* \| ☁️ Overcast: no glare, light from 07:2\d$/,
     );
-    assert.match(head(overcast, "sunset"), / \| ☁️ Forecast: behind cloud, no glare$/);
+    assert.match(head(overcast, "sunset"), / \| ☁️ Overcast: no glare, dark by 16:58$/);
     assert.match(head(overcast, "noon"), / \| ☁️ Forecast: overcast, soft shadows$/);
-    assert.match(head(overcast, "civil-dusk"), / \| ☁️ Forecast: overcast, darkens sooner$/);
-    assert.match(head(overcast, "civil-dawn"), / \| ☁️ Forecast: overcast, brightens later$/);
-    assert.match(head(overcast, "astro-dusk"), / \| ☁️ Forecast: cloudy, no stars to see$/);
+    const kinds = new Set(day(overcast).map((e) => e.kind));
+    for (const k of ["civil-dawn", "civil-dusk", "astro-dusk"]) assert.ok(!kinds.has(k as never), k);
     assert.match(head(overcast, "dark"), / \| ☁️ Forecast: cloudy, no stars to see$/);
+  });
+
+  it("keep a twilight under cloud when the calendar has no sunset to say it", () => {
+    const twilight = parseConfig({
+      place: { name: "Bergamo", lat: 45.69, lon: 9.67, tz: "Europe/Rome" },
+      feeds: { t: { events: ["civil-dusk", "civil-dawn"], past: 0, days: 2 } },
+    });
+    const dusk = feedEventList(twilight, twilight.feeds.t!, "s", now, overcast).find(
+      (e) => e.kind === "civil-dusk" && e.date.toString() === "2026-12-08",
+    )!;
+    assert.match(dusk.description.split("\n")[1]!, /^☁️ Forecast: overcast, darkens sooner$/);
   });
 
   it("read as before under a clear sky, and past the forecast", () => {

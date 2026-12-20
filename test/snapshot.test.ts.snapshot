@@ -29,75 +29,6 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
 
     ℹ️ At new moon the moon lies between the Earth and the sun with its lit side turned away: up by day and unseen, it leaves the nights around it the darkest of the month. Phase times are the same moment everywhere, from NASA JPL's DE442 ephemeris.
 
-2026-12-09 06:02–06:38 | astro-dawn | 🌃 Astronomical twilight
-    💡 Night ends 06:02: the faintest stars fade; the night is over for stargazing.
-    ☁️ Forecast: cloudy, no stars to see
-    📊 Wed 9 Dec
-    🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦
-    🪐 Jupiter, S, until 07:29 ☁️
-    01:52 🌑 New Moon, not visible
-    04:31–07:35 🪐 Venus, SSE ☁️
-    👉 06:02 🌃 Astronomical twilight
-    06:38–07:16 ⚓ Nautical twilight
-      Horizon appears, stars fade
-    07:16–07:50 🌅 Civil twilight
-      Light enough to see outdoors
-    07:16–07:29 📷 Blue hour ☁️
-      Deep, even blue sky
-    07:29–08:39 📷 Golden hour ☁️
-      Warm, low light, long shadows
-    07:50 ☀️ Sunrise ESE 123°
-    12:14 ☀️ Noon, 22° high
-    🔆 8h 47m daylight, 1m 02s shorter
-
-    ℹ️ Astronomical twilight is the sun 12° to 18° below the horizon. Most people see night, but under a dark sky a faint glow grows where the sun will rise and the faintest stars fade. Good for the last dark-sky observing.
-
-2026-12-09 06:38–07:16 | nautical-dawn | ⚓ Nautical twilight
-    💡 Horizon appears 06:38: the landscape takes shape; only bright stars and planets are left.
-    ☁️ Forecast: cloudy, no stars to see
-    📊 Wed 9 Dec
-    🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦
-    🪐 Jupiter, S, until 07:29 ☁️
-    01:52 🌑 New Moon, not visible
-    04:31–07:35 🪐 Venus, SSE ☁️
-    06:02–06:38 🌃 Astronomical twilight
-      The first glow in a still starry sky
-    👉 06:38 ⚓ Nautical twilight
-    07:16–07:50 🌅 Civil twilight
-      Light enough to see outdoors
-    07:16–07:29 📷 Blue hour ☁️
-      Deep, even blue sky
-    07:29–08:39 📷 Golden hour ☁️
-      Warm, low light, long shadows
-    07:50 ☀️ Sunrise ESE 123°
-    12:14 ☀️ Noon, 22° high
-    🔆 8h 47m daylight, 1m 02s shorter
-
-    ℹ️ Nautical twilight is the sun 6° to 12° below the horizon: light enough to see the horizon while the bright stars still show, which is what sailors needed for star sights. In the morning the horizon appears as it begins. Good for silhouettes against the sky.
-
-2026-12-09 07:16–07:50 | civil-dawn | 🌅 Civil twilight
-    💡 First light 07:16: from now you can see outdoors without a torch.
-    ☁️ Forecast: overcast, brightens later
-    📊 Wed 9 Dec
-    🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦
-    🪐 Jupiter, S, until 07:29 ☁️
-    01:52 🌑 New Moon, not visible
-    04:31–07:35 🪐 Venus, SSE ☁️
-    06:02–06:38 🌃 Astronomical twilight
-      The first glow in a still starry sky
-    06:38–07:16 ⚓ Nautical twilight
-      Horizon appears, stars fade
-    👉 07:16 🌅 Civil twilight
-    07:16–07:29 📷 Blue hour ☁️
-      Deep, even blue sky
-    07:29–08:39 📷 Golden hour ☁️
-      Warm, low light, long shadows
-    07:50 ☀️ Sunrise ESE 123°
-    12:14 ☀️ Noon, 22° high
-    🔆 8h 47m daylight, 1m 02s shorter
-
-    ℹ️ Civil twilight is the sun between the horizon and 6° below it. In the morning it begins at first light, when a clear sky gives enough light to be outdoors without lamps, and ends at sunrise. Good for early walks and runs.
-
 2026-12-09 07:50–16:37 | daylight | 🔆 8h 47m daylight (37%)
     💡 Usable light from first light 07:16 to last light 17:11 (9h 55m).
     📊 Wed 9 Dec
@@ -127,7 +58,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
 
 2026-12-09 07:50 | sunrise | ☀️ Sunrise
     💡 The sun is low in the ESE: it dazzles anyone heading that way for the next hour.
-    ☁️ Forecast: behind cloud, no glare
+    ☁️ Overcast: no glare, light from 07:29
     Sunrise 07:50, 58s later
     📊 Wed 9 Dec
     🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦
@@ -148,7 +79,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
     12:14 ☀️ Noon, 22° high
     🔆 8h 47m daylight, 1m 02s shorter
 
-    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day.
+    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-09 08:35 | moonrise | 🌑 Moonrise
     💡 Too thin to see, so close to the sun.
@@ -223,29 +154,6 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
 
     ℹ️ The moon sets about 50 minutes later each day. Once it's down the sky gets darker, and after astronomical twilight the faint stars come out.
 
-2026-12-09 16:37–17:11 | civil-dusk | 🌇 Civil twilight
-    💡 Last light 17:11: after it you need a torch, and lights on bikes and cars.
-    ☁️ Forecast: overcast, darkens sooner
-    📊 Wed 9 Dec
-    🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦
-    15:48–16:58 📷 Golden hour ☁️
-      Warm, low light, long shadows
-    16:37 ☀️ Sunset WSW 237°
-    👉 16:37 🌇 Civil twilight
-    16:58–17:11 📷 Blue hour ☁️
-      Deep, even blue sky
-    17:11–17:49 ⚓ Nautical twilight
-      Horizon fades, more stars appear
-    17:49–18:25 🌃 Astronomical twilight
-      The last glow fades to full dark
-    18:25–06:03 ✨ Dark sky, no moon
-    22:39 🪐 Jupiter, S
-    Thu 10 Dec
-    04:30 🪐 Venus, SSE
-    🌒 15h 14m night
-
-    ℹ️ Civil twilight is the sun between the horizon and 6° below it. In the evening it runs from sunset to last light, when lamps become necessary and the first bright planets show. Good for evening walks.
-
 2026-12-09 16:37–07:51 | night | 🌒 15h 14m night (63%)
     💡 Dark from last light 17:11 to first light 07:17.
     📊 Wed 9 Dec
@@ -283,7 +191,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
 
 2026-12-09 16:37 | sunset | ☀️ Sunset
     💡 The sun is low in the WSW: it dazzles anyone heading that way in the hour before.
-    ☁️ Forecast: behind cloud, no glare
+    ☁️ Overcast: no glare, dark by 16:58
     Sunset 16:37, 4s earlier
     📊 Wed 9 Dec
     🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦
@@ -304,53 +212,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
     04:30 🪐 Venus, SSE
     🌒 15h 14m night
 
-    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December.
-
-2026-12-09 17:11–17:49 | nautical-dusk | ⚓ Nautical twilight
-    💡 Horizon fades 17:49: the landscape goes dark; only bright stars and planets show.
-    ☁️ Forecast: cloudy, no stars to see
-    📊 Wed 9 Dec
-    🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦
-    15:48–16:58 📷 Golden hour ☁️
-      Warm, low light, long shadows
-    16:37 ☀️ Sunset WSW 237°
-    16:37–17:11 🌇 Civil twilight
-      No lamps needed until last light
-    16:58–17:11 📷 Blue hour ☁️
-      Deep, even blue sky
-    👉 17:11 ⚓ Nautical twilight
-    17:49–18:25 🌃 Astronomical twilight
-      The last glow fades to full dark
-    18:25–06:03 ✨ Dark sky, no moon
-    22:39 🪐 Jupiter, S
-    Thu 10 Dec
-    04:30 🪐 Venus, SSE
-    🌒 15h 14m night
-
-    ℹ️ Nautical twilight is the sun 6° to 12° below the horizon: light enough to see the horizon while the bright stars come out, which is what sailors needed for star sights. In the evening the horizon fades as it ends. Good for bright planets, and satellites still lit by the sun high up.
-
-2026-12-09 17:49–18:25 | astro-dusk | 🌃 Astronomical twilight
-    💡 Night falls 18:25: the sky is fully dark and the faint stars come out.
-    ☁️ Forecast: cloudy, no stars to see
-    📊 Wed 9 Dec
-    🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦
-    15:48–16:58 📷 Golden hour ☁️
-      Warm, low light, long shadows
-    16:37 ☀️ Sunset WSW 237°
-    16:37–17:11 🌇 Civil twilight
-      No lamps needed until last light
-    16:58–17:11 📷 Blue hour ☁️
-      Deep, even blue sky
-    17:11–17:49 ⚓ Nautical twilight
-      Horizon fades, more stars appear
-    👉 17:49 🌃 Astronomical twilight
-    18:25–06:03 ✨ Dark sky, no moon
-    22:39 🪐 Jupiter, S
-    Thu 10 Dec
-    04:30 🪐 Venus, SSE
-    🌒 15h 14m night
-
-    ℹ️ Astronomical twilight is the sun 12° to 18° below the horizon. Most people already see night, but the last glow leaves the horizon only as it ends; then, away from town lights, the faintest stars and the Milky Way show. Good for setting up a telescope.
+    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December. Under thick cloud it gets dark sooner than last light: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-09 18:25–06:03 | dark | ✨ Dark sky
     💡 The darkest hours, the best for stars: 18:25–06:03.
@@ -603,7 +465,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
     12:14 ☀️ Noon, 21° high
     🔆 8h 46m daylight, 58s shorter
 
-    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day.
+    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-10 09:25 | moonrise | 🌒 Moonrise
     💡 Too thin to see, so close to the sun.
@@ -753,7 +615,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
     04:30 🪐 Venus, SSE
     🌒 15h 15m night
 
-    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December.
+    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December. Under thick cloud it gets dark sooner than last light: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-10 16:58–17:11 | blue-evening | 📷 Blue hour
     💡 Deep blue sky with the streetlights on: city lights and sky balance for night photos.
@@ -1117,7 +979,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
     12:15 ☀️ Noon, 21° high
     🔆 8h 45m daylight, 53s shorter
 
-    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day.
+    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-11 10:05 | moonrise | 🌒 Moonrise
     💡 Too thin to see, so close to the sun.
@@ -1303,7 +1165,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
     04:30 🪐 Venus, SSE
     🌒 15h 16m night
 
-    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December.
+    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December. Under thick cloud it gets dark sooner than last light: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-11 16:58–17:11 | blue-evening | 📷 Blue hour
     💡 Deep blue sky with the streetlights on: city lights and sky balance for night photos.
@@ -1690,7 +1552,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
     12:15 ☀️ Noon, 21° high
     🔆 8h 44m daylight, 49s shorter
 
-    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day.
+    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-12 10:38 | moonrise | 🌒 Moonrise
     💡 Moon 10% lit, up until 19:34: it barely lights the ground.
@@ -1871,7 +1733,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
     04:30 🪐 Venus, SSE
     🌒 15h 16m night
 
-    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December.
+    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December. Under thick cloud it gets dark sooner than last light: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-12 16:58–17:11 | blue-evening | 📷 Blue hour
     💡 Deep blue sky with the streetlights on: city lights and sky balance for night photos.
@@ -2264,7 +2126,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
     12:15 ☀️ Noon, 21° high
     🔆 8h 44m daylight, 44s shorter
 
-    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day.
+    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-13 11:03 | moonrise | 🌒 Moonrise
     💡 Moon 16% lit, up until 20:41: it barely lights the ground.
@@ -2445,7 +2307,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
     04:30 🪐 Venus, SSE
     🌒 15h 17m night
 
-    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December.
+    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December. Under thick cloud it gets dark sooner than last light: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-13 16:59–17:12 | blue-evening | 📷 Blue hour
     💡 Deep blue sky with the streetlights on: city lights and sky balance for night photos.
@@ -2838,7 +2700,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
     12:16 ☀️ Noon, 21° high
     🔆 8h 43m daylight, 39s shorter
 
-    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day.
+    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-14 11:25 | moonrise | 🌒 Moonrise
     💡 Moon 24% lit, up until 21:47: it barely lights the ground.
@@ -3026,7 +2888,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
     04:31 🪐 Venus, SSE
     🌒 15h 18m night
 
-    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December.
+    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December. Under thick cloud it gets dark sooner than last light: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-14 16:59–17:12 | blue-evening | 📷 Blue hour
     💡 Deep blue sky with the streetlights on: city lights and sky balance for night photos.
@@ -3454,7 +3316,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
     12:16 ☀️ Noon, 21° high
     🔆 8h 43m daylight, 34s shorter
 
-    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day.
+    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-15 11:44 | moonrise | 🌒 Moonrise
     💡 Moon 33% lit, up until 22:53: it barely lights the ground.
@@ -3642,7 +3504,7 @@ exports[`golden feeds > Bergamo, a week of every kind, one overcast night and on
     04:31 🪐 Venus, SSE
     🌒 15h 18m night
 
-    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December.
+    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December. Under thick cloud it gets dark sooner than last light: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-15 16:59–17:12 | blue-evening | 📷 Blue hour
     💡 Deep blue sky with the streetlights on: city lights and sky balance for night photos.
@@ -4141,7 +4003,7 @@ exports[`golden feeds > Bergamo, the weekend the clocks go forward 1`] = `
     12:27 ☀️ Noon, 47° high
     🔆 12h 31m daylight, 3m 13s longer
 
-    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day.
+    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down, a rule of thumb.
 
 2027-03-27 18:43–19:12 | civil-dusk | 🌇 Civil twilight
     💡 Last light 19:12: after it you need a torch, and lights on bikes and cars.
@@ -4231,7 +4093,7 @@ exports[`golden feeds > Bergamo, the weekend the clocks go forward 1`] = `
     00:59 🌖 Moonrise, 69% lit
     🌖 11h 27m night
 
-    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December.
+    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December. Under thick cloud it gets dark sooner than last light: the forecast line gives the sun 4° down, a rule of thumb.
 
 2027-03-27 19:12–19:48 | nautical-dusk | ⚓ Nautical twilight
     💡 Horizon fades 19:48: the landscape goes dark; only bright stars and planets show.
@@ -4440,7 +4302,7 @@ exports[`golden feeds > Bergamo, the weekend the clocks go forward 1`] = `
     13:26 ☀️ Noon, 47° high
     🔆 12h 34m daylight, 3m 13s longer
 
-    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day.
+    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down, a rule of thumb.
 
 2027-03-28 19:44–20:14 | civil-dusk | 🌇 Civil twilight
     💡 Last light 20:14: after it you need a torch, and lights on bikes and cars.
@@ -4530,7 +4392,7 @@ exports[`golden feeds > Bergamo, the weekend the clocks go forward 1`] = `
     02:53 🌖 Moonrise, 60% lit
     🌖 11h 24m night
 
-    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December.
+    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December. Under thick cloud it gets dark sooner than last light: the forecast line gives the sun 4° down, a rule of thumb.
 
 2027-03-28 20:14–20:49 | nautical-dusk | ⚓ Nautical twilight
     💡 Horizon fades 20:49: the landscape goes dark; only bright stars and planets show.
@@ -4734,7 +4596,7 @@ exports[`golden feeds > Bergamo, the weekend the clocks go forward 1`] = `
     13:26 ☀️ Noon, 48° high
     🔆 12h 37m daylight, 3m 13s longer
 
-    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day.
+    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down, a rule of thumb.
 
 2027-03-29 19:45–20:15 | civil-dusk | 🌇 Civil twilight
     💡 Last light 20:15: after it you need a torch, and lights on bikes and cars.
@@ -4827,7 +4689,7 @@ exports[`golden feeds > Bergamo, the weekend the clocks go forward 1`] = `
     03:38 🌗 Moonrise, 50% lit
     🌗 11h 21m night
 
-    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December.
+    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December. Under thick cloud it gets dark sooner than last light: the forecast line gives the sun 4° down, a rule of thumb.
 
 2027-03-29 20:15–20:51 | nautical-dusk | ⚓ Nautical twilight
     💡 Horizon fades 20:51: the landscape goes dark; only bright stars and planets show.
@@ -5087,7 +4949,7 @@ exports[`golden feeds > Sydney, the southern hemisphere in summer 1`] = `
     12:47 ☀️ Noon, 79° high
     🔆 14h 21m daylight, 41s longer
 
-    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day.
+    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-09 11:52 | phases | 🌑 New Moon
     💡 Not visible: the darkest nights of the month, the best for stars.
@@ -5221,7 +5083,7 @@ exports[`golden feeds > Sydney, the southern hemisphere in summer 1`] = `
     03:47 🪐 Venus, E
     🌑 9h 40m night
 
-    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December.
+    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December. Under thick cloud it gets dark sooner than last light: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-09 20:15–20:27 | blue-evening | 📷 Blue hour
     💡 Deep blue sky with the streetlights on: city lights and sky balance for night photos.
@@ -5578,7 +5440,7 @@ exports[`golden feeds > Sydney, the southern hemisphere in summer 1`] = `
     12:48 ☀️ Noon, 79° high
     🔆 14h 21m daylight, 38s longer
 
-    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day.
+    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-10 06:01 | moonrise | 🌘 Moonrise
     💡 Too thin to see, so close to the sun.
@@ -5751,7 +5613,7 @@ exports[`golden feeds > Sydney, the southern hemisphere in summer 1`] = `
     03:45 🪐 Venus, E
     🌘 9h 39m night
 
-    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December.
+    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December. Under thick cloud it gets dark sooner than last light: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-10 20:16–20:27 | blue-evening | 📷 Blue hour
     💡 Deep blue sky with the streetlights on: city lights and sky balance for night photos.
@@ -6108,7 +5970,7 @@ exports[`golden feeds > Sydney, the southern hemisphere in summer 1`] = `
     12:48 ☀️ Noon, 79° high
     🔆 14h 22m daylight, 35s longer
 
-    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day.
+    ℹ️ Sunrise is the moment the top of the sun clears a flat horizon, with the air's refraction lifting it a little, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-11 06:56 | moonrise | 🌘 Moonrise
     💡 Too thin to see, so close to the sun.
@@ -6263,7 +6125,7 @@ exports[`golden feeds > Sydney, the southern hemisphere in summer 1`] = `
     03:44 🪐 Venus, E
     🌘 9h 38m night
 
-    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December.
+    ℹ️ Sunset is the moment the top of the sun drops below a flat horizon, with the air's refraction holding it up a little, as the US Naval Observatory times it. The earliest sunsets come in early December, before the shortest day, because noon by the sun drifts later on the clock through December. Under thick cloud it gets dark sooner than last light: the forecast line gives the sun 4° down, a rule of thumb.
 
 2026-12-11 20:17–20:28 | blue-evening | 📷 Blue hour
     💡 Deep blue sky with the streetlights on: city lights and sky balance for night photos.
@@ -6889,7 +6751,7 @@ DTSTAMP:…
 DTSTART:20261209T065000Z
 DTEND:20261209T065000Z
 SUMMARY:☀️ Sunrise
-DESCRIPTION:💡 The sun is low in the ESE: it dazzles anyone heading that way for the next hour.\\n☁️ Forecast: behind cloud\\, no glare\\nSunrise 07:50\\, 58s later\\n📊 Wed 9 Dec\\n🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦\\n🪐 Jupiter\\, S\\, until 07:29 ☁️\\n01:52 🌑 New Moon\\, not visible\\n04:31–07:35 🪐 Venus\\, SSE ☁️\\n06:02–06:38 🌃 Astronomical twilight\\n  The first glow in a still starry sky\\n06:38–07:16 ⚓ Nautical twilight\\n  Horizon appears\\, stars fade\\n07:16–07:50 🌅 Civil twilight\\n  Light enough to see outdoors\\n07:16–07:29 📷 Blue hour ☁️\\n  Deep\\, even blue sky\\n07:29–08:39 📷 Golden hour ☁️\\n  Warm\\, low light\\, long shadows\\n👉 07:50 ☀️ Sunrise ESE 123°\\n12:14 ☀️ Noon\\, 22° high\\n🔆 8h 47m daylight (37%)\\n1m 02s shorter than yesterday\\nYear: 8h 41m ●––––––––– 15h 43m\\nShortest Dec 21\\, in 12 days: −6m 18s\\nAs long as Jan 3\\n\\nℹ️ Sunrise is the moment the top of the sun clears a flat horizon\\, with the air's refraction lifting it a little\\, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January\\, after the shortest day.
+DESCRIPTION:💡 The sun is low in the ESE: it dazzles anyone heading that way for the next hour.\\n☁️ Overcast: no glare\\, light from 07:29\\nSunrise 07:50\\, 58s later\\n📊 Wed 9 Dec\\n🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦\\n🪐 Jupiter\\, S\\, until 07:29 ☁️\\n01:52 🌑 New Moon\\, not visible\\n04:31–07:35 🪐 Venus\\, SSE ☁️\\n06:02–06:38 🌃 Astronomical twilight\\n  The first glow in a still starry sky\\n06:38–07:16 ⚓ Nautical twilight\\n  Horizon appears\\, stars fade\\n07:16–07:50 🌅 Civil twilight\\n  Light enough to see outdoors\\n07:16–07:29 📷 Blue hour ☁️\\n  Deep\\, even blue sky\\n07:29–08:39 📷 Golden hour ☁️\\n  Warm\\, low light\\, long shadows\\n👉 07:50 ☀️ Sunrise ESE 123°\\n12:14 ☀️ Noon\\, 22° high\\n🔆 8h 47m daylight (37%)\\n1m 02s shorter than yesterday\\nYear: 8h 41m ●––––––––– 15h 43m\\nShortest Dec 21\\, in 12 days: −6m 18s\\nAs long as Jan 3\\n\\nℹ️ Sunrise is the moment the top of the sun clears a flat horizon\\, with the air's refraction lifting it a little\\, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January\\, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down\\, a rule of thumb.
 END:VEVENT
 BEGIN:VEVENT
 UID:civil-dusk-20261209-0b2d13a7@almanac
@@ -6918,7 +6780,7 @@ DTSTAMP:…
 DTSTART:20261210T065100Z
 DTEND:20261210T065100Z
 SUMMARY:☀️ Sunrise
-DESCRIPTION:💡 The sun is low in the ESE: it dazzles anyone heading that way for the next hour.\\nSunrise 07:51\\, 56s later\\n📊 Thu 10 Dec\\n🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦\\n🪐 Jupiter\\, S\\, until 07:30\\n04:30–07:36 🪐 Venus\\, SSE\\n06:03–06:39 🌃 Astronomical twilight\\n  The first glow in a still starry sky\\n06:39–07:17 ⚓ Nautical twilight\\n  Horizon appears\\, stars fade\\n07:17–07:51 🌅 Civil twilight\\n  Light enough to see outdoors\\n07:17–07:30 📷 Blue hour\\n  Deep\\, even blue sky\\n07:30–08:40 📷 Golden hour\\n  Warm\\, low light\\, long shadows\\n👉 07:51 ☀️ Sunrise ESE 123°\\n12:14 ☀️ Noon\\, 21° high\\n🔆 8h 46m daylight (37%)\\n58s shorter than yesterday\\nYear: 8h 41m ●––––––––– 15h 43m\\nShortest Dec 21\\, in 11 days: −5m 20s\\nAs long as Jan 2\\n\\nℹ️ Sunrise is the moment the top of the sun clears a flat horizon\\, with the air's refraction lifting it a little\\, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January\\, after the shortest day.
+DESCRIPTION:💡 The sun is low in the ESE: it dazzles anyone heading that way for the next hour.\\nSunrise 07:51\\, 56s later\\n📊 Thu 10 Dec\\n🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦\\n🪐 Jupiter\\, S\\, until 07:30\\n04:30–07:36 🪐 Venus\\, SSE\\n06:03–06:39 🌃 Astronomical twilight\\n  The first glow in a still starry sky\\n06:39–07:17 ⚓ Nautical twilight\\n  Horizon appears\\, stars fade\\n07:17–07:51 🌅 Civil twilight\\n  Light enough to see outdoors\\n07:17–07:30 📷 Blue hour\\n  Deep\\, even blue sky\\n07:30–08:40 📷 Golden hour\\n  Warm\\, low light\\, long shadows\\n👉 07:51 ☀️ Sunrise ESE 123°\\n12:14 ☀️ Noon\\, 21° high\\n🔆 8h 46m daylight (37%)\\n58s shorter than yesterday\\nYear: 8h 41m ●––––––––– 15h 43m\\nShortest Dec 21\\, in 11 days: −5m 20s\\nAs long as Jan 2\\n\\nℹ️ Sunrise is the moment the top of the sun clears a flat horizon\\, with the air's refraction lifting it a little\\, as the US Naval Observatory times it. It drifts through the year with the seasons and with the equation of time: that's why the latest sunrises come in early January\\, after the shortest day. Under thick cloud the light comes later: the forecast line gives the sun 4° down\\, a rule of thumb.
 END:VEVENT
 BEGIN:VEVENT
 UID:civil-dusk-20261210-0b2d13a7@almanac
