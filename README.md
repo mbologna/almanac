@@ -6,7 +6,7 @@
 [![Node](https://img.shields.io/badge/node-%E2%89%A526-blue?logo=node.js&logoColor=white)](package.json)
 [![image](https://img.shields.io/badge/image-ghcr.io%2Fmbologna%2Falmanac-blue?logo=docker&logoColor=white)](https://github.com/mbologna/almanac/pkgs/container/almanac)
 
-Calendar feeds and an API for the sky and the year at one place: sunrise, twilight, the moon, planets, eclipses, meteor showers, the seasons and progress through the year. Everything it lists can be seen with plain eyes. Over the next three days that includes the weather: sights the cloud forecast says you won't see drop out. Every event says what it means in practice ("Last light 17:12: after it you need a torch").
+Calendar feeds and an API for the sky and the year at one place: sunrise, twilight, the moon, planets, eclipses, meteor showers, the seasons and progress through the year. Everything it lists can be seen with plain eyes. Over the next three days that includes the weather: sights the cloud forecast says you won't see drop out. A `weather` calendar adds the daily forecast for the next seven days, with what it means for your day. Every event says what it means in practice ("Last light 17:12: after it you need a torch").
 
 Each deployment belongs to one owner. You run your own, set your place once, and subscribe to as many named feeds as you like in Google Calendar, Apple Calendar or Outlook.
 

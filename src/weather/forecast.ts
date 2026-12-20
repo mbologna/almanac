@@ -1,7 +1,8 @@
-// The cloud forecast: Open-Meteo's hourly cloud cover and visibility for the next three days
-// (https://open-meteo.com/en/docs, free for non-commercial use, no key). Fetched by the server at
-// most once an hour per place, a stale forecast served while a fresh one comes; a failed fetch means
-// no forecast, and everything shows as if the sky were clear.
+// The forecast: Open-Meteo's hourly weather for the next seven days (https://open-meteo.com/en/docs,
+// free for non-commercial use, no key). Clouds decide the sights over the first three, when cloud
+// forecasts are worth something; the weather events cover all seven. Fetched by the server at most
+// once an hour per place, a stale forecast served while a fresh one comes; a failed fetch means no
+// forecast, and everything shows as if the sky were clear.
 import { placeKey, type Place } from "../sky/place.ts";
 import { clearFor, type CloudHour, type SightClass } from "../sky/visibility.ts";
 
@@ -12,7 +13,9 @@ export interface Forecast {
 }
 
 export const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
-const DAYS = 3;
+const DAYS = 7;
+/** How far ahead clouds decide the sights: cloud forecasts lose their worth after about three days. */
+const SIGHT_HORIZON = 3 * 86400;
 const FRESH = 3600;
 const STALE = 6 * 3600;
 const RETRY = 600;
@@ -28,6 +31,15 @@ export function parseForecast(json: unknown, issued: number): Forecast {
     mid: h.cloud_cover_mid?.[i] ?? 0,
     high: h.cloud_cover_high?.[i] ?? 0,
     visibility: h.visibility?.[i] ?? 100_000,
+    ...(h.temperature_2m?.[i] == null
+      ? {}
+      : {
+          temperature: h.temperature_2m[i]!,
+          rainChance: h.precipitation_probability?.[i] ?? 0,
+          rain: h.precipitation?.[i] ?? 0,
+          code: h.weather_code?.[i] ?? 0,
+          gusts: h.wind_gusts_10m?.[i] ?? 0,
+        }),
   }));
   return { issued, hours };
 }
@@ -36,7 +48,9 @@ export async function fetchForecast(place: Place, now: number, get: typeof fetch
   const query = new URLSearchParams({
     latitude: place.lat.toFixed(4),
     longitude: place.lon.toFixed(4),
-    hourly: "cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility",
+    hourly:
+      "cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility," +
+      "temperature_2m,precipitation_probability,precipitation,weather_code,wind_gusts_10m",
     forecast_days: String(DAYS),
     past_days: "1",
     timezone: "GMT",
@@ -105,7 +119,7 @@ export function sightWeather(
   to: number,
 ): SightWeather {
   if (!forecast?.hours.length) return { state: "unknown" };
-  const last = forecast.hours.at(-1)!.at + 1800;
+  const last = Math.min(forecast.hours.at(-1)!.at, forecast.issued + SIGHT_HORIZON) + 1800;
   if (to > last) return { state: "unknown" };
   const hours = hoursOver(forecast, from, Math.max(to, from + 1));
   if (!hours.length) return { state: "unknown" };

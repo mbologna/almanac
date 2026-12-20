@@ -177,6 +177,8 @@ export const ABOUT = {
     "Equinoxes and solstices are moments, the same everywhere: the sun crossing the equator, or reaching its farthest north or south. They are named for your hemisphere's seasons.",
   crossquarter:
     "Cross-quarter days fall halfway between a solstice and an equinox, when the sun reaches 45°, 135°, 225° or 315° along its yearly path; many old calendars kept festivals on them.",
+  weather:
+    "From Open-Meteo's forecast, which blends the national weather services' models, refreshed every hour: worth most for the next three days, less after. Temperatures in °C, wind in km/h, rain in millimetres.",
   clocks:
     "Summer time moves the clocks an hour forward in spring and back in autumn. The sun keeps its own time, so sunrise and sunset jump by an hour on the clock that day.",
   newMoon:
@@ -191,6 +193,26 @@ export const ABOUT = {
     "In a partial lunar eclipse the full moon passes through the edge of the Earth's shadow, which takes a dark bite out of it. It is safe to watch with plain eyes, from anywhere the moon is up.",
   totalLunarEclipse:
     "In a total lunar eclipse the full moon passes wholly into the Earth's shadow and turns a dim copper red, lit only by sunlight bent through the Earth's air. It is safe to watch with plain eyes, from anywhere the moon is up.",
+} as const;
+
+/** The weather events' words (src/model/events/forecast.ts): $1 and $2 filled by the caller. */
+export const FORECAST = {
+  rainFrom: "rain $1% from $2",
+  rain: "rain $1%",
+  snowFrom: "snow $1% from $2",
+  stormsFrom: "storms $1% from $2",
+  thunder: "Thunderstorms likely from $1: keep off ridges, open water and lone trees.",
+  snow: "Snow likely from $1: allow extra time on the roads.",
+  umbrella: "Take an umbrella: rain likely from $1.",
+  umbrellaAllDay: "Take an umbrella: rain likely from the start of the day.",
+  heat: "Hot, $1° in the afternoon: keep to the shade and drink water.",
+  wind: "Gusts up to $1 km/h: secure anything loose outdoors.",
+  frost: "Frost: ice on windscreens and paths in the morning.",
+  fog: "Fog: allow extra time, and lights on when driving.",
+  dry: "Dry: $1° at its warmest, around $2.",
+  totals: "Rain $1 mm · gusts $2 km/h",
+  gusts: "Gusts $1 km/h",
+  issued: "Forecast issued $1",
 } as const;
 
 /** The day's and the night's numbers (src/model/blocks.ts). */
@@ -263,6 +285,7 @@ export const KIND_LABELS = {
   milestones: "Milestones: first sunset after 17:00 and the like",
   week: "Weekly summary",
   progress: "Day, week and year progress",
+  weather: "Weather forecast, the next 7 days",
 } as const;
 
 /** The cloud forecast's lines (src/weather/forecast.ts): $1 the times, $2 when it was issued. */
