@@ -18,24 +18,24 @@ Every event is an instant (sunrise at 07:49), a period (evening civil twilight, 
 💡 Last light 17:11: after it you need a torch, and lights on bikes and cars.
 📊 Tue 8 Dec
 🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦
-15:48–16:58 📷 Golden hour
+15:48–16:58 ✨ Golden hour
   Warm, low light, long shadows
-16:37 ☀️ Sunset WSW 237°
-👉 16:37 🌇 Civil twilight
-16:58–17:11 📷 Blue hour
+16:37 🌇 Sunset WSW 237°
+👉 16:37 🏙️ Civil twilight
+16:58–17:11 💠 Blue hour
   Deep, even blue sky
 17:11–17:49 ⚓ Nautical twilight
   Horizon fades, more stars appear
 17:11–00:49 🪐 Saturn, S
-17:49–18:25 🌃 Astronomical twilight
+17:49–18:25 🔭 Astronomical twilight
   The last glow fades to full dark
-18:25–06:02 ✨ Dark sky, no moon
+18:25–06:02 🌌 Dark sky, no moon
 22:43 🪐 Jupiter, S
 23:48 🪐 Mars, S
 Wed 9 Dec
 01:52 🌑 New Moon, not visible
 04:31 🪐 Venus, SSE
-🌑 15h 13m night (63%)
+🌉 15h 13m night (63%)
 1m 05s longer than last night
 Year: 8h 18m –––––––––● 15h 20m
 Longest Dec 21, in 13 days: +6m 52s

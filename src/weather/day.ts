@@ -12,7 +12,7 @@ const KINDS = [
   { codes: [71, 73, 75, 77, 85, 86], icon: S.snow, words: "snow" },
   { codes: [61, 63, 65, 66, 67], icon: S.rain, words: "rain" },
   { codes: [80, 81, 82], icon: S.showers, words: "showers" },
-  { codes: [51, 53, 55, 56, 57], icon: S.rain, words: "drizzle" },
+  { codes: [51, 53, 55, 56, 57], icon: S.drizzle, words: "drizzle" },
   { codes: [45, 48], icon: S.fog, words: "fog" },
   { codes: [3], icon: S.cloud, words: "overcast" },
   { codes: [2], icon: S.partlyCloudy, words: "partly cloudy" },

@@ -4,7 +4,6 @@ import { duration } from "../../render/format.ts";
 import { SYMBOLS as S } from "../../render/symbols.ts";
 import { PRACTICAL, TITLES, TWILIGHT_MOMENTS, fill } from "../../render/texts.ts";
 import { DAY } from "../../sky/astro.ts";
-import { moonEmoji } from "../../sky/moon.ts";
 import { sunDay } from "../../sky/sun.ts";
 import { compass } from "../../sky/visibility.ts";
 import { band, BANDS, type BandKind } from "../bands.ts";
@@ -81,7 +80,7 @@ export function sunEvents(ctx: Context, kinds: Set<Kind>, date: Temporal.PlainDa
         shape: "day",
         start: midnight(date, z),
         end: null,
-        title: `${S.sun} Midnight sun`,
+        title: `${S.midnightSun} Midnight sun`,
         description: practical("The sun doesn't set today: daylight around the clock."),
         data: { polar: "day" },
       });
@@ -116,20 +115,19 @@ export function sunEvents(ctx: Context, kinds: Set<Kind>, date: Temporal.PlainDa
         shape: "day",
         start: midnight(date, z),
         end: null,
-        title: `${S.dark} Polar night`,
+        title: `${S.polarNight} Polar night`,
         description: practical("The sun doesn't rise today; twilight around noon is the only light."),
         data: { polar: "night" },
       });
     else if (sun.sunset !== null && next.sunrise !== null) {
       const dusk = band(ctx.place, sun, "civil-dusk");
       const dawn = band(ctx.place, next, "civil-dawn");
-      const emoji = moonEmoji((sun.sunset + next.sunrise) / 2, ctx.place.lat);
       add({
         kind: "night",
         shape: "period",
         start: sun.sunset,
         end: next.sunrise,
-        title: `${emoji} ${duration(next.sunrise - sun.sunset)} night (${dayShares(ctx.place, date)[1]}%)`,
+        title: `${S.night} ${duration(next.sunrise - sun.sunset)} night (${dayShares(ctx.place, date)[1]}%)`,
         description: timed(
           ctx,
           "night",

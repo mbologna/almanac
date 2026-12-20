@@ -9,7 +9,7 @@ import { crescents } from "../../sky/crescent.ts";
 import { earthApsides } from "../../sky/earth.ts";
 import { lunarEclipses, solarEclipses } from "../../sky/eclipses.ts";
 import { octantsBetween } from "../../sky/instants.ts";
-import { moonEmoji, moonPosition } from "../../sky/moon.ts";
+import { moonPosition } from "../../sky/moon.ts";
 import { showerNights } from "../../sky/showers.ts";
 import { sunDay } from "../../sky/sun.ts";
 import { compass, height } from "../../sky/visibility.ts";
@@ -143,9 +143,7 @@ export function rangeEvents(
         shape: "period",
         start: e.visibleFrom,
         end: e.visibleTo,
-        title: total
-          ? `${S.totalLunarEclipse} Total lunar eclipse`
-          : `${moonEmoji(e.peak, ctx.place.lat)} Partial lunar eclipse`,
+        title: total ? `${S.lunarEclipse} Total lunar eclipse` : `${S.lunarEclipse} Partial lunar eclipse`,
         description: timed(
           ctx,
           "lunar-eclipse",
@@ -237,7 +235,7 @@ export function rangeEvents(
         shape: "period",
         start: c.from,
         end: c.to,
-        title: `${moonEmoji(c.best.at, ctx.place.lat)} ${young ? "First" : "Last"} crescent`,
+        title: `${S.crescent} ${young ? "First" : "Last"} crescent`,
         description: timed(ctx, "crescent", c.from, [
           practical(fill(young ? PRACTICAL.crescentYoung : PRACTICAL.crescentOld, where)),
           `Best at ${at(ctx, c.best.at)}, ${Math.round(c.best.altitude)}° up in the ${where}`,

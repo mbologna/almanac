@@ -43,7 +43,7 @@ describe("a morning civil twilight event for someone subscribed to civil twiligh
   const dawn = events("sun").find((e) => e.kind === "civil-dawn" && e.date.toString() === "2026-12-08")!;
 
   it("opens with what it means in practice", () => {
-    assert.equal(dawn.title, "🌅 Civil twilight");
+    assert.equal(dawn.title, "🏙️ Civil twilight");
   });
 
   it("opens every twilight with its moment on the dark side, like first and last light", () => {
@@ -55,12 +55,12 @@ describe("a morning civil twilight event for someone subscribed to civil twiligh
       .filter((e) => e.date.toString() === "2026-12-08")
       .map((e) => `${e.title}: ${e.description.split("\n")[0]}`);
     assert.deepEqual(heads, [
-      "🌃 Astronomical twilight: 💡 Night ends 06:01: the faintest stars fade; the night is over for stargazing.",
+      "🔭 Astronomical twilight: 💡 Night ends 06:01: the faintest stars fade; the night is over for stargazing.",
       "⚓ Nautical twilight: 💡 Horizon appears 06:37: the landscape takes shape; only bright stars and planets are left.",
-      "🌅 Civil twilight: 💡 First light 07:15: from now you can see outdoors without a torch.",
-      "🌇 Civil twilight: 💡 Last light 17:11: after it you need a torch, and lights on bikes and cars.",
+      "🏙️ Civil twilight: 💡 First light 07:15: from now you can see outdoors without a torch.",
+      "🏙️ Civil twilight: 💡 Last light 17:11: after it you need a torch, and lights on bikes and cars.",
       "⚓ Nautical twilight: 💡 Horizon fades 17:49: the landscape goes dark; only bright stars and planets show.",
-      "🌃 Astronomical twilight: 💡 Night falls 18:25: the sky is fully dark and the faint stars come out.",
+      "🔭 Astronomical twilight: 💡 Night falls 18:25: the sky is fully dark and the faint stars come out.",
     ]);
     assert.equal(
       dawn.description.split("\n")[0],
@@ -73,10 +73,10 @@ describe("a morning civil twilight event for someone subscribed to civil twiligh
     for (const line of [
       "📊 Tue 8 Dec",
       "🪐 Jupiter, S, until 07:28",
-      "06:01–06:37 🌃 Astronomical twilight",
-      "👉 07:15 🌅 Civil twilight",
-      "07:49 ☀️ Sunrise ESE 123°",
-      "12:13 ☀️ Noon, 22° high",
+      "06:01–06:37 🔭 Astronomical twilight",
+      "👉 07:15 🏙️ Civil twilight",
+      "07:49 🌅 Sunrise ESE 123°",
+      "12:13 🕛 Noon, 22° high",
     ])
       assert.ok(d.includes(`${line}\n`), line);
     assert.match(d, /\n🔆 8h 48m daylight, 1m 07s shorter\n\nℹ️ Civil twilight is the sun/);
@@ -102,7 +102,7 @@ describe("daily events", () => {
     assert.ok(daily.every((e) => e.kind === "daily" && e.shape === "day"));
     const quarter = daily.find((e) => e.date.toString() === "2026-12-17")!;
     assert.equal(quarter.title, "🌓 First Quarter 06:43");
-    assert.equal(daily.find((e) => e.date.toString() === "2026-12-12")!.title, "🌒 Moon up, 11%");
+    assert.equal(daily.find((e) => e.date.toString() === "2026-12-12")!.title, "🌝 Moon up, 11%");
   });
 
   it("carry the whole day's timeline, the feed's kinds marked", () => {
@@ -117,7 +117,7 @@ describe("daily events", () => {
 
   it("give a feed that picks nothing one event a day with everything, nothing marked", () => {
     const [today] = events("everything");
-    assert.equal(today!.title, "🌑 New Moon 01:52 · ☀️ 07:50–16:37");
+    assert.equal(today!.title, "🌑 New Moon 01:52 · 🔆 07:50–16:37");
     assert.doesNotMatch(today!.description, /👉/);
     assert.match(vevents(ics("everything"))[0]!, /DTSTART;VALUE=DATE:20261209\r\nDTEND;VALUE=DATE:20261210/);
   });
@@ -126,12 +126,12 @@ describe("daily events", () => {
 describe("iCalendar", () => {
   it("writes timed events in UTC to the minute, instants ending when they start, days as dates", () => {
     const blocks = vevents(ics("sun").concat(ics("moon")));
-    const sunrise = blocks.find((b) => b.includes("SUMMARY:☀️ Sunrise"))!;
+    const sunrise = blocks.find((b) => b.includes("SUMMARY:🌅 Sunrise"))!;
     assert.match(sunrise, /\r\nDTSTART:20261208T064900Z\r\n/);
     assert.match(sunrise, /DTSTART:(\d{8}T\d{6}Z)\r\nDTEND:\1/, "an instant ends when it starts");
-    const dusk = blocks.find((b) => b.includes("SUMMARY:🌇 Civil twilight"))!;
+    const dusk = blocks.find((b) => b.includes("SUMMARY:🏙️ Civil twilight") && b.includes("civil-dusk-"))!;
     assert.match(dusk, /DTSTART:20261208T153700Z\r\nDTEND:20261208T161100Z/);
-    const progress = blocks.find((b) => b.includes("SUMMARY:W50\\, Day 343"))!;
+    const progress = blocks.find((b) => b.includes("SUMMARY:🗓️ W50\\, Day 343"))!;
     assert.match(progress, /DTSTART;VALUE=DATE:20261209\r\nDTEND;VALUE=DATE:20261210/);
   });
 
@@ -149,14 +149,16 @@ describe("iCalendar", () => {
 
   it("adds alarms only where the feed asks: 30 minutes before dusk, 9:00 on all-day events", () => {
     const blocks = vevents(ics("apple"));
-    const dusk = blocks.find((b) => b.includes("SUMMARY:🌇 Civil twilight"))!;
+    const dusk = blocks.find((b) => b.includes("SUMMARY:🏙️ Civil twilight") && b.includes("civil-dusk-"))!;
     assert.match(dusk, /BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT30M/);
     assert.doesNotMatch(ics("sun"), /VALARM/);
   });
 
   it("turns events into reminders before them in an alerts feed", () => {
     const blocks = vevents(ics("alerts"));
-    const dusk = blocks.find((b) => b.includes("SUMMARY:🌇 Civil twilight in 30 min"))!;
+    const dusk = blocks.find(
+      (b) => b.includes("SUMMARY:🏙️ Civil twilight in 30 min") && b.includes("civil-dusk-"),
+    )!;
     assert.match(dusk, /DTSTART:20261208T150700Z/);
     assert.match(dusk, /DTSTART:(\d{8}T\d{6}Z)\r\nDTEND:\1/);
     assert.ok(blocks.some((b) => b.includes("SUMMARY:🌑 New Moon now")));

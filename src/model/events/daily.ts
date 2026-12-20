@@ -63,9 +63,9 @@ function dailyTitle(ctx: Context, items: CalEvent[]): string {
   const set = one("sunset");
   const dawn = one("civil-dawn");
   const dusk = one("civil-dusk");
-  if (rise && set) parts.push(`${S.sun} ${at(ctx, rise.start)}–${at(ctx, set.start)}`);
+  if (rise && set) parts.push(`${S.daylight} ${at(ctx, rise.start)}–${at(ctx, set.start)}`);
   else if (rise ?? set) parts.push(withTime(ctx, (rise ?? set)!));
-  else if (dawn && dusk) parts.push(`${S.dawn} ${at(ctx, dawn.start)}–${at(ctx, dusk.end!)}`);
+  else if (dawn && dusk) parts.push(`${S.civil} ${at(ctx, dawn.start)}–${at(ctx, dusk.end!)}`);
   else if (dawn) parts.push(fill(TITLES.dailyFirstLight, at(ctx, dawn.start)));
   else if (dusk) parts.push(fill(TITLES.dailyLastLight, at(ctx, dusk.end!)));
   const planets = all("planets").map((e) => e.title.slice(S.planet.length + 1).split(",")[0]!);

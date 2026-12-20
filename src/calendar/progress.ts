@@ -1,3 +1,5 @@
+import { SYMBOLS as S } from "../render/symbols.ts";
+
 /** A day's progress event: how far through its week, month, quarter and year it is. */
 export interface Progress {
   title: string;
@@ -23,9 +25,9 @@ const MONTHS = [
 // are the only characters that keep one width in every font, so the rows line up in the calendar apps'
 // proportional fonts. Blue and orange stay apart for every common colour blindness, and the grey button
 // differs from both in lightness; orange rather than red for now, as red reads as an error.
-const DONE = "🔵";
-const NOW = "🟠";
-const LEFT = "🔘";
+const DONE = S.done;
+const NOW = S.now;
+const LEFT = S.left;
 const QUARTER_WEEKS = 13; // cells in a quarter's row
 
 /** Share of a span of total days done by the end of day (from 1), rounded down so 100% is only the last day. */
@@ -97,7 +99,7 @@ export function progress(date: Temporal.PlainDate): Progress {
   if (notable) blocks.unshift([notable]);
 
   return {
-    title: `W${week}, Day ${dayOfYear}, ${percentDone(dayOfYear, daysInYear)}%`,
+    title: `${S.progress} W${week}, Day ${dayOfYear}, ${percentDone(dayOfYear, daysInYear)}%`,
     description: blocks.map((block) => block.join("\n")).join("\n\n"),
   };
 }

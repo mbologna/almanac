@@ -1,5 +1,7 @@
-// One symbol per meaning, used the same way in titles, timelines, descriptions, the page and the
-// API. test/symbols.test.ts fails if a symbol has two meanings or isn't a fully-qualified emoji.
+// One emoji per concept, never shared between two: the same in titles, timelines, descriptions, the
+// page and the API, and listed with its meaning on the dashboard's Symbols page (SYMBOL_MEANINGS).
+// test/symbols.test.ts fails if an emoji has two meanings, has no meaning listed, or isn't a
+// fully-qualified emoji from Emoji 13 or earlier.
 
 export const SYMBOLS = {
   // Structure
@@ -8,39 +10,52 @@ export const SYMBOLS = {
   own: "👉",
   hours: "📊",
   about: "ℹ️",
-  // Sun
-  sun: "☀️",
+  forecast: "📡",
+  // The sun and the light
+  sunrise: "🌅",
+  sunset: "🌇",
+  noon: "🕛",
   daylight: "🔆",
-  dawn: "🌅",
-  dusk: "🌇",
+  night: "🌉",
+  civil: "🏙️",
   nautical: "⚓",
-  astro: "🌃",
-  dark: "✨",
-  photo: "📷",
+  astro: "🔭",
+  dark: "🌃",
+  moonless: "🌌",
+  golden: "✨",
+  blue: "💠",
+  midnightSun: "🌞",
+  polarNight: "🌚",
   align: "🧭",
   solarEclipse: "🕶️",
-  // Moon (phases and moonlit nights use the phase emoji, see moon.ts)
-  totalLunarEclipse: "🔴",
-  // Sky
+  // The moon (its look and phases are the phase emoji, MOON_PHASES)
+  moonrise: "🌛",
+  moonset: "🌜",
+  moonUp: "🌝",
+  crescent: "🌙",
+  lunarEclipse: "🔴",
+  // The sky
   planet: "🪐",
   meteor: "🌠",
-  // Weather: ☁️ is the forecast itself and an overcast day
-  cloud: "☁️",
-  clear: "🌞",
+  // Weather
+  clear: "☀️",
   mostlyClear: "🌤️",
   partlyCloudy: "⛅",
+  cloud: "☁️",
   fog: "🌫️",
+  drizzle: "💧",
   rain: "🌧️",
   showers: "🌦️",
   thunder: "⛈️",
   snow: "🌨️",
-  // Year
+  // The year
   spring: "🌱",
   summer: "🌻",
   autumn: "🍂",
   winter: "❄️",
+  crossQuarter: "⏳",
   earth: "🌍",
-  clock: "🕐",
+  clock: "⏰",
   rising: "📈",
   falling: "📉",
   balance: "⚖️",
@@ -48,6 +63,7 @@ export const SYMBOLS = {
   // Graphs
   light: "🟨",
   darkCell: "🟦",
+  progress: "🗓️",
   done: "🔵",
   now: "🟠",
   left: "🔘",
@@ -57,3 +73,76 @@ export type Symbol = keyof typeof SYMBOLS;
 
 /** The phase emoji, which stand for the moon's look wherever it appears (moonEmoji picks one). */
 export const MOON_PHASES = ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"] as const;
+
+/** What each emoji means, for the dashboard's Symbols page: one concept each. */
+export const SYMBOL_MEANINGS: Record<Symbol, string> = {
+  practical: "What it means for you in practice",
+  safety: "A safety warning",
+  own: "This event's own line in a timeline, or a daily event's chosen kinds",
+  hours: "The date's 24 hours, in 2-hour cells",
+  about: "What the event is and why",
+  forecast: "What the weather forecast says",
+  sunrise: "Sunrise, and dates about sunrises",
+  sunset: "Sunset, and dates about sunsets",
+  noon: "Solar noon, the sun at its highest",
+  daylight: "Daylight: sunrise to sunset, and its length",
+  night: "Night: sunset to the next sunrise",
+  civil: "Civil twilight: first and last light",
+  nautical: "Nautical twilight: the horizon appears or fades",
+  astro: "Astronomical twilight: the night ends or falls",
+  dark: "The dark sky, the sun 18° or more down",
+  moonless: "The dark sky with no moon",
+  golden: "Golden hour",
+  blue: "Blue hour",
+  midnightSun: "Midnight sun: the sun doesn't set",
+  polarNight: "Polar night: the sun doesn't rise",
+  align: "The sun along your bearing",
+  solarEclipse: "A solar eclipse",
+  moonrise: "Moonrise",
+  moonset: "Moonset",
+  moonUp: "The moon up, from rise to set",
+  crescent: "The first or last crescent you can see",
+  lunarEclipse: "A lunar eclipse",
+  planet: "A planet you can see",
+  meteor: "A meteor shower",
+  clear: "Clear weather",
+  mostlyClear: "Mostly clear",
+  partlyCloudy: "Partly cloudy",
+  cloud: "Cloud: an overcast day, or a sight the forecast says cloud will hide",
+  fog: "Fog",
+  drizzle: "Drizzle",
+  rain: "Rain",
+  showers: "Showers",
+  thunder: "Thunderstorms",
+  snow: "Snow",
+  spring: "Spring begins (equinox)",
+  summer: "Summer begins (solstice)",
+  autumn: "Autumn begins (equinox)",
+  winter: "Winter begins (solstice)",
+  crossQuarter: "Halfway between a solstice and an equinox",
+  earth: "The Earth nearest to or farthest from the sun",
+  clock: "The clocks change",
+  rising: "More daylight this week",
+  falling: "Less daylight this week",
+  balance: "12 hours of daylight",
+  meteorological: "A meteorological season begins",
+  light: "A daylight cell in the 📊 bar",
+  darkCell: "A dark-night cell in the 📊 bar",
+  progress: "Day, week, month and year progress",
+  done: "Progress: done",
+  now: "Progress: today, this week",
+  left: "Progress: still to come",
+};
+
+/** The moon's look, mirrored in the southern hemisphere: in phase events, the 📊 bar's moonlit cells
+ * and the week's moon strip. */
+export const MOON_MEANINGS: Record<(typeof MOON_PHASES)[number], string> = {
+  "🌑": "New moon",
+  "🌒": "Waxing crescent",
+  "🌓": "First quarter",
+  "🌔": "Waxing gibbous",
+  "🌕": "Full moon",
+  "🌖": "Waning gibbous",
+  "🌗": "Last quarter",
+  "🌘": "Waning crescent",
+};

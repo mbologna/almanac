@@ -46,7 +46,7 @@ describe("feeds", () => {
     assert.equal(response.headers.get("content-type"), "text/calendar; charset=utf-8");
     const body = await response.text();
     assert.match(body, /^BEGIN:VCALENDAR\r\n/);
-    assert.match(body, /SUMMARY:🌇 Civil twilight\r\n/);
+    assert.match(body, /SUMMARY:🏙️ Civil twilight\r\n/);
     assert.ok(response.headers.get("etag"));
   });
 
@@ -112,7 +112,7 @@ describe("the API", () => {
     };
     assert.equal(day.bar, "🟦🟦🟦🟦🟨🟨🟨🟨🟦🟦🟦🟦");
     assert.ok(day.timeline.some((m) => m.text === "🌑 New Moon, not visible"));
-    assert.ok(day.events.some((e) => e.kind === "civil-dusk" && e.title === "🌇 Civil twilight"));
+    assert.ok(day.events.some((e) => e.kind === "civil-dusk" && e.title === "🏙️ Civil twilight"));
   });
 
   it("lists events of chosen kinds over a range, and rejects nonsense", async () => {
@@ -206,6 +206,14 @@ describe("the dashboard", () => {
     const month = await (await app.request("/month?month=2026-12", { headers: { cookie } })).text();
     assert.match(month, /December 2026/);
     assert.match(month, /🌑 New Moon/);
+  });
+
+  it("lists every symbol and its meaning, to the owner only", async () => {
+    assert.equal((await app.request("/symbols")).status, 302);
+    const cookie = await session();
+    const page = await (await app.request("/symbols", { headers: { cookie } })).text();
+    assert.match(page, /<td class="symbol">🏙️<\/td>\s*<td>Civil twilight: first and last light<\/td>/);
+    assert.match(page, /<td class="symbol">🌗<\/td>\s*<td>Last quarter<\/td>/);
   });
 
   it("serves Scalar's API reference from here, not a CDN, to the owner only", async () => {

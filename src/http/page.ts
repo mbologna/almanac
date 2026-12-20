@@ -7,9 +7,9 @@ import type { HtmlEscapedString } from "hono/utils/html";
 import type { Config, FeedConfig } from "../config/config.ts";
 import { sightWeather, type Forecast } from "../weather/forecast.ts";
 import { planetClass } from "../model/events.ts";
-import { SYMBOLS } from "../render/symbols.ts";
+import { MOON_MEANINGS, MOON_PHASES, SYMBOL_MEANINGS, SYMBOLS } from "../render/symbols.ts";
 import { KINDS, type Kind } from "../model/kinds.ts";
-import { KIND_LABELS } from "../render/texts.ts";
+import { KIND_LABELS, KIND_SYMBOLS } from "../render/texts.ts";
 import { KIND_GROUPS, PRESETS } from "./settings.ts";
 import { feedEventList } from "../model/feed.ts";
 import { MOON_VISIBLE, moments } from "../model/timeline.ts";
@@ -40,7 +40,7 @@ export function layout(title: string, body: Html, nav = true): Html {
         <header class="container">
           <nav>
             <ul>
-              <li><strong>🌅 almanac</strong></li>
+              <li><strong>almanac</strong></li>
             </ul>
             ${
               nav
@@ -48,6 +48,7 @@ export function layout(title: string, body: Html, nav = true): Html {
                     <li><a href="/">Calendars</a></li>
                     <li><a href="/day">Day</a></li>
                     <li><a href="/month">Month</a></li>
+                    <li><a href="/symbols">Symbols</a></li>
                     <li><a href="/docs">API</a></li>
                     <li><a href="/logout">Log out</a></li>
                   </ul>`
@@ -227,6 +228,79 @@ function placeFields(config: Config): Html {
 }
 
 /** Each kind's choice: "event" its own calendar events, "daily" a line in the date's all-day event. */
+type SymbolKey = keyof typeof SYMBOLS;
+
+/** The Symbols page's sections, in SYMBOLS' order. */
+export const SYMBOL_GROUPS: [string, SymbolKey[]][] = [
+  ["In every event", ["practical", "safety", "about", "forecast", "own", "hours"]],
+  [
+    "Sun and twilight",
+    ["sunrise", "noon", "sunset", "daylight", "night", "civil", "nautical", "astro", "dark", "moonless"],
+  ],
+  ["Light for photos", ["golden", "blue"]],
+  ["Far north and south", ["midnightSun", "polarNight"]],
+  ["Moon", ["moonrise", "moonset", "moonUp", "crescent", "lunarEclipse"]],
+  ["Night sky", ["planet", "meteor", "solarEclipse"]],
+  [
+    "Weather",
+    ["clear", "mostlyClear", "partlyCloudy", "cloud", "fog", "drizzle", "rain", "showers", "thunder", "snow"],
+  ],
+  [
+    "Year",
+    [
+      "spring",
+      "summer",
+      "autumn",
+      "winter",
+      "meteorological",
+      "crossQuarter",
+      "earth",
+      "align",
+      "clock",
+      "balance",
+      "rising",
+      "falling",
+    ],
+  ],
+  ["Bars", ["light", "darkCell", "progress", "done", "now", "left"]],
+];
+
+/** Every symbol in titles, descriptions and pages, with the one thing it means. */
+export function symbolsPage(): Html {
+  const row = (emoji: string, meaning: string) =>
+    html`<tr>
+      <td class="symbol">${emoji}</td>
+      <td>${meaning}</td>
+    </tr>`;
+  return layout(
+    "Symbols",
+    html`<hgroup>
+        <h1>Symbols</h1>
+        <p>Each symbol in event titles, descriptions and these pages means one thing, and nothing else.</p>
+      </hgroup>
+      <div class="grid symbols">
+        ${SYMBOL_GROUPS.map(
+          ([group, keys]) =>
+            html`<article>
+              <header><strong>${group}</strong></header>
+              <table>
+                ${keys.map((k) => row(SYMBOLS[k], SYMBOL_MEANINGS[k]))}
+              </table>
+            </article>`,
+        )}
+        <article>
+          <header><strong>The moon's look</strong></header>
+          <table>
+            ${MOON_PHASES.map((phase) => row(phase, MOON_MEANINGS[phase]))}
+          </table>
+          <footer>
+            <small>Mirrored south of the equator, where the moon is lit from the other side.</small>
+          </footer>
+        </article>
+      </div>`,
+  );
+}
+
 const CHOICES = [
   ["off", "Off"],
   ["event", "Own event"],
@@ -255,11 +329,12 @@ function kindTable(name: string, feed: FeedConfig): Html {
           ([group, kinds]) =>
             html`<tbody>
               <tr>
-                <th colspan="2">${group}</th>
+                <th colspan="3">${group}</th>
               </tr>
               ${kinds.map(
                 (k) =>
                   html`<tr>
+                    <td class="symbol" aria-hidden="true">${KIND_SYMBOLS[k]}</td>
                     <td>${KIND_LABELS[k]}</td>
                     <td>
                       <select name="feed.${name}.kind.${k}" aria-label="${KIND_LABELS[k]}">
@@ -696,6 +771,11 @@ svg.day text { fill: #222; } svg.day text.beside { fill: currentColor; } svg.day
 svg.day .tick { stroke: currentColor; stroke-opacity: 0.25; } svg.day .now { stroke: #d33; stroke-width: 2; }
 table.kinds td:last-child { width: 14rem; } table.kinds select { margin: 0; padding-block: 0.3rem; }
 table.kinds tbody th { padding-top: 1rem; }
+body > header nav { flex-wrap: wrap; } body > header nav ul { flex-wrap: wrap; } body > header nav a { white-space: nowrap; }
+.symbol { white-space: nowrap; } table.kinds td.symbol { width: 6rem; padding-inline-end: 0; }
+.grid.symbols { grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); align-items: start; }
+.symbols article { margin: 0; } .symbols table { margin: 0; }
+.symbols td.symbol { width: 2.5rem; font-size: 1.3rem; text-align: center; }
 fieldset.sky label { margin-bottom: 0.4rem; }
 button.estimate { align-self: end; }
 .calendars-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }

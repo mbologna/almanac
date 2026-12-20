@@ -22,6 +22,7 @@ import {
   feedsPage,
   loginPage,
   monthPage,
+  symbolsPage,
   NOMINATIM,
   OPEN_METEO,
   type MonthDay,
@@ -283,6 +284,8 @@ export function createApp(initial: Config, token: string, options: AppOptions = 
     }
     return c.html(dayPage(config, date, now(), await forecastFor(config.place)));
   });
+  app.use("/symbols", ownerOnly(true));
+  app.get("/symbols", (c) => c.html(symbolsPage()));
   app.use("/month", ownerOnly(true));
   app.get("/month", async (c) => {
     const month = c.req.query("month");

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { describe, it } from "node:test";
-import { MOON_PHASES, SYMBOLS } from "../src/render/symbols.ts";
+import { SYMBOL_GROUPS } from "../src/http/page.ts";
+import { MOON_MEANINGS, MOON_PHASES, SYMBOL_MEANINGS, SYMBOLS } from "../src/render/symbols.ts";
 
 const require = createRequire(import.meta.url);
 const emoji = require("emojibase-data/en/data.json") as { emoji: string; version: number; label: string }[];
@@ -17,6 +18,16 @@ describe("the symbol set", () => {
       seen.set(symbol, meaning);
     }
     for (const phase of MOON_PHASES) assert.ok(!seen.has(phase), `${phase} is a moon phase`);
+  });
+
+  it("says what every symbol means, on the dashboard's Symbols page", () => {
+    for (const key of Object.keys(SYMBOLS)) assert.ok(SYMBOL_MEANINGS[key as keyof typeof SYMBOLS], key);
+    for (const phase of MOON_PHASES) assert.ok(MOON_MEANINGS[phase], phase);
+  });
+
+  it("lists every symbol once on the Symbols page", () => {
+    const listed = SYMBOL_GROUPS.flatMap(([, keys]) => keys);
+    assert.deepEqual([...listed].sort(), Object.keys(SYMBOLS).sort());
   });
 
   it("uses only fully-qualified emoji, so none falls back to a text glyph", () => {

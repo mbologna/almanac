@@ -64,7 +64,7 @@ describe("the night's numbers", () => {
 
   it("head with the night's length and share, and look ahead to the longest night", () => {
     const lines = nightBlock(bergamo, day("2026-12-12"))!;
-    assert.match(lines[0]!, /^🌒 15h 16m night \(64%\)$/);
+    assert.match(lines[0]!, /^🌉 15h 16m night \(64%\)$/);
     assert.equal(lines[1], "46s longer than last night");
     assert.ok(lines.some((l) => l.startsWith("Longest Dec 21, in 9 days")));
   });

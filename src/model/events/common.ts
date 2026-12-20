@@ -158,10 +158,11 @@ export function practical(text: string): string {
   return `${S.practical} ${text}`;
 }
 
+/** A season's start (equinox or solstice) by the local season; a cross-quarter day its own symbol. */
 export function seasonSymbol(ctx: Context, octant: Octant): string {
-  const north = [S.spring, S.spring, S.summer, S.summer, S.autumn, S.autumn, S.winter, S.winter];
-  const i = ctx.place.lat >= 0 ? octant : (octant + 4) % 8;
-  return north[i]!;
+  if (octant % 2) return S.crossQuarter;
+  const north = [S.spring, S.summer, S.autumn, S.winter];
+  return north[((ctx.place.lat >= 0 ? octant : (octant + 4) % 8) / 2) % 4]!;
 }
 
 export function seasonName(ctx: Context, octant: Octant): string {
