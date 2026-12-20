@@ -53,7 +53,8 @@ export function moonEventsOf(
       });
     }
     if (kinds.has("moonup") && e.kind === "rise" && set && lit >= 5) {
-      const middle = (e.at + set.at) / 2;
+      // The title and the 💡 line give the same share: the one halfway through, not the one at rise
+      const midLit = moonLit((e.at + set.at) / 2);
       out.push({
         kind: "moonup",
         key: String(i),
@@ -62,9 +63,11 @@ export function moonEventsOf(
         shape: "period",
         start: e.at,
         end: set.at,
-        title: `${S.moonUp} Moon up, ${Math.round(moonLit(middle))}%`,
-        description: timed(ctx, "moonup", e.at, [practical(head)]),
-        data: { lit: moonLit(middle) },
+        title: `${S.moonUp} Moon up, ${Math.round(midLit)}%`,
+        description: timed(ctx, "moonup", e.at, [
+          practical(fill(midLit >= 50 ? PRACTICAL.moonBright : PRACTICAL.moonDim, Math.round(midLit), until)),
+        ]),
+        data: { lit: midLit },
       });
     }
   });
