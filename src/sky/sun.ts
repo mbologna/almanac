@@ -76,9 +76,18 @@ function crossings(place: Place, day: SolarDay, altitude: number): Crossing {
   return { begin, end };
 }
 
-export function sunDay(place: Place, date: Temporal.PlainDate): SunDay {
-  const key = `${place.lat},${place.lon},${place.elev},${place.zone},${date}`;
-  const cached = days.get(key);
+/** Sunrise, sunset and the daylight between: what a year's track of day and night lengths needs,
+ * without the twilight crossings a full sunDay adds. */
+export type SunSpan = Pick<SunDay, "day" | "sunrise" | "sunset" | "noonAltitude" | "polar" | "daylight">;
+
+const spans = new Map<string, SunSpan>();
+
+const keyOf = (place: Place, date: Temporal.PlainDate) =>
+  `${place.lat},${place.lon},${place.elev},${place.zone},${date}`;
+
+export function sunSpan(place: Place, date: Temporal.PlainDate): SunSpan {
+  const key = keyOf(place, date);
+  const cached = spans.get(key);
   if (cached) return cached;
 
   const o = observerOf(place);
@@ -94,10 +103,6 @@ export function sunDay(place: Place, date: Temporal.PlainDate): SunDay {
   sunset ??= riseSet(Body.Sun, o, -1, day.start, toNoon, place.elev);
 
   const noonAltitude = position(Body.Sun, o, day.noon).altitude;
-  const angles = Object.fromEntries(
-    (Object.keys(ANGLES) as Angle[]).map((k) => [k, crossings(place, day, ANGLES[k])]),
-  ) as Record<Angle, Crossing>;
-
   let polar: SunDay["polar"] = null;
   let daylight: number;
   if (sunrise === null && sunset === null) {
@@ -106,6 +111,21 @@ export function sunDay(place: Place, date: Temporal.PlainDate): SunDay {
   } else {
     daylight = (sunset ?? day.end) - (sunrise ?? day.start);
   }
+  const result: SunSpan = { day, sunrise, sunset, noonAltitude, polar, daylight };
+  spans.set(key, result);
+  return result;
+}
+
+export function sunDay(place: Place, date: Temporal.PlainDate): SunDay {
+  const key = keyOf(place, date);
+  const cached = days.get(key);
+  if (cached) return cached;
+
+  const o = observerOf(place);
+  const { day, sunrise, sunset, noonAltitude, polar, daylight } = sunSpan(place, date);
+  const angles = Object.fromEntries(
+    (Object.keys(ANGLES) as Angle[]).map((k) => [k, crossings(place, day, ANGLES[k])]),
+  ) as Record<Angle, Crossing>;
 
   const result: SunDay = {
     day,

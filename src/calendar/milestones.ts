@@ -3,7 +3,7 @@
 // time with daylight saving), noting when a clock change is what pushed it across.
 import { toMinute } from "../sky/astro.ts";
 import { placeKey, type Place } from "../sky/place.ts";
-import { sunDay } from "../sky/sun.ts";
+import { sunSpan } from "../sky/sun.ts";
 import { clockChanges } from "./clocks.ts";
 
 export type MilestoneKind =
@@ -47,7 +47,7 @@ export function milestones(place: Place, first: Temporal.PlainDate, last: Tempor
   const from = first.subtract({ days: 366 });
   const days: Day[] = [];
   for (let d = from; Temporal.PlainDate.compare(d, last) <= 0; d = d.add({ days: 1 })) {
-    const sun = sunDay(place, d);
+    const sun = sunSpan(place, d);
     days.push({
       date: d,
       sunrise: clockMinutes(sun.sunrise, place.zone),
@@ -57,7 +57,7 @@ export function milestones(place: Place, first: Temporal.PlainDate, last: Tempor
     });
   }
   const changes = new Set(
-    clockChanges(place.zone, sunDay(place, from).day.start, sunDay(place, last).day.end).map((c) =>
+    clockChanges(place.zone, sunSpan(place, from).day.start, sunSpan(place, last).day.end).map((c) =>
       c.date.toString(),
     ),
   );
