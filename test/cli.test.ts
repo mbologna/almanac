@@ -8,7 +8,7 @@ const config = JSON.stringify({
   weather: false,
   feeds: {
     sun: { events: ["civil-dawn", "civil-dusk"] },
-    alerts: { mode: "alerts", alerts: { sunset: 30 } },
+    moon: { events: ["phases"], daily: ["moonup"] },
   },
 });
 
@@ -39,7 +39,7 @@ describe("the command line", () => {
     const r = await run("check-config");
     assert.equal(r.code, 0);
     assert.match(r.out, /^OK: Bergamo \(45\.69, 9\.67, Europe\/Rome\), suburban sky\n/);
-    assert.match(r.out, / {2}alerts: alerts for sunset$/m);
+    assert.match(r.out, / {2}moon: phases; daily: moonup$/m);
   });
 
   it("prints a date's bar and timeline", async () => {

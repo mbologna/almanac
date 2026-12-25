@@ -88,7 +88,6 @@ interface FeedLink {
   name: string;
   title: string;
   kinds: string[];
-  mode: string;
   url: string;
   webcal: string;
   google: string;
@@ -255,7 +254,6 @@ export const SYMBOL_GROUPS: [string, SymbolKey[]][] = [
       "meteorological",
       "crossQuarter",
       "earth",
-      "align",
       "clock",
       "balance",
       "rising",
@@ -305,21 +303,18 @@ const CHOICES = [
   ["off", "Off"],
   ["event", "Own event"],
   ["daily", "In the daily event"],
-  ["both", "Both"],
 ] as const;
 
 function kindTable(name: string, feed: FeedConfig): Html {
   const own = new Set(feed.kinds);
   const daily = new Set(feed.daily);
-  const choice = (k: Kind) =>
-    own.has(k) && daily.has(k) ? "both" : own.has(k) ? "event" : daily.has(k) ? "daily" : "off";
+  const choice = (k: Kind) => (own.has(k) ? "event" : daily.has(k) ? "daily" : "off");
   return html`<details>
     <summary>Events: ${feed.kinds.length} of their own, ${feed.daily.length} in the daily event</summary>
     <p>
       <small
         ><strong>Own event</strong>: a calendar event of its own, at its time.
-        <strong>In the daily event</strong>: a line in one all-day event per date that sums the day up.
-        <strong>Both</strong>: its own event, and also listed and marked 👉 in the daily event. With
+        <strong>In the daily event</strong>: a line in one all-day event per date that sums the day up. With
         everything off, the calendar gets one all-day event a day with everything.</small
       >
     </p>
@@ -414,7 +409,6 @@ export function feedsPage(
 ): Html {
   const cards = links.map((link) => {
     const feed = config.feeds[link.name]!;
-    const alarms = Object.entries(feed.alarms);
     return html`<article>
       <header>
         <label
@@ -429,29 +423,7 @@ export function feedsPage(
           <button type="button" class="outline" data-copy="${link.url}">Copy</button>
         </fieldset>
       </label>
-      ${
-        feed.mode === "alerts"
-          ? html`<p>
-              <small
-                >An alerts feed (${Object.keys(feed.alerts).join(", ")}): in Google Calendar, set this
-                calendar's notification to "at time of event". Its reminders are set in the
-                configuration.</small
-              >
-            </p>`
-          : html`${kindTable(link.name, feed)}${
-              alarms.length || feed.dayAlarm
-                ? html`<p>
-                    <small
-                      >Has alarms
-                      (${alarms.map(([k, m]) => `${k} ${m} min before`).join(", ")}${feed.dayAlarm ? `, all-day events at ${feed.dayAlarm}` : ""}).
-                      Google ignores them: subscribe in Apple Calendar → File → New Calendar Subscription,
-                      location iCloud, with Remove Alerts off.</small
-                    >
-                  </p>`
-                : ""
-            }`
-      }
-      ${preview(config, feed, token, now, state.forecast)}
+      ${kindTable(link.name, feed)} ${preview(config, feed, token, now, state.forecast)}
       <footer>
         <label class="remove"
           ><input type="checkbox" name="feed.${link.name}.remove" value="1" data-remove /> Remove this

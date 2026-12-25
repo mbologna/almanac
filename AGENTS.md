@@ -4,7 +4,7 @@ Calendar feeds and an API for the sky and the year at one place, as seen with pl
 
 ## Layout
 
-- `src/sky/`: astronomy for a place, in Unix seconds and degrees. `astro.ts` is the only file that calls Astronomy Engine. `solar-day.ts` assigns crossings to dates (the transit nearest local noon); `sun.ts`, `moon.ts`, `planets.ts`, `eclipses.ts`, `darkness.ts`, `crescent.ts`, `showers.ts`, `alignments.ts`; `instants.ts` reads `tables/instants.json` (DE442 phases, seasons, cross-quarters, lunar eclipse peaks). `visibility.ts` holds every naked-eye threshold, each with its source, cloud thresholds included.
+- `src/sky/`: astronomy for a place, in Unix seconds and degrees. `astro.ts` is the only file that calls Astronomy Engine. `solar-day.ts` assigns crossings to dates (the transit nearest local noon); `sun.ts`, `moon.ts`, `planets.ts`, `eclipses.ts`, `darkness.ts`, `crescent.ts`, `showers.ts`; `instants.ts` reads `tables/instants.json` (DE442 phases, seasons, cross-quarters, lunar eclipse peaks). `visibility.ts` holds every naked-eye threshold, each with its source, cloud thresholds included.
 - `src/weather/forecast.ts`: Open-Meteo's cloud forecast, fetched and cached by the server; the only outside call it makes.
 - `src/calendar/`: date-level facts: `facts.ts` (sunsets turning, 12 h of daylight, polar periods, meteorological seasons), `milestones.ts`, `clocks.ts`, `progress.ts` (day-of-year-calendar's text).
 - `src/model/`: `kinds.ts` (the catalog and its aliases), `bands.ts` (twilight and photo bands), `timeline.ts`, `blocks.ts` (the day's and night's numbers), `events.ts` (`feedEvents` and UIDs) with `events/` holding each family's events, titles and descriptions (`sun.ts`, `sky.ts`, `moon.ts`, `days.ts`, `range.ts`, `daily.ts`, `weather.ts`, and `common.ts` for what they share), `feed.ts`.
@@ -30,7 +30,7 @@ Calendar feeds and an API for the sky and the year at one place, as seen with pl
 - Subscribing to fewer kinds loses no facts: each timed event's timeline covers its half of the day, unsubscribed moments included. A moment on another date shows it.
 - Times are rounded to the minute, as Google and USNO round.
 - Every data line fits macOS Calendar's popover (274.4 pt of the 15 pt system font). `test/width.test.ts` measures six places, every kind, for a year; a character missing from `test/fixtures/widths.json` fails it, and `node tools/measure-widths.ts` (macOS) measures it.
-- Google is the only client that fetches the owner's feeds: it drops alarms and polls every few hours. Alarms reach Apple devices only from a feed subscribed in Apple Calendar.
+- Google is the only client that fetches the owner's feeds: it drops alarms and polls every few hours. Feeds carry no alarms; reminders are the calendar app's.
 
 ## Versioning
 

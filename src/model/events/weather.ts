@@ -19,7 +19,6 @@ const SIGHTS: Partial<Record<Kind, SightClass | "planet">> = {
   "golden-evening": "bright",
   "blue-morning": "bright",
   "blue-evening": "bright",
-  align: "bright",
 };
 
 /** Times that hold under any sky, but whose 💡 line describes a clear one: when the forecast says

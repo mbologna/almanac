@@ -33,7 +33,6 @@ const HEADLINE: Kind[] = [
   "seasons",
   "crossquarter",
   "clocks",
-  "align",
   "crescent",
 ];
 

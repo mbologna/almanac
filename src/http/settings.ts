@@ -1,6 +1,6 @@
 // The dashboard's settings form: the place, the sky and each calendar's kinds, applied to the saved
-// configuration document. Fields the form doesn't show (alignments, alarms, alerts feeds, windows)
-// are kept as they were.
+// configuration document. Fields the form doesn't show (windows) are kept as they were; fields
+// almanac no longer reads (alignments, alarms, alerts) go.
 import tzlookup from "@photostructure/tz-lookup";
 import { ConfigError, type Config } from "../config/config.ts";
 import { ALIASES, KINDS, type Kind } from "../model/kinds.ts";
@@ -15,7 +15,7 @@ export const KIND_GROUPS: [string, Kind[]][] = [
   ["Photography", ["golden-morning", "golden-evening", "blue-morning", "blue-evening"]],
   ["Moon", ["phases", "lunar-eclipse", "moonrise", "moonset", "moonup", "crescent"]],
   ["Night sky", ["solar-eclipse", "showers", "planets", "moonless"]],
-  ["Year", ["seasons", "crossquarter", "align", "clocks", "facts", "milestones", "week", "progress"]],
+  ["Year", ["seasons", "crossquarter", "clocks", "facts", "milestones", "week", "progress"]],
   ["Weather", ["weather"]],
 ];
 
@@ -39,7 +39,6 @@ export const PRESETS: Record<string, { label: string; feed: Record<string, strin
 
 type Form = Record<string, string | File | (string | File)[]>;
 type RawFeed = Record<string, unknown> & {
-  mode?: string;
   title?: string;
   events?: string[];
   daily?: string[];
@@ -83,27 +82,29 @@ export function applySettings(raw: unknown, config: Config, form: Form): Raw {
   next.weather = text(form, "weather") === "1";
   // Descriptions are always complete now: an older configuration's detail level goes
   delete next.detail;
-  for (const feed of Object.values(next.feeds ?? {})) delete feed.detail;
+  delete next.align;
 
   const feeds: Record<string, RawFeed> = {};
   for (const name of Object.keys(config.feeds)) {
     if (text(form, `feed.${name}.remove`)) continue;
     const feed: RawFeed = { ...next.feeds?.[name] };
+    delete feed.detail;
+    delete feed.mode;
+    delete feed.alarms;
+    delete feed.alerts;
     const title = text(form, `feed.${name}.title`);
     if (title) feed.title = title;
     else delete feed.title;
-    if (feed.mode !== "alerts") {
-      // Each kind's choice: off, its own event, a line in the daily event, or both
-      const chosen = (Object.keys(KINDS) as Kind[]).map(
-        (k) => [k, text(form, `feed.${name}.kind.${k}`)] as const,
-      );
-      const events = chosen.filter(([, v]) => v === "event" || v === "both").map(([k]) => k);
-      const daily = chosen.filter(([, v]) => v === "daily" || v === "both").map(([k]) => k);
-      // Nothing ticked: the feed sums up everything, which the configuration says by omission
-      delete feed.events;
-      delete feed.daily;
-      if (events.length || daily.length) Object.assign(feed, { events, daily });
-    }
+    // Each kind's choice: off, its own event, or a line in the daily event
+    const chosen = (Object.keys(KINDS) as Kind[]).map(
+      (k) => [k, text(form, `feed.${name}.kind.${k}`)] as const,
+    );
+    const events = chosen.filter(([, v]) => v === "event").map(([k]) => k);
+    const daily = chosen.filter(([, v]) => v === "daily").map(([k]) => k);
+    // Nothing ticked: the feed sums up everything, which the configuration says by omission
+    delete feed.events;
+    delete feed.daily;
+    if (events.length || daily.length) Object.assign(feed, { events, daily });
     feeds[name] = feed;
   }
   const added = text(form, "new.name").toLowerCase();

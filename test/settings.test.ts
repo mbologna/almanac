@@ -10,10 +10,9 @@ import { applySettings } from "../src/http/settings.ts";
 
 const raw = {
   place: { name: "Bergamo", lat: 45.69, lon: 9.67, tz: "Europe/Rome" },
-  align: [{ bearing: 237 }],
   feeds: {
-    sun: { title: "Almanac · Sun", events: ["civil-dawn", "civil-dusk"], alarms: { "civil-dusk": 30 } },
-    alerts: { mode: "alerts", alerts: { sunset: 30 } },
+    sun: { title: "Almanac · Sun", events: ["civil-dawn", "civil-dusk"], past: 7 },
+    year: { events: ["seasons"] },
   },
 };
 const config = parseConfig(raw);
@@ -49,7 +48,7 @@ describe("the settings form", () => {
       ...place,
       "feed.sun.title": "Sun",
       "feed.sun.kind.sunrise": "event",
-      "feed.sun.kind.sunset": "both",
+      "feed.sun.kind.sunset": "event",
       "feed.sun.kind.phases": "daily",
       "feed.sun.kind.planets": "off",
       "feed.sun.kind.not-a-kind": "event",
@@ -57,16 +56,20 @@ describe("the settings form", () => {
     assert.deepEqual(next.feeds!.sun, {
       title: "Sun",
       events: ["sunrise", "sunset"],
-      daily: ["sunset", "phases"],
-      alarms: { "civil-dusk": 30 },
+      daily: ["phases"],
+      past: 7,
     });
-    assert.deepEqual(next.feeds!.alerts, { mode: "alerts", alerts: { sunset: 30 } });
-    assert.deepEqual(next.align, [{ bearing: 237 }]);
     parseConfig(next);
   });
 
-  it("adds 3 m a floor to the ground's height, and drops the old detail level", () => {
-    const next = applySettings({ ...raw, detail: "lean" }, config, {
+  it("adds 3 m a floor to the ground's height, and drops what almanac no longer reads", () => {
+    const old = {
+      ...raw,
+      detail: "lean",
+      align: [{ bearing: 237 }],
+      feeds: { ...raw.feeds, sun: { ...raw.feeds.sun, alarms: { "civil-dusk": 30 }, mode: "events" } },
+    };
+    const next = applySettings(old, config, {
       ...place,
       "place.ground": "40",
       "place.floor": "4",
@@ -74,6 +77,8 @@ describe("the settings form", () => {
     });
     assert.equal(next.place!.elev, 52);
     assert.equal(next.detail, undefined);
+    assert.equal(next.align, undefined);
+    assert.deepEqual(next.feeds!.sun, { events: ["sunrise"], daily: [], past: 7 });
     assert.equal(
       parseConfig({ ...raw, detail: "full" }).place.name,
       "Bergamo",
@@ -91,14 +96,14 @@ describe("the settings form", () => {
   it("adds and removes calendars, but keeps one", () => {
     const next = applySettings(raw, config, {
       ...place,
-      "feed.alerts.remove": "1",
+      "feed.year.remove": "1",
       "new.name": "Moon",
       "new.preset": "moon",
     });
     assert.deepEqual(Object.keys(next.feeds!), ["sun", "moon"]);
     assert.deepEqual(next.feeds!.moon, { daily: ["phases", "lunar-eclipse"] });
     assert.throws(
-      () => applySettings(raw, config, { ...place, "feed.sun.remove": "1", "feed.alerts.remove": "1" }),
+      () => applySettings(raw, config, { ...place, "feed.sun.remove": "1", "feed.year.remove": "1" }),
       /at least one calendar/,
     );
     assert.throws(() => applySettings(raw, config, { ...place, "new.name": "sun" }), /already/);

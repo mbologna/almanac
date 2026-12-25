@@ -110,7 +110,6 @@ export const PRACTICAL = {
   showers:
     "About $1 meteors an hour around $2: lie back somewhere dark, look $3 in the $4, give your eyes 20 minutes.",
   planet: "$1: the $2, steady (not twinkling) point $3 in the $4 at $5.",
-  align: "$1: the $2 sun lines up with $3, a photo moment; it dazzles anyone facing that way.",
   clocksForward:
     "Clocks go forward at $1: an hour less sleep; sunrise and sunset come an hour later on the clock.",
   clocksBack:
@@ -171,8 +170,6 @@ export const ABOUT = {
     "A meteor shower is the Earth crossing a comet's dust trail. The meteors seem to come from one point, the radiant, and are most numerous when it is high in a dark, moonless sky. The rate given is what you can expect by eye from your sky, well below the published peak rate.",
   planets:
     "Planets shine steadily where stars twinkle, and drift against the stars from week to week. Only the five seen by eye are listed, while they are high enough and the sky dark enough for their brightness.",
-  align:
-    "Twice a year the rising or setting sun crosses your bearing, once on its way north and once on its way south. Its height then is how far above the skyline it stands at that moment.",
   seasons:
     "Equinoxes and solstices are moments, the same everywhere: the sun crossing the equator, or reaching its farthest north or south. They are named for your hemisphere's seasons.",
   crossquarter:
@@ -279,7 +276,6 @@ export const KIND_LABELS = {
   moonless: "Dark sky with no moon",
   seasons: "Equinoxes, solstices, Earth nearest and farthest",
   crossquarter: "Midpoints between the seasons",
-  align: "Sun along your bearings",
   clocks: "Clock changes",
   facts: "Facts: sunsets turning, 12 hours of daylight, seasons",
   milestones: "Milestones: first sunset after 17:00 and the like",
@@ -318,7 +314,6 @@ export const KIND_SYMBOLS: Record<keyof typeof KIND_LABELS, string> = {
   moonless: S.moonless,
   seasons: `${S.spring}${S.summer}${S.autumn}${S.winter}${S.earth}`,
   crossquarter: S.crossQuarter,
-  align: S.align,
   clocks: S.clock,
   facts: `${S.sunrise}${S.sunset}${S.balance}${S.meteorological}`,
   milestones: `${S.sunrise}${S.sunset}`,

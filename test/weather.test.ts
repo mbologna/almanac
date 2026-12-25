@@ -155,10 +155,9 @@ describe("feeds under clouds", () => {
 describe("times that hold under any sky", () => {
   const all = parseConfig({
     place: { name: "Bergamo", lat: 45.69, lon: 9.67, tz: "Europe/Rome" },
-    align: [{ bearing: 237, name: "the street" }, { bearing: 123 }],
     feeds: {
       t: {
-        events: ["sunrise", "sunset", "noon", "civil-dawn", "civil-dusk", "astro-dusk", "dark", "align"],
+        events: ["sunrise", "sunset", "noon", "civil-dawn", "civil-dusk", "astro-dusk", "dark"],
         past: 0,
         days: 30,
       },
@@ -203,19 +202,6 @@ describe("times that hold under any sky", () => {
       (e) => e.kind === "sunrise" && e.date.toString() === "2026-12-20",
     )!;
     assert.match(later.description, /^💡 The sun is low in the ESE: it dazzles/);
-  });
-
-  it("let a cloud-hidden sun drop its alignments, a sight", () => {
-    const aligned = (f: Forecast) =>
-      feedEventList(all, all.feeds.t!, "s", now, f).filter(
-        (e) => e.kind === "align" && e.start < clear.hours.at(-1)!.at,
-      );
-    const forecastRange = feedEventList(all, all.feeds.t!, "s", now, null).filter(
-      (e) => e.kind === "align" && e.start < clear.hours.at(-1)!.at,
-    );
-    assert.ok(forecastRange.length > 0, "alignments fall inside the forecast");
-    assert.equal(aligned(overcast).length, 0);
-    assert.equal(aligned(clear).length, forecastRange.length);
   });
 });
 

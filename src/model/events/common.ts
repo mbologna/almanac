@@ -6,7 +6,6 @@ import { clock, day as dayName, localDate } from "../../render/format.ts";
 import { SYMBOLS as S } from "../../render/symbols.ts";
 import { ABOUT, BAND_NOTES, BLOCKS, fill } from "../../render/texts.ts";
 import { type Forecast } from "../../weather/forecast.ts";
-import { type Alignment } from "../../sky/alignments.ts";
 import { type Octant } from "../../sky/instants.ts";
 import { type Place } from "../../sky/place.ts";
 import { sunDay } from "../../sky/sun.ts";
@@ -19,7 +18,6 @@ import { glyphs } from "../../render/width.ts";
 export interface Context {
   place: Place;
   sky: Sky;
-  align: Alignment[];
   /** The feed's own kinds: which of them carries the day's and the night's numbers. */
   kinds?: ReadonlySet<Kind>;
   /** Keys the event UIDs, so they don't give the place's coordinates away. */

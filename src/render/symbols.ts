@@ -26,7 +26,6 @@ export const SYMBOLS = {
   blue: "💠",
   midnightSun: "🌞",
   polarNight: "🌚",
-  align: "🧭",
   solarEclipse: "🕶️",
   // The moon (its look and phases are the phase emoji, MOON_PHASES)
   moonrise: "🌛",
@@ -96,7 +95,6 @@ export const SYMBOL_MEANINGS: Record<Symbol, string> = {
   blue: "Blue hour",
   midnightSun: "Midnight sun: the sun doesn't set",
   polarNight: "Polar night: the sun doesn't rise",
-  align: "The sun along your bearing",
   solarEclipse: "A solar eclipse",
   moonrise: "Moonrise",
   moonset: "Moonset",

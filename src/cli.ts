@@ -89,6 +89,7 @@ export async function main(
           save: savedConfigFile() ? (next) => saveConfig(next) : undefined,
           weather: weatherSource(),
         });
+        for (const line of config.ignored) console.warn(`almanac: ignored: ${line}`);
         const server = serve({ fetch: app.fetch, port, hostname: "0.0.0.0" });
         console.log(
           `almanac for ${config.place.name}: ${Object.keys(config.feeds).length} feeds on port ${port}`,
@@ -163,7 +164,7 @@ export async function main(
             Object.values(config.feeds)
               .map(
                 (f) =>
-                  `  ${f.name}: ${f.mode === "alerts" ? "alerts for " : ""}${f.kinds.join(", ") || "no events"}${f.daily.length ? `; daily: ${f.daily.join(", ")}` : ""}`,
+                  `  ${f.name}: ${f.kinds.join(", ") || "no events"}${f.daily.length ? `; daily: ${f.daily.join(", ")}` : ""}`,
               )
               .join("\n") +
             "\n",

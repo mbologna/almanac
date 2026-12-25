@@ -120,7 +120,6 @@ export function createApi(deps: ApiDeps) {
     return {
       place,
       sky: q.sky ?? deps.config.sky,
-      align: deps.config.align,
       secret: deps.token,
       ...(forecast === undefined ? {} : { forecast }),
     };
@@ -533,7 +532,6 @@ export function createApi(deps: ApiDeps) {
         "showers",
         "crescent",
         "clocks",
-        "align",
       ]);
       const events = feedEvents(ctx, highlightKinds, first, last);
       const days = [];
@@ -571,7 +569,6 @@ export function createApi(deps: ApiDeps) {
                     title: z.string(),
                     kinds: z.array(z.string()),
                     daily: z.array(z.string()),
-                    mode: z.string(),
                     url: z.string(),
                     webcal: z.string(),
                     google: z.string(),
@@ -611,7 +608,6 @@ export function feedLinks(deps: Pick<ApiDeps, "config" | "token">, base: string)
       title: f.title,
       kinds: f.kinds,
       daily: f.daily,
-      mode: f.mode,
       url,
       webcal,
       google: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`,

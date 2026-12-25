@@ -1,4 +1,4 @@
-// The owner's configuration: the place, the sky, the alignments and the named feeds. One JSON
+// The owner's configuration: the place, the sky and the named feeds. One JSON
 // document, checked at startup (a bad field stops the server with its path): the copy the dashboard
 // saved in $ALMANAC_DATA if there is one, else ALMANAC_CONFIG (inline) or ALMANAC_CONFIG_FILE (a
 // mounted file or secret).
@@ -18,17 +18,15 @@ function isZone(name: string): boolean {
   }
 }
 
-/** Kinds almanac no longer makes (the Milky Way isn't easy to see from most places): accepted so
- * older configurations parse, and dropped. */
-const RETIRED = new Set(["milkyway"]);
+/** Kinds almanac no longer makes (the Milky Way isn't easy to see from most places; alignments
+ * needed a bearing per place): accepted so older configurations parse, and dropped. */
+const RETIRED = new Set(["milkyway", "align"]);
 
 const kindName = z
   .string()
   .refine((name) => isKind(name) || Object.hasOwn(ALIASES, name) || RETIRED.has(name), {
     message: "not an event kind or group",
   });
-
-const minutes = z.number().int().min(0).max(1440);
 
 const feedSchema = z
   .object({
@@ -37,14 +35,12 @@ const feedSchema = z
     events: z.array(kindName).optional(),
     /** Kinds summed up in one all-day event per date. A feed with neither sums up every timed kind. */
     daily: z.array(kindName).optional(),
-    /** No longer used (descriptions are always complete); accepted so older configurations parse. */
-    detail: z.enum(["lean", "full"]).optional(),
-    /** "alerts": shifted reminder instants for Google, which ignores a feed's alarms. */
-    mode: z.enum(["events", "alerts"]).default("events"),
-    /** Minutes before each kind's start for an alarm (Apple honours them); `day` is a clock time for all-day events. */
-    alarms: z.record(z.string(), z.union([minutes, z.string().regex(/^\d\d:\d\d$/)])).optional(),
-    /** For `mode: alerts`: minutes of warning per kind. */
-    alerts: z.record(kindName, minutes).optional(),
+    /** No longer used (descriptions are always complete, calendars set their own reminders);
+     * accepted so older configurations parse, and dropped. */
+    detail: z.unknown().optional(),
+    mode: z.unknown().optional(),
+    alarms: z.unknown().optional(),
+    alerts: z.record(z.string(), z.unknown()).optional(),
     past: z.number().int().min(0).max(366).optional(),
     days: z.number().int().min(1).max(800).optional(),
   })
@@ -66,18 +62,8 @@ const configSchema = z
      * the place's coordinates). False: no outside calls, clear skies assumed. */
     weather: z.boolean().default(true),
     /** No longer used, as in a feed. */
-    detail: z.enum(["lean", "full"]).optional(),
-    align: z
-      .array(
-        z
-          .object({
-            bearing: z.number().min(0).lt(360),
-            name: z.string().min(1).max(60).optional(),
-            horizon: z.number().min(0).max(30).default(0),
-          })
-          .strict(),
-      )
-      .default([]),
+    detail: z.unknown().optional(),
+    align: z.unknown().optional(),
     past: z.number().int().min(0).max(366).default(30),
     days: z.number().int().min(1).max(800).default(400),
     feeds: z
@@ -105,10 +91,6 @@ export interface FeedConfig {
   kinds: Kind[];
   /** Timed kinds summed up in a daily all-day event. */
   daily: Kind[];
-  mode: "events" | "alerts";
-  alarms: Partial<Record<Kind, number>>;
-  dayAlarm: string | null;
-  alerts: Partial<Record<Kind, number>>;
   past: number;
   days: number;
 }
@@ -117,8 +99,9 @@ export interface Config {
   place: Place;
   sky: Sky;
   weather: boolean;
-  align: { bearing: number; name?: string; horizon: number }[];
   feeds: Record<string, FeedConfig>;
+  /** What the configuration asks for that almanac no longer does, one line each, to log at start. */
+  ignored: string[];
 }
 
 export class ConfigError extends Error {}
@@ -144,34 +127,32 @@ export function parseConfig(input: unknown): Config {
     zone: c.place.tz,
     elev: c.place.elev,
   };
+  const ignored: string[] = [];
+  if (c.align !== undefined) ignored.push("align: sun alignments are no longer made");
   const feeds: Record<string, FeedConfig> = {};
   for (const [name, f] of Object.entries(c.feeds)) {
-    const alarms: Partial<Record<Kind, number>> = {};
-    let dayAlarm: string | null = null;
-    for (const [k, v] of Object.entries(f.alarms ?? {})) {
-      if (k === "day") {
-        if (typeof v !== "string")
-          throw new ConfigError(`feeds.${name}.alarms.day: a clock time like "09:00"`);
-        dayAlarm = v;
-      } else if (typeof v === "number") {
-        for (const kind of expand([k])) alarms[kind] = v;
-        if (!expand([k]).length)
-          throw new ConfigError(`feeds.${name}.alarms.${k}: not an event kind or group`);
-      } else throw new ConfigError(`feeds.${name}.alarms.${k}: minutes before the event`);
-    }
-    const alerts: Partial<Record<Kind, number>> = {};
-    for (const [k, v] of Object.entries(f.alerts ?? {})) for (const kind of expand([k])) alerts[kind] = v;
-    if (f.mode === "alerts" && !Object.keys(alerts).length)
-      throw new ConfigError(`feeds.${name}: an alerts feed needs "alerts": { kind: minutes }`);
+    const retired = [...(f.events ?? []), ...(f.daily ?? [])].filter((k) => RETIRED.has(k));
+    if (retired.length) ignored.push(`feeds.${name}: ${[...new Set(retired)].join(", ")} no longer made`);
+    if (f.alarms !== undefined) ignored.push(`feeds.${name}.alarms: set reminders in the calendar app`);
+    // An alerts feed's kinds become plain events, at their own times
+    const alerted = f.mode === "alerts" ? Object.keys(f.alerts ?? {}) : [];
+    if (f.mode === "alerts" || f.alerts !== undefined)
+      ignored.push(
+        `feeds.${name}: alerts are no longer made; ${alerted.length ? "its kinds become events" : "dropped"}`,
+      );
+    const events = [...(f.events ?? []), ...alerted];
     // A feed that picks nothing sums up every timed kind; day kinds are all-day events already
-    const own = new Set(expand(f.events ?? []));
+    const own = new Set(expand(events));
     const daily = new Set(
-      f.events?.length || f.daily?.length
+      events.length || f.daily?.length
         ? expand(f.daily ?? [])
         : (Object.keys(KINDS) as Kind[]).filter((k) => KINDS[k] !== "day"),
     );
+    const both = [...daily].filter((k) => own.has(k) && KINDS[k] !== "day");
+    if (both.length)
+      ignored.push(`feeds.${name}: ${both.join(", ")} in both events and daily: kept as events`);
     for (const k of daily)
-      if (KINDS[k] === "day") {
+      if (KINDS[k] === "day" || own.has(k)) {
         own.add(k);
         daily.delete(k);
       }
@@ -179,17 +160,13 @@ export function parseConfig(input: unknown): Config {
       name,
       title:
         f.title ?? (name === "almanac" ? "Almanac" : `Almanac · ${name[0]!.toUpperCase()}${name.slice(1)}`),
-      kinds: f.mode === "alerts" ? (Object.keys(alerts) as Kind[]) : [...own],
-      daily: f.mode === "alerts" ? [] : [...daily],
-      mode: f.mode,
-      alarms,
-      dayAlarm,
-      alerts,
+      kinds: [...own],
+      daily: [...daily],
       past: f.past ?? c.past,
       days: f.days ?? c.days,
     };
   }
-  return { place, sky: c.sky, weather: c.weather, align: c.align, feeds };
+  return { place, sky: c.sky, weather: c.weather, feeds, ignored };
 }
 
 /** Where the dashboard saves the configuration, if ALMANAC_DATA names a writable directory. */

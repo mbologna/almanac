@@ -14,7 +14,6 @@ export function contextFor(
   return {
     place: config.place,
     sky: config.sky,
-    align: config.align,
     kinds: new Set(feed.kinds),
     secret,
     ...(config.weather && forecast !== undefined ? { forecast } : {}),
