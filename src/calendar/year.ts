@@ -2,7 +2,7 @@
 // (the turn the days are heading for), the date on the other side of the solstice that's as long,
 // and a track of the length between the year's extremes.
 import { placeKey, type Place } from "../sky/place.ts";
-import { sunDay } from "../sky/sun.ts";
+import { sunSpan } from "../sky/sun.ts";
 
 export type Span = "day" | "night";
 
@@ -29,8 +29,8 @@ function yearOf(place: Place, year: number): Year {
   const dates: Temporal.PlainDate[] = [];
   for (let d = Temporal.PlainDate.from({ year, month: 1, day: 1 }); d.year === year; d = d.add({ days: 1 }))
     dates.push(d);
-  const suns = dates.map((d) => sunDay(place, d));
-  const after = sunDay(place, dates.at(-1)!.add({ days: 1 }));
+  const suns = dates.map((d) => sunSpan(place, d));
+  const after = sunSpan(place, dates.at(-1)!.add({ days: 1 }));
   const y: Year = {
     dates,
     day: suns.map((s) => s.daylight),

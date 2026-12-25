@@ -3,8 +3,8 @@
 // most of it, 🟦 where the night is truly dark. Twilight gets no cells (a 30-minute twilight never
 // fills most of a 2-hour cell); the timeline lists it.
 import { moonEmoji, moonEvents, moonLit } from "../sky/moon.ts";
-import { observerOf, type Place } from "../sky/place.ts";
-import { sunDay } from "../sky/sun.ts";
+import { observerOf, placeKey, type Place } from "../sky/place.ts";
+import { sunSpan } from "../sky/sun.ts";
 import { MOONLIGHT_MINIMUM } from "../sky/visibility.ts";
 import { SYMBOLS } from "./symbols.ts";
 import { Body, position } from "../sky/astro.ts";
@@ -18,7 +18,7 @@ function overlap(a: Interval, b: Interval): number {
 function sunUp(place: Place, date: Temporal.PlainDate): Interval[] {
   const out: Interval[] = [];
   for (const d of [date.subtract({ days: 1 }), date, date.add({ days: 1 })]) {
-    const s = sunDay(place, d);
+    const s = sunSpan(place, d);
     if (s.polar === "day") out.push([s.day.start, s.day.end]);
     else if (s.sunrise !== null || s.sunset !== null)
       out.push([s.sunrise ?? s.day.start, s.sunset ?? s.day.end]);
@@ -50,7 +50,13 @@ export interface Bar {
   hours: number;
 }
 
+const bars = new Map<string, Bar>();
+
+/** A date's bar, the same for every event of that date: built once. */
 export function bar(place: Place, date: Temporal.PlainDate): Bar {
+  const key = `${placeKey(place)}@${date}`;
+  const hit = bars.get(key);
+  if (hit) return hit;
   const start = date.toZonedDateTime({ timeZone: place.zone }).epochMilliseconds / 1000;
   const end = date.add({ days: 1 }).toZonedDateTime({ timeZone: place.zone }).epochMilliseconds / 1000;
   const cell = (end - start) / 12;
@@ -71,5 +77,7 @@ export function bar(place: Place, date: Temporal.PlainDate): Bar {
         ? moonEmoji(middle, place.lat)
         : SYMBOLS.darkCell;
   }
-  return { cells, hours: Math.round((end - start) / 3600) };
+  const result = { cells, hours: Math.round((end - start) / 3600) };
+  bars.set(key, result);
+  return result;
 }

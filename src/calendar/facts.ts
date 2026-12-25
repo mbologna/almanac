@@ -4,7 +4,7 @@
 // match its recorded feeds; "twilight all night" and the fastest change of daylight are new.
 import { Body, position } from "../sky/astro.ts";
 import { observerOf, placeKey, type Place } from "../sky/place.ts";
-import { sunDay, type SunDay } from "../sky/sun.ts";
+import { sunSpan, type SunSpan } from "../sky/sun.ts";
 
 export type FactKind =
   | "sunrise_earliest"
@@ -41,7 +41,7 @@ export interface Fact {
 
 interface YearDay {
   date: Temporal.PlainDate;
-  sun: SunDay;
+  sun: SunSpan;
   /** Sunrise and sunset as seconds after the date's midnight in the year's fixed offset, or null. */
   sunrise: number | null;
   sunset: number | null;
@@ -55,10 +55,10 @@ const TROPIC = 23.44;
 function yearDays(place: Place, year: number): YearDay[] {
   const first = Temporal.PlainDate.from({ year, month: 1, day: 1 });
   // One UTC offset for the whole year, so a DST change doesn't make a false earliest or latest
-  const offset = sunDay(place, first).day.offset;
+  const offset = sunSpan(place, first).day.offset;
   const out: YearDay[] = [];
   for (let d = first; d.year === year; d = d.add({ days: 1 })) {
-    const sun = sunDay(place, d);
+    const sun = sunSpan(place, d);
     const midnight = Date.UTC(d.year, d.month - 1, d.day) / 1000 - offset;
     out.push({
       date: d,
