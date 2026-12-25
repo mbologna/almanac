@@ -10,7 +10,7 @@ import { planetClass } from "../model/events.ts";
 import { MOON_MEANINGS, MOON_PHASES, SYMBOL_MEANINGS, SYMBOLS } from "../render/symbols.ts";
 import { KINDS, type Kind } from "../model/kinds.ts";
 import { KIND_LABELS, KIND_SYMBOLS } from "../render/texts.ts";
-import { KIND_GROUPS, PRESETS } from "./settings.ts";
+import { CALENDARS, KIND_GROUPS, isStandard } from "./settings.ts";
 import { feedEventList } from "../model/feed.ts";
 import { MOON_VISIBLE, moments } from "../model/timeline.ts";
 import { bar } from "../render/bar.ts";
@@ -118,7 +118,7 @@ function placeFields(config: Config): Html {
   const p = config.place;
   return html`<article>
     <header><h3>Place</h3></header>
-    <fieldset role="group">
+    <div class="place-search">
       <input
         id="place-search"
         type="search"
@@ -127,7 +127,7 @@ function placeFields(config: Config): Html {
       />
       <button type="button" class="secondary" data-find>Find</button>
       <button type="button" class="outline" data-locate>My location</button>
-    </fieldset>
+    </div>
     <p><small id="place-status" aria-live="polite"></small></p>
     <div class="grid">
       <label>Name <input name="place.name" id="place-name" value="${p.name}" required /></label>
@@ -309,9 +309,7 @@ function kindTable(name: string, feed: FeedConfig): Html {
   const own = new Set(feed.kinds);
   const daily = new Set(feed.daily);
   const choice = (k: Kind) => (own.has(k) ? "event" : daily.has(k) ? "daily" : "off");
-  return html`<details>
-    <summary>Events: ${feed.kinds.length} of their own, ${feed.daily.length} in the daily event</summary>
-    <p>
+  return html`<p>
       <small
         ><strong>Own event</strong>: a calendar event of its own, at its time.
         <strong>In the daily event</strong>: a line in one all-day event per date that sums the day up. With
@@ -346,8 +344,7 @@ function kindTable(name: string, feed: FeedConfig): Html {
             </tbody>`,
         )}
       </table>
-    </div>
-  </details>`;
+    </div>`;
 }
 
 const SHAPES = { instant: "moment", period: "period", day: "all day" } as const;
@@ -400,6 +397,48 @@ function preview(
   </details>`;
 }
 
+/** The subscribe links of a calendar that exists: Google, Apple's webcal://, the plain URL. */
+function subscribe(link: FeedLink): Html {
+  return html`<div class="subscribe">
+    <a role="button" href="${link.google}" target="_blank" rel="noopener noreferrer">Add to Google</a>
+    <a role="button" class="secondary" href="${link.webcal}">Add to Apple</a>
+    <button type="button" class="outline" data-copy="${link.url}">Copy URL</button>
+  </div>`;
+}
+
+/** A calendar that exists: its links, a note when its kinds differ from the ready-made set, its
+ * name and kinds under Customise, and the next week. */
+function calendarBody(
+  config: Config,
+  feed: FeedConfig,
+  link: FeedLink,
+  token: string,
+  now: number,
+  state: SettingsState,
+): Html {
+  const ready = CALENDARS[feed.name];
+  return html`${subscribe(link)}
+    ${
+      ready && !isStandard(feed.name, feed)
+        ? html`<p class="custom">
+            <small
+              ><mark>Customised</mark>
+              <label
+                ><input type="checkbox" name="feed.${feed.name}.reset" value="1" /> Back to the standard set
+                when I save</label
+              ></small
+            >
+          </p>`
+        : ""
+    }
+    <details class="customise">
+      <summary>Customise</summary>
+      <label>Name in your calendar app <input name="feed.${feed.name}.title" value="${feed.title}" /></label>
+      ${kindTable(feed.name, feed)}
+    </details>
+    ${preview(config, feed, token, now, state.forecast)}`;
+}
+
 export function feedsPage(
   config: Config,
   links: FeedLink[],
@@ -407,44 +446,69 @@ export function feedsPage(
   now: number,
   state: SettingsState,
 ): Html {
-  const cards = links.map((link) => {
-    const feed = config.feeds[link.name]!;
-    return html`<article>
+  const linkOf = new Map(links.map((l) => [l.name, l]));
+  const ready = Object.entries(CALENDARS).map(([name, r]) => {
+    const feed = config.feeds[name];
+    const link = linkOf.get(name);
+    return html`<article class="calendar ${feed ? "on" : "off"}">
       <header>
-        <label
-          >Calendar name
-          <input name="feed.${link.name}.title" value="${link.title}" />
-        </label>
+        <span class="icon" aria-hidden="true">${r.icon}</span>
+        <hgroup>
+          <h4>${r.title}</h4>
+          <p>${r.blurb}</p>
+        </hgroup>
+        <label class="switch"
+          ><input
+            type="checkbox"
+            role="switch"
+            name="cal.${name}"
+            value="1"
+            aria-label="${r.title}"
+            ${feed ? raw('checked data-was="on"') : ""}
+        /></label>
       </header>
-      <label
-        >Subscription URL: add it in your calendar app as a calendar "from URL"
-        <fieldset role="group">
-          <input readonly value="${link.url}" aria-label="Subscription URL" />
-          <button type="button" class="outline" data-copy="${link.url}">Copy</button>
-        </fieldset>
-      </label>
-      ${kindTable(link.name, feed)} ${preview(config, feed, token, now, state.forecast)}
-      <footer>
-        <label class="remove"
-          ><input type="checkbox" name="feed.${link.name}.remove" value="1" data-remove /> Remove this
-          calendar when I save</label
-        >
-        <small
-          >Its URL stops working. Calendar apps keep showing the last copy until you unsubscribe there.</small
-        >
-      </footer>
+      ${
+        feed && link
+          ? calendarBody(config, feed, link, token, now, state)
+          : html`<p><small>Switch it on and save to get its subscription links.</small></p>`
+      }
     </article>`;
   });
+  const own = links
+    .filter((l) => !CALENDARS[l.name])
+    .map(
+      (link) =>
+        html`<article class="calendar on">
+          <header>
+            <span class="icon" aria-hidden="true">📅</span>
+            <hgroup>
+              <h4>${link.title}</h4>
+              <p>Your own calendar, <code>${link.name}</code></p>
+            </hgroup>
+          </header>
+          ${calendarBody(config, config.feeds[link.name]!, link, token, now, state)}
+          <footer>
+            <label class="remove"
+              ><input type="checkbox" name="feed.${link.name}.remove" value="1" data-remove /> Remove when I
+              save</label
+            >
+          </footer>
+        </article>`,
+    );
+  const p = config.place;
   return layout(
     "Calendars",
     html`<hgroup>
-        <h2>${config.place.name}</h2>
-        <p>${config.place.lat}, ${config.place.lon} · ${config.place.zone} · ${config.sky} sky</p>
+        <h2>Calendars for ${p.name}</h2>
+        <p>
+          Switch on the ones you want and save. Each is a subscription of its own: add it once, and your
+          calendar app keeps it up to date.
+        </p>
       </hgroup>
       ${
         state.saved
           ? html`<p class="notice" role="status">
-              Saved. The calendar URLs stay the same; Google picks up the change at its next refresh, within
+              Saved. The calendar links stay the same; Google picks up changes at its next refresh, within
               hours.
             </p>`
           : ""
@@ -452,35 +516,46 @@ export function feedsPage(
       ${state.error ? html`<p class="error" role="alert">${state.error}</p>` : ""}
       <form method="post" action="/settings" data-settings>
         <fieldset ${state.writable ? "" : raw("disabled")}>
-          ${placeFields(config)}
-          <div class="calendars-head">
-            <h3>Calendars</h3>
-            <details class="new">
-              <summary role="button" class="outline">+ New calendar</summary>
-              <article>
-                <p>
-                  <small
-                    >Creates a new subscription URL with its own events. It appears in the list after you
-                    save, where you can change its events.</small
-                  >
-                </p>
-                <div class="grid">
-                  <label
-                    >Short name, for its URL
-                    <input name="new.name" pattern="[a-z0-9]([a-z0-9]|-){0,30}" placeholder="e.g. planets" />
-                  </label>
-                  <label>Calendar name <input name="new.title" placeholder="Almanac · Planets" /></label>
-                  <label
-                    >Starts with
-                    <select name="new.preset">
-                      ${Object.entries(PRESETS).map(([k, p]) => html`<option value="${k}">${p.label}</option>`)}
-                    </select>
-                  </label>
-                </div>
-              </article>
-            </details>
-          </div>
-          ${cards}
+          <details class="place" ${state.error?.startsWith("place") ? raw("open") : ""}>
+            <summary>
+              📍 ${p.name} · ${p.lat}, ${p.lon} · ${p.zone} · ${config.sky}
+              sky${config.weather ? " · weather on" : ""}
+            </summary>
+            ${placeFields(config)}
+          </details>
+          <div class="calendars">${ready}</div>
+          ${
+            own.length
+              ? html`<h3>Your own calendars</h3>
+                  <div class="calendars">${own}</div>`
+              : ""
+          }
+          <details class="new">
+            <summary>+ Another calendar with its own name</summary>
+            <article>
+              <p>
+                <small
+                  >A subscription of its own, starting from a ready-made set; change its events after you
+                  save.</small
+                >
+              </p>
+              <div class="grid">
+                <label
+                  >Short name, for its link
+                  <input name="new.name" pattern="[a-z0-9]([a-z0-9]|-){0,30}" placeholder="e.g. planets" />
+                </label>
+                <label
+                  >Name in your calendar app <input name="new.title" placeholder="Almanac · Planets"
+                /></label>
+                <label
+                  >Starts with
+                  <select name="new.preset">
+                    ${Object.entries(CALENDARS).map(([k, r]) => html`<option value="${k}">${r.icon} ${r.title}</option>`)}
+                  </select>
+                </label>
+              </div>
+            </article>
+          </details>
           <div class="savebar"><button type="submit">Save</button></div>
         </fieldset>
       </form>
@@ -750,8 +825,25 @@ body > header nav { flex-wrap: wrap; } body > header nav ul { flex-wrap: wrap; }
 .symbols td.symbol { width: 2.5rem; font-size: 1.3rem; text-align: center; }
 fieldset.sky label { margin-bottom: 0.4rem; }
 button.estimate { align-self: end; }
-.calendars-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
-.calendars-head details.new { flex: 1; } .calendars-head summary[role=button] { width: auto; display: inline-block; }
+.calendars { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1rem;
+  align-items: start; margin-bottom: 1.5rem; }
+.calendars article { margin: 0; }
+.calendars article:has(details.customise[open], details.preview[open]) { grid-column: 1 / -1; }
+article.calendar > header { display: flex; gap: 0.75rem; align-items: flex-start; }
+article.calendar .icon { font-size: 1.75rem; line-height: 1.2; }
+article.calendar hgroup { flex: 1; margin: 0; } article.calendar h4 { margin: 0 0 0.25rem; }
+article.calendar hgroup p { font-size: 0.85rem; }
+article.calendar label.switch { margin: 0.2rem 0 0; } article.calendar label.switch input { margin: 0; }
+article.calendar.off > header { margin-bottom: 0.5rem; }
+.subscribe { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.subscribe > * { flex: 1 1 auto; width: auto; margin: 0; padding: 0.45rem 0.8rem; font-size: 0.9rem; }
+p.custom { margin-bottom: 0.75rem; } p.custom label { display: inline; }
+details.customise, details.preview { margin-bottom: 0.5rem; }
+details.place { margin-bottom: 1.5rem; } details.place > summary { font-weight: 600; }
+details.place > article { margin-top: 0.75rem; }
+details.new > summary { color: var(--pico-primary); }
+.place-search { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+.place-search input { flex: 1 1 14rem; margin: 0; } .place-search button { flex: 0 0 auto; width: auto; margin: 0; }
 details.preview h5 { margin: 1rem 0 0.3rem; }
 details.event { margin: 0; border-bottom: 1px solid var(--pico-muted-border-color); }
 details.event summary { display: flex; gap: 0.75rem; align-items: baseline; flex-wrap: wrap; padding: 0.3rem 0; }
@@ -897,7 +989,7 @@ document.addEventListener("input", (event) => {
   if (event.target.id === "place-lat" || event.target.id === "place-lon") skyMap();
 });
 document.addEventListener("submit", (event) => {
-  const removed = event.target.querySelectorAll("[data-remove]:checked").length;
+  const removed = event.target.querySelectorAll("[data-remove]:checked, [data-was=on]:not(:checked)").length;
   if (removed && !confirm("Remove " + removed + (removed > 1 ? " calendars" : " calendar") +
       "? Their URLs stop working, and calendar apps keep the last copy until you unsubscribe there."))
     event.preventDefault();

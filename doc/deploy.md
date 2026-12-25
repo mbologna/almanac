@@ -7,7 +7,7 @@ The dashboard edits the configuration:
 - **The place:** searched on OpenStreetMap from the browser, or the browser's location at its highest accuracy. The time zone comes from the coordinates.
 - **Your height above the land around you:** typed in, plus 3 m a floor, or estimated from Open-Meteo's terrain data (the ground against the land 5–30 km to the east and west).
 - **The sky:** each option described by what you see, with a link to a light-pollution map.
-- **Each calendar's kinds:** off, events of their own, or lines in a daily all-day event. It adds and removes calendars too.
+- **The calendars:** ready-made ones switched on or off (each feed name is fixed, so its URL never changes), each with Add to Google, Add to Apple and its URL. Customise sets a calendar's name and each kind: off, events of its own, or lines in a daily all-day event; a customised calendar can go back to its standard set. Calendars of your own can be added and removed too.
 
 - **Weather:** leaves out the sights clouds will hide over the next three days, and makes the `weather` kind's daily forecast events for the next seven ([doc/events.md](events.md#weather)). The server fetches Open-Meteo's forecast for the place, sending it the coordinates, at most once an hour. `"weather": false` turns this off and makes almanac assume clear skies.
 
