@@ -185,8 +185,14 @@ describe("the dashboard", () => {
     const body = await page.text();
     assert.match(body, /Almanac · Sun/);
     assert.doesNotMatch(body, /<svg/, "no QR codes");
-    assert.match(body, /value="http:\/\/localhost\/feeds\/[\w-]{22}\/sun\.ics"/, "the subscription URL");
-    assert.doesNotMatch(body, /calendar\.google\.com/, "no subscribe buttons");
+    assert.match(body, /data-copy="http:\/\/localhost\/feeds\/[\w-]{22}\/sun\.ics"/, "the subscription URL");
+    assert.match(body, /href="webcal:\/\/localhost\/feeds\/[\w-]{22}\/sun\.ics"/, "Add to Apple");
+    assert.match(body, /href="https:\/\/calendar\.google\.com\/calendar\/r\?cid=webcal/, "Add to Google");
+    assert.match(
+      body,
+      /name="cal\.weather"[^>]*aria-label="Weather"/,
+      "a switch for each ready-made calendar",
+    );
     assert.match(
       body,
       /<mark>Civil twilight, morning: first light<\/mark>/,

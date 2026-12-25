@@ -62,7 +62,7 @@ docker run -p 8080:8080 \
   ghcr.io/mbologna/almanac
 ```
 
-Open <http://localhost:8080> and log in with the token. The dashboard sets the place and each calendar's events, and shows each calendar with a Google Calendar link and a `webcal://` link; to keep its changes, give it a directory in `ALMANAC_DATA`. Feed URLs carry a key derived from the token, not the token itself, so a feed URL stored in a calendar opens nothing else. [doc/deploy.md](doc/deploy.md) covers the configuration, Cloud Run and alarms.
+Open <http://localhost:8080> and log in with the token. The dashboard offers ready-made calendars (Sun, Moon, Night sky, Year, Weather, Photo light and Day in brief), each switched on or off, with Add to Google and Add to Apple buttons; under Customise you pick each kind, and you can add calendars of your own. It also sets the place; to keep its changes, give it a directory in `ALMANAC_DATA`. Feed URLs carry a key derived from the token, not the token itself, so a feed URL stored in a calendar opens nothing else. [doc/deploy.md](doc/deploy.md) covers the configuration, Cloud Run and alarms.
 
 A configuration with named feeds:
 

@@ -6,13 +6,14 @@ import { after, describe, it } from "node:test";
 import { loadConfig, parseConfig, saveConfig } from "../src/config/config.ts";
 import { createApp } from "../src/http/app.ts";
 import { feedKey } from "../src/http/auth.ts";
-import { applySettings } from "../src/http/settings.ts";
+import { applySettings, isStandard } from "../src/http/settings.ts";
 
 const raw = {
   place: { name: "Bergamo", lat: 45.69, lon: 9.67, tz: "Europe/Rome" },
   feeds: {
     sun: { title: "Almanac · Sun", events: ["civil-dawn", "civil-dusk"], past: 7 },
     year: { events: ["seasons"] },
+    walks: { title: "Walks", events: ["civil-dusk"] },
   },
 };
 const config = parseConfig(raw);
@@ -21,7 +22,14 @@ const place = {
   "place.lat": "45.69",
   "place.lon": "9.67",
   "place.tz": "Europe/Rome",
+  // The ready-made calendars that are on: the form sends each switch that stays on
+  "cal.sun": "1",
+  "cal.year": "1",
 };
+
+/** The form with some switches off. */
+const without = (...keys: string[]) =>
+  Object.fromEntries(Object.entries(place).filter(([k]) => !keys.includes(k)));
 
 describe("the settings form", () => {
   it("moves the place and finds its time zone from the coordinates", () => {
@@ -93,20 +101,54 @@ describe("the settings form", () => {
     assert.ok(parseConfig(next).feeds.sun!.daily.includes("planets"));
   });
 
-  it("adds and removes calendars, but keeps one", () => {
+  it("switches ready-made calendars on and off, keeping your own", () => {
+    const yearOff = without("cal.year");
+    const next = applySettings(raw, config, { ...yearOff, "cal.weather": "1", "feed.walks.title": "Walks" });
+    assert.deepEqual(Object.keys(next.feeds!), ["sun", "weather", "walks"]);
+    assert.deepEqual(next.feeds!.weather, { title: "Almanac · Weather", events: ["weather"], daily: [] });
+    assert.deepEqual(next.feeds!.walks, { title: "Walks" });
+    assert.deepEqual(applySettings(raw, config, { ...place, "cal.day": "1" }).feeds!.day, {
+      title: "Almanac · Day in brief",
+    });
+  });
+
+  it("puts a customised calendar back to its standard set", () => {
     const next = applySettings(raw, config, {
       ...place,
-      "feed.year.remove": "1",
-      "new.name": "Moon",
-      "new.preset": "moon",
+      "feed.sun.title": "Sun",
+      "feed.sun.kind.planets": "event",
+      "feed.sun.reset": "1",
     });
-    assert.deepEqual(Object.keys(next.feeds!), ["sun", "moon"]);
-    assert.deepEqual(next.feeds!.moon, { daily: ["phases", "lunar-eclipse"] });
+    assert.deepEqual(next.feeds!.sun, {
+      title: "Sun",
+      past: 7,
+      events: ["sunrise", "sunset", "civil-dawn", "civil-dusk"],
+      daily: [],
+    });
+    assert.ok(isStandard("sun", parseConfig(next).feeds.sun!));
+    assert.ok(!isStandard("sun", config.feeds.sun!));
+    assert.ok(!isStandard("walks", config.feeds.walks!));
+  });
+
+  it("adds and removes your own calendars, but keeps one", () => {
+    const next = applySettings(raw, config, {
+      ...place,
+      "feed.walks.remove": "1",
+      "new.name": "Planets",
+      "new.preset": "sky",
+    });
+    assert.deepEqual(Object.keys(next.feeds!), ["sun", "year", "planets"]);
+    assert.deepEqual(next.feeds!.planets, {
+      events: ["solar-eclipse", "showers", "planets", "moonless"],
+      daily: [],
+    });
+    const none = without("cal.sun", "cal.year");
     assert.throws(
-      () => applySettings(raw, config, { ...place, "feed.sun.remove": "1", "feed.year.remove": "1" }),
+      () => applySettings(raw, config, { ...none, "feed.walks.remove": "1" }),
       /at least one calendar/,
     );
-    assert.throws(() => applySettings(raw, config, { ...place, "new.name": "sun" }), /already/);
+    assert.throws(() => applySettings(raw, config, { ...place, "new.name": "walks" }), /already/);
+    assert.throws(() => applySettings(raw, config, { ...place, "new.name": "moon" }), /ready-made/);
   });
 });
 
