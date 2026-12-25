@@ -36,7 +36,6 @@ export const KINDS = {
   // Year
   seasons: "instant",
   crossquarter: "instant",
-  align: "instant",
   clocks: "instant",
   facts: "day",
   milestones: "day",

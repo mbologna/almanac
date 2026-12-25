@@ -51,21 +51,25 @@ describe("configuration", () => {
     assert.deepEqual(c.feeds.moon!.daily, ["phases", "lunar-eclipse"]);
   });
 
-  it("reads alarms per kind and a clock time for all-day events", () => {
+  it("drops what almanac no longer does, and says so", () => {
     const c = parseConfig({
       place,
-      feeds: { a: { events: ["civil-dusk", "facts"], alarms: { "civil-dusk": 30, day: "09:00" } } },
+      align: [{ bearing: 237 }],
+      feeds: {
+        a: { events: ["civil-dusk", "align"], daily: ["civil-dusk", "phases"], alarms: { "civil-dusk": 30 } },
+        alerts: { mode: "alerts", alerts: { sunset: 30, planets: 0 } },
+      },
     });
-    assert.deepEqual(c.feeds.a!.alarms, { "civil-dusk": 30 });
-    assert.equal(c.feeds.a!.dayAlarm, "09:00");
-  });
-
-  it("makes an alerts feed of the kinds it warns for", () => {
-    const c = parseConfig({
-      place,
-      feeds: { alerts: { mode: "alerts", alerts: { sunset: 30, planets: 0 } } },
-    });
+    assert.deepEqual(c.feeds.a!.kinds, ["civil-dusk"]);
+    assert.deepEqual(c.feeds.a!.daily, ["phases"]);
     assert.deepEqual(c.feeds.alerts!.kinds.sort(), ["planets", "sunset"]);
+    assert.deepEqual(c.ignored, [
+      "align: sun alignments are no longer made",
+      "feeds.a: align no longer made",
+      "feeds.a.alarms: set reminders in the calendar app",
+      "feeds.a: civil-dusk in both events and daily: kept as events",
+      "feeds.alerts: alerts are no longer made; its kinds become events",
+    ]);
   });
 
   it("names the bad field", () => {
@@ -79,7 +83,6 @@ describe("configuration", () => {
     bad({ place, feeds: { sun: { events: ["sunrises"] } } }, /feeds\.sun\.events\.0: not an event kind/);
     bad({ place, feeds: { "Sun Feed": {} } }, /lowercase letters/);
     bad({ place, extra: 1 }, /extra|Unrecognized/);
-    bad({ place, feeds: { a: { mode: "alerts" } } }, /needs "alerts"/);
   });
 
   it("loads from the environment, inline or from a file, and says what's missing", () => {

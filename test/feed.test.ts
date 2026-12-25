@@ -8,8 +8,6 @@ const config = parseConfig({
   feeds: {
     sun: { events: ["civil-dawn", "civil-dusk", "sunrise"], past: 1, days: 1 },
     moon: { events: ["phases", "progress", "facts"], past: 1, days: 1 },
-    apple: { events: ["civil-dusk", "facts"], alarms: { "civil-dusk": 30, day: "09:00" }, past: 1, days: 1 },
-    alerts: { mode: "alerts", alerts: { "civil-dusk": 30, phases: 0 }, past: 1, days: 1 },
     "moon-daily": { daily: ["phases", "moonup"], past: 0, days: 10 },
     everything: { past: 0, days: 1 },
   },
@@ -147,20 +145,7 @@ describe("iCalendar", () => {
     assert.doesNotMatch(s, /45\.68|9\.56/);
   });
 
-  it("adds alarms only where the feed asks: 30 minutes before dusk, 9:00 on all-day events", () => {
-    const blocks = vevents(ics("apple"));
-    const dusk = blocks.find((b) => b.includes("SUMMARY:🏙️ Civil twilight") && b.includes("civil-dusk-"))!;
-    assert.match(dusk, /BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT30M/);
-    assert.doesNotMatch(ics("sun"), /VALARM/);
-  });
-
-  it("turns events into reminders before them in an alerts feed", () => {
-    const blocks = vevents(ics("alerts"));
-    const dusk = blocks.find(
-      (b) => b.includes("SUMMARY:🏙️ Civil twilight in 30 min") && b.includes("civil-dusk-"),
-    )!;
-    assert.match(dusk, /DTSTART:20261208T150700Z/);
-    assert.match(dusk, /DTSTART:(\d{8}T\d{6}Z)\r\nDTEND:\1/);
-    assert.ok(blocks.some((b) => b.includes("SUMMARY:🌑 New Moon now")));
+  it("leaves reminders to the calendar app", () => {
+    assert.doesNotMatch(ics("sun") + ics("moon"), /VALARM/);
   });
 });

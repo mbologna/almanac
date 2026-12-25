@@ -54,7 +54,6 @@ function feed(
 ): string {
   const config = parseConfig({
     place,
-    align: [{ bearing: 237, name: "the street" }],
     feeds: { f: { past: 0, ...feedConfig } },
   });
   return render(feedEventList(config, config.feeds.f!, "secret", utc(now), clouds), place.tz);

@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { clockChanges } from "../src/calendar/clocks.ts";
 import { milestones } from "../src/calendar/milestones.ts";
-import { alignmentEvents } from "../src/sky/alignments.ts";
 import { darkWindow, moonlessWindows } from "../src/sky/darkness.ts";
 import { earthApsides } from "../src/sky/earth.ts";
 import { place } from "./fixtures.ts";
@@ -33,48 +32,6 @@ describe("dark hours", () => {
   it("has no dark hours on Helsinki's midsummer nights", () => {
     const helsinki = place({ name: "Helsinki", lat: 60.17, lon: 24.94, zone: "Europe/Helsinki" });
     assert.equal(darkWindow(helsinki, day("2026-06-21")), null);
-  });
-});
-
-describe("sun alignments", () => {
-  it("finds the AMNH's 2026 half-sun Manhattanhenge (42nd St, grid 299.1°, New Jersey skyline)", () => {
-    // amnh.org/research/hayden-planetarium/manhattanhenge: May 28 8:14 pm and July 12 8:21 pm ET, the
-    // sun "one degree (or slightly less)" above the horizon: at those moments it appears 0.3-0.7° up
-    const manhattan = place({
-      name: "42nd St & 5th Ave",
-      lat: 40.7533,
-      lon: -73.9819,
-      zone: "America/New_York",
-    });
-    const events = alignmentEvents(
-      manhattan,
-      [{ bearing: 299.1, name: "the street grid", horizon: 0.5 }],
-      day("2026-01-01"),
-      day("2026-12-31"),
-    ).filter((e) => e.side === "sunset");
-    // Their skyline is "one degree (or slightly less)"; half a degree either way moves July a day
-    const expected = [
-      ["2026-05-28", 20 * 60 + 14],
-      ["2026-07-12", 20 * 60 + 21],
-    ] as const;
-    assert.equal(events.length, 2);
-    events.forEach((e, i) => {
-      const [date, minutes] = expected[i]!;
-      const t = local(e.at, "America/New_York");
-      assert.ok(Math.abs(e.date.since(Temporal.PlainDate.from(date)).days) <= 1, `${e.date} vs ${date}`);
-      assert.ok(Math.abs(t.hour * 60 + t.minute - minutes) <= 3, `${hhmm(e.at, "America/New_York")}`);
-    });
-  });
-
-  it("finds a bearing twice a year on each side it can reach, and never one it can't", () => {
-    const events = alignmentEvents(
-      bergamo,
-      [{ bearing: 260 }, { bearing: 0 }],
-      day("2026-01-01"),
-      day("2026-12-31"),
-    );
-    assert.equal(events.filter((e) => e.alignment.bearing === 260).length, 2);
-    assert.equal(events.filter((e) => e.alignment.bearing === 0).length, 0);
   });
 });
 

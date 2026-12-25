@@ -46,7 +46,6 @@ export function sampleConfig(place: (typeof PLACES)[number]): Config {
   return parseConfig({
     place,
     sky: "dark",
-    align: [{ bearing: 260, name: "Via Roma" }, { bearing: 100 }],
     past: 0,
     days: 366,
     feeds: {

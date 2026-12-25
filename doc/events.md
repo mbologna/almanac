@@ -10,7 +10,7 @@ Each emoji means one thing across titles, timelines, descriptions and the dashbo
 - Sun: 🌅 sunrise, 🕛 solar noon, 🌇 sunset, 🔆 daylight, 🌉 night, 🏙️ civil, ⚓ nautical and 🔭 astronomical twilight, 🌃 dark sky, 🌌 dark sky with no moon, ✨ golden hour, 💠 blue hour, 🌞 midnight sun, 🌚 polar night.
 - Moon: the phase emoji show how the moon looks (mirrored south of the equator); 🌛 moonrise, 🌜 moonset, 🌝 moon up, 🌙 crescent, 🔴 lunar eclipse.
 - Sky: 🪐 planet, 🌠 meteor shower, 🕶️ solar eclipse.
-- Year: 🌱 🌻 🍂 ❄️ the seasons, 🌡️ meteorological seasons, ⏳ cross-quarters, 🌍 Earth nearest or farthest, 🧭 the sun on a bearing, ⏰ clock changes, ⚖️ 12 hours of daylight, 📈 📉 the week's daylight, 🗓️ progress.
+- Year: 🌱 🌻 🍂 ❄️ the seasons, 🌡️ meteorological seasons, ⏳ cross-quarters, 🌍 Earth nearest or farthest, ⏰ clock changes, ⚖️ 12 hours of daylight, 📈 📉 the week's daylight, 🗓️ progress.
 - Weather: ☀️ 🌤️ ⛅ ☁️ 🌫️ 💧 🌧️ 🌦️ ⛈️ 🌨️; in a timeline, ☁️ after a sight means the forecast says cloud hides it.
 - Bars: 🟨 daylight and 🟦 dark-night cells; 🔵 done, 🟠 now, 🔘 to come.
 
@@ -42,7 +42,6 @@ Each emoji means one thing across titles, timelines, descriptions and the dashbo
 |            | `clocks`                           | instant | `⏰ Clocks go back 1 h`, at the change                                                                                                                                                                                     |
 |            | `facts`                            | day     | sunrises or sunsets turning earlier or later, 12 hours of daylight, meteorological seasons, midnight sun, polar night, nights that stop or start getting fully dark, twilight all night, the days daylight changes fastest |
 |            | `milestones`                       | day     | `🌇 First sunset after 17:00` and each whole hour of sunrise, sunset and daylight, both ways                                                                                                                               |
-| —          | `align`                            | instant | `🧭 Sunset along Via Roma`: the sun on a configured bearing, half its disc on the skyline                                                                                                                                  |
 | —          | `week`                             | day (7) | `📉 6m less daylight this week`, Sunday to Saturday                                                                                                                                                                        |
 | —          | `progress`                         | day     | `🗓️ W50, Day 343, 93%`: day-of-year-calendar's week, month, quarter and year, with the days to the next solstice or equinox                                                                                                |
 | `weather`  | `weather`                          | day     | `🌧️ 12° / 4°, rain 80% from 14:00`: the forecast for each of the next 7 days, its morning, afternoon and evening, and what it means (umbrella, frost, wind, heat)                                                          |

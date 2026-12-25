@@ -1,10 +1,9 @@
 // Kinds computed once for a feed's whole window: seasons and cross-quarters, the Earth's nearest
-// and farthest, clock changes, alignments, eclipses, meteor showers and crescents.
+// and farthest, clock changes, eclipses, meteor showers and crescents.
 import { clockChanges } from "../../calendar/clocks.ts";
 import { duration, localDate } from "../../render/format.ts";
 import { SYMBOLS as S } from "../../render/symbols.ts";
 import { ABOUT, ECLIPSE_SAFETY, PRACTICAL, TITLES, fill } from "../../render/texts.ts";
-import { alignmentEvents } from "../../sky/alignments.ts";
 import { crescents } from "../../sky/crescent.ts";
 import { earthApsides } from "../../sky/earth.ts";
 import { lunarEclipses, solarEclipses } from "../../sky/eclipses.ts";
@@ -103,31 +102,6 @@ export function rangeEvents(
           ...aboutLines(ABOUT.clocks),
         ].join("\n"),
         data: { before: c.before, after: c.after },
-      });
-    }
-  if (kinds.has("align") && ctx.align.length)
-    for (const a of alignmentEvents(ctx.place, ctx.align, first, last)) {
-      const what = a.alignment.name ?? `${Math.round(a.alignment.bearing)}°`;
-      out.push({
-        kind: "align",
-        key: `${a.side}-${a.alignment.bearing}`,
-        date: a.date,
-        days: 1,
-        shape: "instant",
-        start: a.at,
-        end: null,
-        title: `${S.align} ${a.side === "sunrise" ? "Sunrise" : "Sunset"} ${a.alignment.name ? "along" : "at"} ${what}`,
-        description: timed(ctx, "align", a.at, [
-          practical(
-            fill(
-              PRACTICAL.align,
-              at(ctx, a.at),
-              a.side === "sunrise" ? "rising" : "setting",
-              a.alignment.name ?? `a bearing of ${what}`,
-            ),
-          ),
-        ]),
-        data: { bearing: a.alignment.bearing, azimuth: a.azimuth, altitude: a.altitude },
       });
     }
   if (kinds.has("lunar-eclipse"))

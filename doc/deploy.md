@@ -7,11 +7,11 @@ The dashboard edits the configuration:
 - **The place:** searched on OpenStreetMap from the browser, or the browser's location at its highest accuracy. The time zone comes from the coordinates.
 - **Your height above the land around you:** typed in, plus 3 m a floor, or estimated from Open-Meteo's terrain data (the ground against the land 5–30 km to the east and west).
 - **The sky:** each option described by what you see, with a link to a light-pollution map.
-- **Each calendar's kinds:** off, events of their own, lines in a daily all-day event, or both. It adds and removes calendars too.
+- **Each calendar's kinds:** off, events of their own, or lines in a daily all-day event. It adds and removes calendars too.
 
 - **Weather:** leaves out the sights clouds will hide over the next three days, and makes the `weather` kind's daily forecast events for the next seven ([doc/events.md](events.md#weather)). The server fetches Open-Meteo's forecast for the place, sending it the coordinates, at most once an hour. `"weather": false` turns this off and makes almanac assume clear skies.
 
-The page talks to two outside services from the browser, Nominatim and Open-Meteo, and its CSP allows only those. The server talks only to Open-Meteo, and only with weather on. It saves to `config.json` in `ALMANAC_DATA`, a writable directory, which almanac reads before `ALMANAC_CONFIG` from then on. Without `ALMANAC_DATA` the settings are read-only. Alignments, alarms, alerts feeds and windows are set in the JSON; saving keeps them.
+The page talks to two outside services from the browser, Nominatim and Open-Meteo, and its CSP allows only those. The server talks only to Open-Meteo, and only with weather on. It saves to `config.json` in `ALMANAC_DATA`, a writable directory, which almanac reads before `ALMANAC_CONFIG` from then on. Without `ALMANAC_DATA` the settings are read-only. Windows (`past`, `days`) are set in the JSON; saving keeps them.
 
 ## The token
 
@@ -31,7 +31,6 @@ Only `place` is required:
 {
   "place": { "name": "Bergamo", "lat": 45.69, "lon": 9.67, "tz": "Europe/Rome", "elev": 0 },
   "sky": "suburban",
-  "align": [{ "bearing": 237, "name": "Via Roma", "horizon": 0 }],
   "past": 30,
   "days": 400,
   "feeds": {
@@ -45,19 +44,15 @@ Only `place` is required:
 | `place.tz`            | An IANA time zone; descriptions use its local time                                              |
 | `place.elev`          | Metres the observer stands above the ground they see to the horizon (a tenth floor, a cliff)    |
 | `sky`                 | `city`, `suburban`, `rural` or `dark`: decides which meteor showers reach 20 an hour            |
-| `align`               | Bearings for sun alignments; `horizon` is how high the skyline looks there, in degrees          |
 | `past`, `days`        | The feed window around today; per feed too                                                      |
 | `feeds.<name>.events` | Kinds or groups (`sun`, `twilight`, `photo`, `moon`, `sky`, `year`, `all`); see `doc/events.md` |
 | `feeds.<name>.daily`  | Kinds or groups summed up in one all-day event per date instead of events of their own          |
 
 A feed with neither `events` nor `daily` sums up every timed kind in one all-day event a day. Without `feeds`, one feed called `almanac` carries dawn, dusk, the moon's phases, eclipses, the seasons, clock changes, facts and progress. `almanac check-config` validates a configuration and names any bad field.
 
-## Alarms
+## Reminders
 
-Google Calendar drops the alarms in a subscribed feed and notifies with one default per calendar. Two ways around it:
-
-- **Apple devices**: give a feed `"alarms": { "civil-dusk": 30, "day": "09:00" }` (minutes before each kind; a clock time for all-day events) and subscribe to it in Apple Calendar → File → New Calendar Subscription, location iCloud, with Remove Alerts off.
-- **Google**: an alerts feed, `{ "mode": "alerts", "alerts": { "sunset": 30, "planets": 0 } }`, holds a reminder before each event (`🌇 Sunset in 30 min`). Set that calendar's notification to "at time of event".
+Feeds carry no alarms: Google Calendar drops them from a subscription anyway. Set a reminder per calendar in the calendar app (Google: the calendar's settings → Event notifications). Configurations that still have `alarms`, `mode: "alerts"` with `alerts`, or `align` keep working: almanac ignores those fields, turns an alerts feed's kinds into plain events, and logs one line for each at startup.
 
 ## Docker
 
