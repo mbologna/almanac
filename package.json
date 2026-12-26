@@ -21,26 +21,26 @@
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "dependencies": {
-    "@hono/node-server": "2.1.11",
+    "@hono/node-server": "2.1.13",
     "@hono/zod-openapi": "1.6.4",
     "@photostructure/tz-lookup": "11.8.0",
-    "@scalar/hono-api-reference": "0.12.31",
+    "@scalar/hono-api-reference": "0.12.34",
     "astronomy-engine": "2.1.19",
-    "hono": "4.13.26",
-    "ical-generator": "11.1.4",
+    "hono": "4.13.27",
+    "ical-generator": "11.1.5",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@picocss/pico": "2.1.1",
-    "@scalar/api-reference": "1.87.1",
+    "@scalar/api-reference": "1.88.0",
     "@types/node": "26.6.12",
     "emojibase-data": "18.0.0",
-    "eslint": "10.16.0",
-    "eslint-config-prettier": "10.1.9",
-    "prettier": "3.10.2",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "prettier": "3.10.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.75.0"
   },
   "allowScripts": {
     "vue-demi": false
